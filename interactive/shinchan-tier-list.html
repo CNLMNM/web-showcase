@@ -1,0 +1,2117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>蠟筆小新劇場版・夯到拉排序器</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-alt: #f3efe6;
+      --border: #e5dfd3;
+      --border-strong: #cfc6b4;
+      --ink: #1f2328;
+      --muted: #636c76;
+      --brand: #e53935;
+      --brand-hover: #c62828;
+      --brand-ink: #ffffff;
+      --accent: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(31, 35, 40, 0.06), 0 1px 2px rgba(31, 35, 40, 0.04);
+      --shadow-md: 0 6px 16px rgba(31, 35, 40, 0.08);
+      --shadow-lg: 0 12px 28px rgba(31, 35, 40, 0.14);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      color: #fff;
+      font-weight: 800;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(229, 57, 53, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible, .segmented button:focus-visible, .icon-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-alt); border-color: var(--border-strong); }
+
+    /* Container & Workspace */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-4);
+    }
+
+    .error-box {
+      margin-bottom: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-radius: 10px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 13px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (min-width: 980px) {
+      .container { padding: var(--space-6); }
+      .workspace { grid-template-columns: minmax(0, 1.75fr) minmax(300px, 0.95fr); }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    @media (min-width: 980px) {
+      .panel-sticky {
+        position: sticky;
+        top: 76px;
+        max-height: calc(100vh - 96px);
+        display: flex;
+        flex-direction: column;
+      }
+      .panel-sticky .pool-scroll {
+        overflow-y: auto;
+        flex: 1;
+      }
+    }
+
+    .panel-header {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      background: var(--surface);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .tier-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* ================= TIER WALL VIEW (夯到拉分級牆) ================= */
+    .tier-wall {
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+      border-bottom: 1px solid var(--border);
+      min-height: 156px;
+      background: var(--surface);
+    }
+
+    .tier-row:last-child { border-bottom: 0; }
+
+    .tier-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-2);
+      text-align: center;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    .tier-label-name {
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .tier-label-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .tier-0 .tier-label { background: linear-gradient(160deg, #dc2626, #ef4444); }
+    .tier-1 .tier-label { background: linear-gradient(160deg, #ea580c, #f97316); }
+    .tier-2 .tier-label { background: linear-gradient(160deg, #d97706, #f59e0b); }
+    .tier-3 .tier-label { background: linear-gradient(160deg, #059669, #10b981); }
+    .tier-4 .tier-label { background: linear-gradient(160deg, #475569, #64748b); }
+
+    .tier-dropzone {
+      padding: var(--space-3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-content: flex-start;
+      min-height: 156px;
+      transition: background 0.15s;
+    }
+
+    .tier-dropzone.drag-over {
+      background: #fffbeb;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .tier-empty-hint {
+      width: 100%;
+      min-height: 128px;
+      display: grid;
+      place-items: center;
+      color: #9aa2ac;
+      font-size: 12px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    /* Poster Tile inside Tier Wall */
+    .poster-tile {
+      width: 104px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: grab;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+      user-select: none;
+    }
+
+    .poster-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .poster-tile.dragging {
+      opacity: 0.4;
+      cursor: grabbing;
+    }
+
+    .poster-tile.drop-left {
+      box-shadow: -4px 0 0 0 var(--brand);
+    }
+
+    .poster-tile.drop-right {
+      box-shadow: 4px 0 0 0 var(--brand);
+    }
+
+    .tile-poster-box {
+      width: 100%;
+      height: 138px;
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .tile-poster-box .poster-wrap {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .tile-rank-chip {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 2;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tile-rank-chip.top-1 { background: #d97706; }
+    .tile-rank-chip.top-2 { background: #475569; }
+    .tile-rank-chip.top-3 { background: #b45309; }
+
+    .tile-peer-chip {
+      position: absolute;
+      bottom: 5px;
+      left: 5px;
+      z-index: 2;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    .tile-wiki-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 2;
+      border: 0;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s, background 0.15s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .poster-tile:hover .tile-wiki-btn,
+    .tile-wiki-btn:focus-visible {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .tile-wiki-btn { opacity: 1; }
+    }
+
+    .tile-wiki-btn:hover { background: #fff; color: var(--brand); }
+
+    .tile-caption {
+      padding: 6px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 38px;
+      background: var(--surface);
+    }
+
+    /* ================= LIST VIEW (詳細名次清單) ================= */
+    .movie-list {
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-height: 220px;
+      transition: background 0.15s;
+    }
+
+    .movie-list.drag-over {
+      background: #fffbeb;
+    }
+
+    .empty-state {
+      padding: var(--space-8) var(--space-4);
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .movie-card {
+      display: grid;
+      grid-template-columns: auto auto 48px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: grab;
+      transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+      user-select: none;
+    }
+
+    .movie-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 3px 10px rgba(31, 35, 40, 0.06);
+    }
+
+    .movie-card.dragging {
+      opacity: 0.45;
+      cursor: grabbing;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .movie-card.drop-before { border-top: 3px solid var(--brand); }
+    .movie-card.drop-after { border-bottom: 3px solid var(--brand); }
+
+    .drag-handle {
+      color: #9aa0a6;
+      font-size: 15px;
+      line-height: 1;
+      padding: 4px 2px;
+      cursor: grab;
+    }
+
+    .rank-badge {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .rank-badge:hover { filter: brightness(0.96); }
+
+    .rank-t0 { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .rank-t1 { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+    .rank-t2 { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .rank-t3 { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+    .rank-t4 { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+
+    /* Poster Wrapper & Rich Illustrated Fallback */
+    .poster-wrap {
+      width: 48px;
+      height: 66px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      color: #fff;
+    }
+
+    .poster-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-fallback-num {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.1;
+      opacity: 0.92;
+    }
+
+    .poster-fallback-yr {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .poster-fallback-short {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.15;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    .movie-info { min-width: 0; }
+
+    .movie-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .movie-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tier-mini-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #fff;
+    }
+    .tier-mini-0 { background: #ef4444; }
+    .tier-mini-1 { background: #f97316; }
+    .tier-mini-2 { background: #d97706; }
+    .tier-mini-3 { background: #10b981; }
+    .tier-mini-4 { background: #64748b; }
+
+    .peer-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .new-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn-muted { color: var(--muted); }
+
+    .icon-btn-add {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--brand);
+    }
+    .icon-btn-add:hover { background: #fee2e2; }
+
+    /* Unranked Pool */
+    .pool-list .movie-card {
+      grid-template-columns: auto 44px minmax(0, 1fr) auto;
+      gap: var(--space-2);
+      padding: var(--space-2);
+    }
+
+    .pool-list .poster-wrap {
+      width: 44px;
+      height: 60px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 580px;
+      width: 100%;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .modal-lg { max-width: 780px; }
+    .modal-sm { max-width: 380px; }
+
+    .modal-head {
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: var(--space-6);
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-body-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 520px) {
+      .modal-body-row {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+
+    .modal-poster {
+      width: 128px;
+      height: 178px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .modal-poster .poster-wrap {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .modal-summary {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.68;
+      white-space: pre-line;
+    }
+
+    .modal-meta-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .modal-foot {
+      padding: var(--space-3) var(--space-6);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      background: var(--surface-alt);
+    }
+
+    /* Quick Move Modal Controls */
+    .quick-tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .tier-pick-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+
+    .tier-pick-btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .rank-jump-row {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+
+    .rank-input {
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      width: 100%;
+    }
+
+    /* Export Preview Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .export-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .export-table th,
+    .export-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .export-table th {
+      background: var(--surface-alt);
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+    }
+
+    .export-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .export-table tr:hover td { background: #faf8f4; }
+
+    .export-note {
+      margin: 0 0 var(--space-3);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .tier-row { grid-template-columns: 58px minmax(0, 1fr); }
+      .tier-label-name { font-size: 15px; }
+      .poster-tile { width: 92px; }
+      .tile-poster-box { height: 122px; }
+      .movie-card {
+        grid-template-columns: auto 42px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+      }
+      .drag-handle { display: none; }
+      .card-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        padding-top: 4px;
+        border-top: 1px solid var(--surface-alt);
+      }
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-mark">新</div>
+        <div>
+          <h1 class="brand-title">蠟筆小新劇場版・夯到拉排序器</h1>
+          <p class="brand-sub">拖曳海報或點擊名次即可排序・已補齊 2025、2026 新劇場版（「-」佔位）</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="segmented" role="group" aria-label="切換排序者">
+          <button type="button" id="btn-person-c" aria-pressed="true">C 的排名</button>
+          <button type="button" id="btn-person-k" aria-pressed="false">K 的排名</button>
+        </div>
+        <div class="segmented" role="group" aria-label="切換檢視模式">
+          <button type="button" id="btn-view-tier" aria-pressed="true">夯到拉牆</button>
+          <button type="button" id="btn-view-list" aria-pressed="false">名次清單</button>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-reset-person">清空 C 重排</button>
+        <button type="button" class="btn btn-secondary" id="btn-copy">複製表格</button>
+        <button type="button" class="btn btn-primary" id="btn-export-modal">匯出 Excel</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="runtime-error" class="error-box hidden" role="alert"></div>
+
+    <div class="workspace">
+      <!-- Left: Ranked Area (Tier Wall or List) -->
+      <section class="panel" aria-label="已排序清單">
+        <div class="panel-header">
+          <h2 class="panel-title" id="ranked-heading">C 的夯到拉排名</h2>
+          <span class="tier-hint" id="ranked-hint">拖曳海報跨區排序・點擊左上名次可快速移動</span>
+        </div>
+
+        <!-- Tier Wall View -->
+        <div class="tier-wall" id="tier-wall"></div>
+
+        <!-- Detailed List View -->
+        <div class="movie-list hidden" id="ranked-list"></div>
+      </section>
+
+      <!-- Right: Unranked ("-") Pool -->
+      <section class="panel panel-sticky" aria-label="未排序清單">
+        <div class="panel-header">
+          <h2 class="panel-title">未排序 / 未看（-）</h2>
+          <span class="tier-hint">拖至左側或點「+ 排入」</span>
+        </div>
+        <div class="pool-scroll">
+          <div class="movie-list pool-list" id="unranked-list"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Wiki Modal -->
+  <div class="modal-backdrop" id="wiki-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-title"></h3>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-body-row">
+          <div class="modal-poster" id="modal-poster"></div>
+          <div>
+            <div class="modal-meta-list" id="modal-meta"></div>
+            <p class="modal-summary" id="modal-summary">正在載入維基百科簡介...</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="modal-open-wiki">在維基百科開啟 ↗</button>
+        <button type="button" class="btn btn-primary" id="modal-ok">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Move / Rank Jump Modal (for touch & fast jumping) -->
+  <div class="modal-backdrop" id="move-modal" role="dialog" aria-modal="true" aria-labelledby="move-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 class="modal-title" id="move-modal-title">調整排序位置</h3>
+        <button type="button" class="icon-btn" id="move-modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="export-note" id="move-movie-name"></p>
+        <div class="quick-tier-grid" id="quick-tier-grid"></div>
+        <form class="rank-jump-row" id="rank-jump-form">
+          <input type="number" min="1" max="34" step="1" class="rank-input" id="rank-jump-input" placeholder="輸入指定名次 (例如 1)" aria-label="指定名次">
+          <button type="submit" class="btn btn-primary">跳轉</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export / Table Preview Modal -->
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3 class="modal-title" id="export-modal-title">匯出 / 覆蓋 Excel 表格預覽</h3>
+        <button type="button" class="icon-btn" id="export-modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="export-note">欄位順序與你原本的 <code>蠟筆小新劇場版.xlsx</code> 完全一致。點「一鍵複製全部」即可在 Excel 全選貼上覆蓋；若已下載本網頁至電腦開啟，也可直接下載 CSV 檔用 Excel 開啟。</p>
+        <div class="table-wrap">
+          <table class="export-table">
+            <thead>
+              <tr>
+                <th class="num">c排名</th>
+                <th class="num">k排名</th>
+                <th>片名</th>
+                <th class="num">上映年分</th>
+                <th>票房（日圓）</th>
+                <th class="num">編號</th>
+              </tr>
+            </thead>
+            <tbody id="export-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="btn-modal-copy">一鍵複製全部（貼回 Excel）</button>
+        <button type="button" class="btn btn-primary" id="btn-download-csv">下載 CSV 檔 (Excel 可開)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // [COPILOT 補齊區] 只需替換以下 4 個佔位符，其餘邏輯皆已接好：
+      //   WIKI_API_ZH  -> zh.wikipedia.org/w/api.php (加 https://)
+      //   WIKI_PAGE_ZH -> zh.wikipedia.org/zh-tw/ (加 https://)
+      //   WIKI_API_JA  -> ja.wikipedia.org/w/api.php (加 about:invalid#zPythonSafez)
+      //   SHEETJS_CDN  -> cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js (加 https://)
+      // =========================================================================
+      var CONFIG = {
+        WIKI_API_ZH: "https://zh.wikipedia.org/w/api.php",
+        WIKI_PAGE_ZH: "https://zh.wikipedia.org/zh-tw/",
+        WIKI_API_JA: "https://ja.wikipedia.org/w/api.php",
+        SHEETJS_CDN: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+      };
+
+      var STORAGE_KEY = "shinchan_tier_ranker_v1";
+
+      function isConfigured(val) {
+        return typeof val === "string" && val.length > 0 && val.indexOf("__") !== 0;
+      }
+
+      if (isConfigured(CONFIG.SHEETJS_CDN)) {
+        var xlsxScript = document.createElement("script");
+        xlsxScript.setAttribute("src", CONFIG.SHEETJS_CDN);
+        xlsxScript.async = true;
+        document.head.appendChild(xlsxScript);
+      }
+
+      var TIERS = [
+        { id: 0, name: "夯", sub: "神作必看" },
+        { id: 1, name: "頂級", sub: "超推佳作" },
+        { id: 2, name: "人上人", sub: "水準之上" },
+        { id: 3, name: "NPC", sub: "中規中矩" },
+        { id: 4, name: "拉完了", sub: "相對普通" }
+      ];
+
+      // All 32 movies from uploaded 蠟筆小新劇場版.xlsx + #33 (2025) & #34 (2026)
+      var INITIAL_MOVIES = [
+        { id: 9,  c: 1,    k: 3,    title: "蠟筆小新：風起雲湧 猛烈！大人帝國的反擊", year: 2001, box: "15.0 億", wikiTitle: "蠟筆小新：風起雲湧猛烈！大人帝國的反擊" },
+        { id: 14, c: 2,    k: 2,    title: "蠟筆小新：Amigo！森巴入侵計畫", year: 2006, box: "14.0 億", wikiTitle: "蠟筆小新：Amigo！森巴入侵計畫" },
+        { id: 21, c: 3,    k: 1,    title: "蠟筆小新：超級美味！B級美食大逃亡！！", year: 2013, box: "13.0 億", wikiTitle: "蠟筆小新：超級美味！B級美食大逃亡！！" },
+        { id: 8,  c: 4,    k: 4,    title: "蠟筆小新：風起雲湧的叢林冒險", year: 2000, box: "11.0 億", wikiTitle: "蠟筆小新：風起雲湧的叢林冒險" },
+        { id: 12, c: 5,    k: 6,    title: "蠟筆小新：夕陽下的春日部男孩", year: 2004, box: "13.0 億", wikiTitle: "蠟筆小新：夕陽下的春日部男孩" },
+        { id: 23, c: 6,    k: 5,    title: "蠟筆小新：我的搬家物語 仙人掌大襲擊", year: 2015, box: "22.9 億", wikiTitle: "蠟筆小新：我的搬家物語仙人掌大襲擊" },
+        { id: 29, c: 7,    k: 13,   title: "蠟筆小新：謎案！天下春日部學院的怪奇事件", year: 2021, box: "17.7 億", wikiTitle: "蠟筆小新：謎案！天下春日部學院的怪奇事件" },
+        { id: 30, c: 8,    k: "-",  title: "蠟筆小新：幽靈忍者珍風傳", year: 2022, box: "20.2 億", wikiTitle: "蠟筆小新：幽靈忍者珍風傳" },
+        { id: 11, c: 9,    k: 8,    title: "蠟筆小新：風起雲湧 光榮燒肉之路", year: 2003, box: "14.0 億", wikiTitle: "蠟筆小新：風起雲湧光榮燒肉之路" },
+        { id: 18, c: 10,   k: 10,   title: "蠟筆小新：我的超時空新娘", year: 2010, box: "12.5 億", wikiTitle: "蠟筆小新：我的超時空新娘" },
+        { id: 10, c: 11,   k: 11,   title: "蠟筆小新：風起雲湧 壯烈！戰國大會戰", year: 2002, box: "13.0 億", wikiTitle: "蠟筆小新：風起雲湧壯烈！戰國大會戰" },
+        { id: 17, c: 12,   k: 9,    title: "蠟筆小新：春日部野生王國", year: 2009, box: "10.0 億", wikiTitle: "蠟筆小新：春日部野生王國" },
+        { id: 22, c: 13,   k: 18,   title: "蠟筆小新：大對決！機器人爸爸的反擊", year: 2014, box: "18.2 億", wikiTitle: "蠟筆小新：大對決！機器人爸爸的反擊" },
+        { id: 7,  c: 14,   k: 15,   title: "蠟筆小新：爆發！溫泉激烈大決戰", year: 1999, box: "09.0 億", wikiTitle: "蠟筆小新：爆發！溫泉激烈大決戰" },
+        { id: 20, c: 15,   k: 14,   title: "蠟筆小新：我和我的宇宙公主", year: 2012, box: "10.0 億", wikiTitle: "蠟筆小新：我和我的宇宙公主" },
+        { id: 26, c: 16,   k: 21,   title: "蠟筆小新：功夫小子～拉麵大亂鬥～", year: 2018, box: "18.3 億", wikiTitle: "蠟筆小新：功夫小子～拉麵大亂鬥～" },
+        { id: 27, c: 17,   k: "-",  title: "蠟筆小新：新婚旅行風暴～奪回廣志大作戰～", year: 2019, box: "20.5 億", wikiTitle: "蠟筆小新：新婚旅行風暴～奪回廣志大作戰～" },
+        { id: 31, c: 18,   k: "-",  title: "新次元！蠟筆小新THE MOVIE 超能力大決戰 ～飛吧！手卷壽司～", year: 2023, box: "24.7 億", wikiTitle: "新次元！蠟筆小新THE MOVIE 超能力大決戰 ～飛吧！手卷壽司～" },
+        { id: 1,  c: 19,   k: 19,   title: "蠟筆小新：動感超人VS高衩魔王", year: 1993, box: "22.2 億", wikiTitle: "蠟筆小新：動感超人VS高衩魔王" },
+        { id: 6,  c: 19.5, k: "-",  title: "蠟筆小新：電擊！豬蹄大作戰", year: 1998, box: "11.0 億", wikiTitle: "蠟筆小新：電擊！豬蹄大作戰" },
+        { id: 2,  c: 20,   k: 16,   title: "蠟筆小新：不理不理王國的秘寶", year: 1994, box: "21.0 億", wikiTitle: "蠟筆小新：不理不理王國的秘寶" },
+        { id: 24, c: 21,   k: 7,    title: "蠟筆小新：爆睡！夢世界大作戰", year: 2016, box: "21.1 億", wikiTitle: "蠟筆小新：爆睡！夢世界大作戰" },
+        { id: 13, c: 22,   k: 17,   title: "蠟筆小新：3分鐘百變大進擊", year: 2005, box: "13.0 億", wikiTitle: "蠟筆小新：3分鐘百變大進擊" },
+        { id: 28, c: 23,   k: "-",  title: "蠟筆小新：激戰！塗鴉王國與差不多四勇者", year: 2020, box: "11.8 億", wikiTitle: "蠟筆小新：激戰！塗鴉王國與差不多四勇者" },
+        { id: 15, c: 24,   k: "-",  title: "蠟筆小新：小白的屁屁炸彈", year: 2007, box: "15.0 億", wikiTitle: "蠟筆小新：小白的屁屁炸彈" },
+        { id: 19, c: 25,   k: 12,   title: "蠟筆小新：黃金間諜大作戰", year: 2011, box: "12.0 億", wikiTitle: "蠟筆小新：黃金間諜大作戰", poster: "https://upload.wikimedia.org/wikipedia/zh/f/fa/%E9%BB%83%E9%87%91%E9%96%93%E8%AB%9C%E5%A4%A7%E4%BD%9C%E6%88%B0.JPG" },
+        { id: 25, c: 26,   k: "-",  title: "蠟筆小新：宇宙人Pi力來襲！！", year: 2017, box: "16.2 億", wikiTitle: "蠟筆小新：宇宙人Pi力來襲！！" },
+        { id: 3,  c: 27,   k: 23,   title: "蠟筆小新：雲黑齋的野心", year: 1995, box: "14.0 億", wikiTitle: "蠟筆小新：雲黑齋的野心" },
+        { id: 4,  c: 28,   k: 20,   title: "蠟筆小新：搞怪遊樂園大冒險", year: 1996, box: "12.0 億", wikiTitle: "蠟筆小新：搞怪遊樂園大冒險" },
+        { id: 5,  c: 29,   k: 22,   title: "蠟筆小新：黑暗珠珠大追擊", year: 1997, box: "11.0 億", wikiTitle: "蠟筆小新：黑暗珠珠大追擊" },
+        { id: 16, c: "-",  k: "-",  title: "蠟筆小新：風起雲湧的金矛勇者", year: 2008, box: "12.0 億", wikiTitle: "蠟筆小新：風起雲湧的金矛勇者" },
+        { id: 32, c: "-",  k: "-",  title: "蠟筆小新：我們的恐龍日記", year: 2024, box: "–", wikiTitle: "蠟筆小新：我們的恐龍日記" },
+        { id: 33, c: "-",  k: "-",  title: "蠟筆小新：超華麗！灼熱的春日部舞者們", year: 2025, box: "23.4 億", wikiTitle: "蠟筆小新：超華麗！灼熱的春日部舞者們", isNew: true },
+        { id: 34, c: "-",  k: "-",  title: "蠟筆小新：奇奇怪怪！我的妖怪假期", year: 2026, box: "28.9 億", wikiTitle: "蠟筆小新：奇奇怪怪！我的妖怪假期", isNew: true }
+      ];
+
+      var POSTER_PALETTES = [
+        "linear-gradient(145deg, #ef4444, #b91c1c)",
+        "linear-gradient(145deg, #f97316, #c2410c)",
+        "linear-gradient(145deg, #eab308, #a16207)",
+        "linear-gradient(145deg, #10b981, #047857)",
+        "linear-gradient(145deg, #0ea5e9, #0369a1)",
+        "linear-gradient(145deg, #8b5cf6, #5b21b6)",
+        "linear-gradient(145deg, #ec4899, #9d174d)"
+      ];
+
+      // Pure DOM helpers (TrustedHTML-safe, zero innerHTML, zero Map/Set globals)
+      function clearNode(node) {
+        if (!node) return;
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function makeEl(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) {
+          node.textContent = String(text);
+        }
+        return node;
+      }
+
+      function reportError(err) {
+        var box = document.getElementById("runtime-error");
+        if (box) {
+          box.classList.remove("hidden");
+          box.textContent = "載入提示：" + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      var posterCache = {};
+      var summaryCache = {};
+      var movies = [];
+      for (var i = 0; i < INITIAL_MOVIES.length; i++) {
+        var src = INITIAL_MOVIES[i];
+        if (src.poster) {
+          posterCache[src.id] = src.poster;
+        }
+        movies.push({
+          id: src.id,
+          c: src.c,
+          k: src.k,
+          title: src.title,
+          year: src.year,
+          box: src.box,
+          wikiTitle: src.wikiTitle,
+          resolvedWikiTitle: "",
+          isNew: Boolean(src.isNew),
+          tier_c: null,
+          tier_k: null
+        });
+      }
+
+      var activePerson = "c";
+      var viewMode = "tier";
+      var dragMovieId = null;
+
+      function isRanked(val) {
+        return val !== "-" && val !== "" && val !== null && val !== undefined && !isNaN(Number(val));
+      }
+
+      function getTierVal(movie, person) {
+        var t = movie["tier_" + person];
+        return typeof t === "number" ? t : 2;
+      }
+
+      function shortSubtitle(fullTitle) {
+        return String(fullTitle)
+          .replace(/^新次元！蠟筆小新THE MOVIE\s*/, "")
+          .replace(/^蠟筆小新：/, "");
+      }
+
+      function defaultTierFromRatio(idx, total) {
+        if (total <= 0) return 2;
+        var r = idx / total;
+        if (r < 0.16) return 0;
+        if (r < 0.38) return 1;
+        if (r < 0.65) return 2;
+        if (r < 0.85) return 3;
+        return 4;
+      }
+
+      function initTiersForPerson(person) {
+        var ranked = movies
+          .filter(function (m) { return isRanked(m[person]); })
+          .sort(function (a, b) { return Number(a[person]) - Number(b[person]); });
+
+        for (var idx = 0; idx < ranked.length; idx++) {
+          ranked[idx]["tier_" + person] = defaultTierFromRatio(idx, ranked.length);
+        }
+      }
+
+      initTiersForPerson("c");
+      initTiersForPerson("k");
+
+      function saveState() {
+        try {
+          var payload = {};
+          for (var j = 0; j < movies.length; j++) {
+            var m = movies[j];
+            payload[m.id] = { c: m.c, k: m.k, tc: m.tier_c, tk: m.tier_k };
+          }
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          if (!saved || typeof saved !== "object") return;
+          for (var j = 0; j < movies.length; j++) {
+            var m = movies[j];
+            var rec = saved[m.id];
+            if (rec) {
+              if (rec.c !== undefined) m.c = rec.c;
+              if (rec.k !== undefined) m.k = rec.k;
+              if (rec.tc !== undefined) m.tier_c = rec.tc;
+              if (rec.tk !== undefined) m.tier_k = rec.tk;
+            }
+          }
+        } catch (_) {}
+      }
+
+      loadState();
+
+      function getRankedMovies(person) {
+        return movies
+          .filter(function (m) { return isRanked(m[person]); })
+          .sort(function (a, b) {
+            var ta = getTierVal(a, person);
+            var tb = getTierVal(b, person);
+            if (ta !== tb) return ta - tb;
+            return Number(a[person]) - Number(b[person]);
+          });
+      }
+
+      function getUnrankedMovies(person) {
+        return movies
+          .filter(function (m) { return !isRanked(m[person]); })
+          .sort(function (a, b) { return (b.year - a.year) || (b.id - a.id); });
+      }
+
+      function findMovieById(id) {
+        for (var j = 0; j < movies.length; j++) {
+          if (movies[j].id === id) return movies[j];
+        }
+        return null;
+      }
+
+      function commitOrder(person, orderedEntries) {
+        var seen = {};
+        var rankCounter = 1;
+        for (var t = 0; t < TIERS.length; t++) {
+          for (var j = 0; j < orderedEntries.length; j++) {
+            var item = orderedEntries[j];
+            if (item.tier === t) {
+              var m = findMovieById(item.id);
+              if (m && !seen[m.id]) {
+                seen[m.id] = true;
+                m["tier_" + person] = t;
+                m[person] = rankCounter++;
+              }
+            }
+          }
+        }
+        for (var k = 0; k < movies.length; k++) {
+          if (!seen[movies[k].id]) {
+            movies[k][person] = "-";
+            movies[k]["tier_" + person] = null;
+          }
+        }
+        saveState();
+      }
+
+      function moveMovieToTier(person, movieId, targetTier, beforeMovieId, placeAfter) {
+        var ranked = getRankedMovies(person);
+        var currentEntries = [];
+        for (var j = 0; j < ranked.length; j++) {
+          if (ranked[j].id !== movieId) {
+            currentEntries.push({ id: ranked[j].id, tier: getTierVal(ranked[j], person) });
+          }
+        }
+
+        if (targetTier === null || targetTier === "-") {
+          commitOrder(person, currentEntries);
+          render();
+          return;
+        }
+
+        var newEntry = { id: movieId, tier: targetTier };
+        if (beforeMovieId !== null && beforeMovieId !== undefined) {
+          var insertAt = -1;
+          for (var n = 0; n < currentEntries.length; n++) {
+            if (currentEntries[n].id === beforeMovieId) {
+              insertAt = n;
+              break;
+            }
+          }
+          if (insertAt !== -1) {
+            currentEntries.splice(placeAfter ? insertAt + 1 : insertAt, 0, newEntry);
+          } else {
+            currentEntries.push(newEntry);
+          }
+        } else {
+          currentEntries.push(newEntry);
+        }
+        commitOrder(person, currentEntries);
+        render();
+      }
+
+      function jumpMovieToRank(person, movieId, targetRank1Based) {
+        var others = getRankedMovies(person).filter(function (m) { return m.id !== movieId; });
+        var clampedIdx = Math.max(0, Math.min(others.length, targetRank1Based - 1));
+        var chosenTier = 0;
+        if (others.length === 0) {
+          chosenTier = 0;
+        } else if (clampedIdx < others.length) {
+          chosenTier = getTierVal(others[clampedIdx], person);
+        } else {
+          chosenTier = getTierVal(others[others.length - 1], person);
+        }
+        var entries = others.map(function (m) {
+          return { id: m.id, tier: getTierVal(m, person) };
+        });
+        entries.splice(clampedIdx, 0, { id: movieId, tier: chosenTier });
+        commitOrder(person, entries);
+        render();
+      }
+
+      function createPosterNode(movie) {
+        var wrap = makeEl("div", "poster-wrap");
+        wrap.style.background = POSTER_PALETTES[movie.id % POSTER_PALETTES.length];
+        wrap.setAttribute("data-poster-id", String(movie.id));
+
+        wrap.appendChild(makeEl("span", "poster-fallback-num", "#" + movie.id));
+        wrap.appendChild(makeEl("span", "poster-fallback-yr", String(movie.year)));
+        wrap.appendChild(makeEl("span", "poster-fallback-short", shortSubtitle(movie.title)));
+
+        var cached = posterCache[movie.id];
+        if (cached) {
+          var img = document.createElement("img");
+          img.setAttribute("src", cached);
+          img.setAttribute("alt", movie.title);
+          img.setAttribute("loading", "lazy");
+          wrap.appendChild(img);
+        }
+        return wrap;
+      }
+
+      window.addEventListener("dragover", function (e) {
+        if (!dragMovieId) return;
+        var edge = 85;
+        if (e.clientY < edge) {
+          window.scrollBy(0, -14);
+        } else if (e.clientY > window.innerHeight - edge) {
+          window.scrollBy(0, 14);
+        }
+      });
+
+      function clearDropIndicators() {
+        var nodes = document.querySelectorAll(".drop-before, .drop-after, .drop-left, .drop-right, .drag-over");
+        for (var j = 0; j < nodes.length; j++) {
+          nodes[j].classList.remove("drop-before", "drop-after", "drop-left", "drop-right", "drag-over");
+        }
+      }
+
+      function createPosterTile(movie, overallIndex) {
+        var otherPerson = activePerson === "c" ? "k" : "c";
+        var otherLabel = otherPerson.toUpperCase();
+        var otherVal = movie[otherPerson];
+
+        var tile = makeEl("div", "poster-tile");
+        tile.draggable = true;
+        tile.setAttribute("data-id", String(movie.id));
+
+        var box = makeEl("div", "tile-poster-box");
+        box.appendChild(createPosterNode(movie));
+
+        var rankChipClass = "tile-rank-chip" + (overallIndex < 3 ? " top-" + (overallIndex + 1) : "");
+        var rankChip = makeEl("button", rankChipClass, "#" + movie[activePerson]);
+        rankChip.type = "button";
+        rankChip.title = "點擊調整段位或指定名次";
+        rankChip.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openMoveModal(movie);
+        });
+        box.appendChild(rankChip);
+
+        var wikiBtn = makeEl("button", "tile-wiki-btn", "維基");
+        wikiBtn.type = "button";
+        wikiBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openWikiModal(movie);
+        });
+        box.appendChild(wikiBtn);
+
+        var peerText = otherLabel + ": " + (otherVal === "-" ? "-" : "#" + otherVal);
+        box.appendChild(makeEl("span", "tile-peer-chip", peerText));
+        tile.appendChild(box);
+
+        var caption = makeEl("div", "tile-caption", shortSubtitle(movie.title));
+        caption.title = movie.title + " (" + movie.year + " · " + movie.box + ")";
+        tile.appendChild(caption);
+
+        tile.addEventListener("click", function () {
+          openWikiModal(movie);
+        });
+
+        tile.addEventListener("dragstart", function (e) {
+          dragMovieId = movie.id;
+          tile.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            try { e.dataTransfer.setData("text/plain", String(movie.id)); } catch (_) {}
+          }
+        });
+
+        tile.addEventListener("dragend", function () {
+          dragMovieId = null;
+          tile.classList.remove("dragging");
+          clearDropIndicators();
+        });
+
+        tile.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dragMovieId === movie.id) return;
+          var rect = tile.getBoundingClientRect();
+          var isAfter = e.clientX > rect.left + rect.width / 2;
+          clearDropIndicators();
+          tile.classList.add(isAfter ? "drop-right" : "drop-left");
+        });
+
+        tile.addEventListener("drop", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var raw = "";
+          try { raw = e.dataTransfer ? e.dataTransfer.getData("text/plain") : ""; } catch (_) {}
+          var droppedId = Number(raw || dragMovieId);
+          if (!droppedId || droppedId === movie.id) return;
+          var rect = tile.getBoundingClientRect();
+          var isAfter = e.clientX > rect.left + rect.width / 2;
+          var targetTier = getTierVal(movie, activePerson);
+          clearDropIndicators();
+          moveMovieToTier(activePerson, droppedId, targetTier, movie.id, isAfter);
+        });
+
+        return tile;
+      }
+
+      function createListCard(movie, index, ranked) {
+        var otherPerson = activePerson === "c" ? "k" : "c";
+        var otherLabel = otherPerson.toUpperCase();
+        var otherVal = movie[otherPerson];
+        var tierIdx = getTierVal(movie, activePerson);
+
+        var card = makeEl("div", "movie-card");
+        card.draggable = true;
+        card.setAttribute("data-id", String(movie.id));
+
+        var handle = makeEl("span", "drag-handle", "⋮⋮");
+        handle.setAttribute("aria-hidden", "true");
+        card.appendChild(handle);
+
+        if (ranked) {
+          var badge = makeEl("button", "rank-badge rank-t" + tierIdx, String(movie[activePerson]));
+          badge.type = "button";
+          badge.title = "點擊調整段位或輸入名次";
+          badge.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openMoveModal(movie);
+          });
+          card.appendChild(badge);
+        }
+
+        card.appendChild(createPosterNode(movie));
+
+        var info = makeEl("div", "movie-info");
+        var title = makeEl("div", "movie-title", movie.title);
+        title.title = movie.title;
+        info.appendChild(title);
+
+        var meta = makeEl("div", "movie-meta");
+        if (ranked && TIERS[tierIdx]) {
+          meta.appendChild(makeEl("span", "tier-mini-tag tier-mini-" + tierIdx, TIERS[tierIdx].name));
+        }
+        meta.appendChild(makeEl("span", "", String(movie.year)));
+        meta.appendChild(makeEl("span", "", "·"));
+        meta.appendChild(makeEl("span", "", movie.box));
+        meta.appendChild(makeEl("span", "", "·"));
+        meta.appendChild(makeEl("span", "", "#" + movie.id));
+        meta.appendChild(makeEl("span", "peer-tag", otherLabel + ": " + (otherVal === "-" ? "-" : "#" + otherVal)));
+        if (movie.isNew) {
+          meta.appendChild(makeEl("span", "new-tag", "新"));
+        }
+        info.appendChild(meta);
+        card.appendChild(info);
+
+        var actions = makeEl("div", "card-actions");
+
+        var wikiBtn = makeEl("button", "icon-btn", "維基");
+        wikiBtn.type = "button";
+        wikiBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openWikiModal(movie);
+        });
+        actions.appendChild(wikiBtn);
+
+        if (ranked) {
+          var moveBtn = makeEl("button", "icon-btn icon-btn-muted", "移出");
+          moveBtn.type = "button";
+          moveBtn.title = "移至未排序 (-)";
+          moveBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            moveMovieToTier(activePerson, movie.id, "-", null, false);
+          });
+          actions.appendChild(moveBtn);
+        } else {
+          var addBtn = makeEl("button", "icon-btn icon-btn-add", "+ 排入");
+          addBtn.type = "button";
+          addBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openMoveModal(movie);
+          });
+          actions.appendChild(addBtn);
+        }
+
+        card.appendChild(actions);
+
+        card.addEventListener("dragstart", function (e) {
+          dragMovieId = movie.id;
+          card.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            try { e.dataTransfer.setData("text/plain", String(movie.id)); } catch (_) {}
+          }
+        });
+
+        card.addEventListener("dragend", function () {
+          dragMovieId = null;
+          card.classList.remove("dragging");
+          clearDropIndicators();
+        });
+
+        if (ranked) {
+          card.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (dragMovieId === movie.id) return;
+            var rect = card.getBoundingClientRect();
+            var isAfter = e.clientY > rect.top + rect.height / 2;
+            clearDropIndicators();
+            card.classList.add(isAfter ? "drop-after" : "drop-before");
+          });
+
+          card.addEventListener("drop", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var raw = "";
+            try { raw = e.dataTransfer ? e.dataTransfer.getData("text/plain") : ""; } catch (_) {}
+            var droppedId = Number(raw || dragMovieId);
+            if (!droppedId || droppedId === movie.id) return;
+            var rect = card.getBoundingClientRect();
+            var isAfter = e.clientY > rect.top + rect.height / 2;
+            clearDropIndicators();
+            moveMovieToTier(activePerson, droppedId, tierIdx, movie.id, isAfter);
+          });
+        }
+
+        return card;
+      }
+
+      var tierWallEl = document.getElementById("tier-wall");
+      var rankedListEl = document.getElementById("ranked-list");
+      var unrankedListEl = document.getElementById("unranked-list");
+      var rankedHeadingEl = document.getElementById("ranked-heading");
+      var rankedHintEl = document.getElementById("ranked-hint");
+      var btnPersonC = document.getElementById("btn-person-c");
+      var btnPersonK = document.getElementById("btn-person-k");
+      var btnViewTier = document.getElementById("btn-view-tier");
+      var btnViewList = document.getElementById("btn-view-list");
+      var btnResetPerson = document.getElementById("btn-reset-person");
+
+      rankedListEl.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        rankedListEl.classList.add("drag-over");
+      });
+      rankedListEl.addEventListener("dragleave", function () {
+        rankedListEl.classList.remove("drag-over");
+      });
+      rankedListEl.addEventListener("drop", function (e) {
+        e.preventDefault();
+        var raw = "";
+        try { raw = e.dataTransfer ? e.dataTransfer.getData("text/plain") : ""; } catch (_) {}
+        var droppedId = Number(raw || dragMovieId);
+        if (!droppedId) return;
+        clearDropIndicators();
+        moveMovieToTier(activePerson, droppedId, 4, null, false);
+      });
+
+      unrankedListEl.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        unrankedListEl.classList.add("drag-over");
+      });
+      unrankedListEl.addEventListener("dragleave", function () {
+        unrankedListEl.classList.remove("drag-over");
+      });
+      unrankedListEl.addEventListener("drop", function (e) {
+        e.preventDefault();
+        var raw = "";
+        try { raw = e.dataTransfer ? e.dataTransfer.getData("text/plain") : ""; } catch (_) {}
+        var droppedId = Number(raw || dragMovieId);
+        if (!droppedId) return;
+        clearDropIndicators();
+        moveMovieToTier(activePerson, droppedId, "-", null, false);
+      });
+
+      function render() {
+        try {
+          var label = activePerson.toUpperCase();
+          rankedHeadingEl.textContent = label + " 的夯到拉排名";
+          btnResetPerson.textContent = "清空 " + label + " 重排";
+          btnPersonC.setAttribute("aria-pressed", String(activePerson === "c"));
+          btnPersonK.setAttribute("aria-pressed", String(activePerson === "k"));
+          btnViewTier.setAttribute("aria-pressed", String(viewMode === "tier"));
+          btnViewList.setAttribute("aria-pressed", String(viewMode === "list"));
+
+          if (viewMode === "tier") {
+            tierWallEl.classList.remove("hidden");
+            rankedListEl.classList.add("hidden");
+            rankedHintEl.textContent = "拖曳海報跨段位排序・點海報看維基・點左上名次可快速移動";
+          } else {
+            tierWallEl.classList.add("hidden");
+            rankedListEl.classList.remove("hidden");
+            rankedHintEl.textContent = "上下拖曳排序・點擊名次數字可直接輸入目標名次或改段位";
+          }
+
+          var ranked = getRankedMovies(activePerson);
+          var unranked = getUnrankedMovies(activePerson);
+          var overallIndexById = {};
+          for (var rIdx = 0; rIdx < ranked.length; rIdx++) {
+            overallIndexById[ranked[rIdx].id] = rIdx;
+          }
+
+          if (viewMode === "tier") {
+            clearNode(tierWallEl);
+            for (var tIdx = 0; tIdx < TIERS.length; tIdx++) {
+              (function (tier) {
+                var row = makeEl("div", "tier-row tier-" + tier.id);
+
+                var lbl = makeEl("div", "tier-label");
+                lbl.appendChild(makeEl("span", "tier-label-name", tier.name));
+                lbl.appendChild(makeEl("span", "tier-label-sub", tier.sub));
+                row.appendChild(lbl);
+
+                var zone = makeEl("div", "tier-dropzone");
+                zone.setAttribute("data-tier", String(tier.id));
+
+                var tierMovies = ranked.filter(function (m) {
+                  return getTierVal(m, activePerson) === tier.id;
+                });
+
+                if (tierMovies.length === 0) {
+                  zone.appendChild(makeEl("div", "tier-empty-hint", "將劇場版拖曳至此排入「" + tier.name + "」"));
+                } else {
+                  for (var mIdx = 0; mIdx < tierMovies.length; mIdx++) {
+                    var tm = tierMovies[mIdx];
+                    zone.appendChild(createPosterTile(tm, overallIndexById[tm.id]));
+                  }
+                }
+
+                zone.addEventListener("dragover", function (e) {
+                  e.preventDefault();
+                  zone.classList.add("drag-over");
+                });
+                zone.addEventListener("dragleave", function (e) {
+                  if (!e.relatedTarget || !zone.contains(e.relatedTarget)) {
+                    zone.classList.remove("drag-over");
+                  }
+                });
+                zone.addEventListener("drop", function (e) {
+                  e.preventDefault();
+                  var raw = "";
+                  try { raw = e.dataTransfer ? e.dataTransfer.getData("text/plain") : ""; } catch (_) {}
+                  var droppedId = Number(raw || dragMovieId);
+                  if (!droppedId) return;
+                  clearDropIndicators();
+                  moveMovieToTier(activePerson, droppedId, tier.id, null, false);
+                });
+
+                row.appendChild(zone);
+                tierWallEl.appendChild(row);
+              })(TIERS[tIdx]);
+            }
+          } else {
+            clearNode(rankedListEl);
+            if (ranked.length === 0) {
+              rankedListEl.appendChild(makeEl("div", "empty-state", "目前還沒有已排序的劇場版，請從右側拖曳卡片或點「+ 排入」。"));
+            } else {
+              for (var lIdx = 0; lIdx < ranked.length; lIdx++) {
+                rankedListEl.appendChild(createListCard(ranked[lIdx], lIdx, true));
+              }
+            }
+          }
+
+          clearNode(unrankedListEl);
+          if (unranked.length === 0) {
+            unrankedListEl.appendChild(makeEl("div", "empty-state", "全部劇場版都已排入名單！"));
+          } else {
+            for (var uIdx = 0; uIdx < unranked.length; uIdx++) {
+              unrankedListEl.appendChild(createListCard(unranked[uIdx], uIdx, false));
+            }
+          }
+        } catch (err) {
+          reportError(err);
+        }
+      }
+
+      btnPersonC.addEventListener("click", function () { activePerson = "c"; render(); });
+      btnPersonK.addEventListener("click", function () { activePerson = "k"; render(); });
+      btnResetPerson.addEventListener("click", function () {
+        var label = activePerson.toUpperCase();
+        if (window.confirm("確定要清空 " + label + " 的全部排名，把卡片全部移回未排序嗎？這不會影響另一位的排名。")) {
+          commitOrder(activePerson, []);
+          render();
+        }
+      });
+      btnViewTier.addEventListener("click", function () { viewMode = "tier"; render(); });
+      btnViewList.addEventListener("click", function () { viewMode = "list"; render(); });
+
+      // ================= QUICK MOVE / RANK JUMP MODAL =================
+      var moveModalEl = document.getElementById("move-modal");
+      var moveMovieNameEl = document.getElementById("move-movie-name");
+      var quickTierGridEl = document.getElementById("quick-tier-grid");
+      var rankJumpForm = document.getElementById("rank-jump-form");
+      var rankJumpInput = document.getElementById("rank-jump-input");
+      var movingMovieId = null;
+
+      function openMoveModal(movie) {
+        movingMovieId = movie.id;
+        var curRank = movie[activePerson];
+        moveMovieNameEl.textContent = "#" + movie.id + " " + movie.title + "（目前：" + (curRank === "-" ? "未排序 -" : "第 " + curRank + " 名") + "）";
+        rankJumpInput.value = isRanked(curRank) ? String(Math.round(Number(curRank))) : "";
+
+        clearNode(quickTierGridEl);
+        for (var t = 0; t < TIERS.length; t++) {
+          (function (tier) {
+            var b = makeEl("button", "tier-pick-btn", "排入「" + tier.name + "」");
+            b.type = "button";
+            b.addEventListener("click", function () {
+              moveMovieToTier(activePerson, movie.id, tier.id, null, false);
+              closeMoveModal();
+            });
+            quickTierGridEl.appendChild(b);
+          })(TIERS[t]);
+        }
+
+        var unrankB = makeEl("button", "tier-pick-btn", "設為未看 (-)");
+        unrankB.type = "button";
+        unrankB.addEventListener("click", function () {
+          moveMovieToTier(activePerson, movie.id, "-", null, false);
+          closeMoveModal();
+        });
+        quickTierGridEl.appendChild(unrankB);
+
+        moveModalEl.classList.add("open");
+      }
+
+      function closeMoveModal() {
+        moveModalEl.classList.remove("open");
+        movingMovieId = null;
+      }
+
+      document.getElementById("move-modal-close").addEventListener("click", closeMoveModal);
+      moveModalEl.addEventListener("click", function (e) {
+        if (e.target === moveModalEl) closeMoveModal();
+      });
+
+      rankJumpForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!movingMovieId) return;
+        var targetNum = parseInt(rankJumpInput.value, 10);
+        if (!isNaN(targetNum) && targetNum >= 1) {
+          jumpMovieToRank(activePerson, movingMovieId, targetNum);
+        }
+        closeMoveModal();
+      });
+
+      // ================= WIKIPEDIA POSTERS & SUMMARY MODAL =================
+      function applyPosterToDom(movieId, imgSource, altText) {
+        posterCache[movieId] = imgSource;
+        var holders = document.querySelectorAll('[data-poster-id="' + movieId + '"]');
+        for (var h = 0; h < holders.length; h++) {
+          var existing = holders[h].querySelector("img");
+          if (existing) {
+            existing.setAttribute("src", imgSource);
+          } else {
+            var img = document.createElement("img");
+            img.setAttribute("src", imgSource);
+            img.setAttribute("alt", altText);
+            img.setAttribute("loading", "lazy");
+            img.onerror = function () {
+              if (this.parentNode) this.parentNode.removeChild(this);
+            };
+            holders[h].appendChild(img);
+          }
+        }
+      }
+
+      async function fetchWikiPosters() {
+        if (typeof fetch !== "function" || !isConfigured(CONFIG.WIKI_API_ZH)) return;
+        var wikiApiBase = CONFIG.WIKI_API_ZH;
+        var batchSize = 10;
+
+        for (var start = 0; start < movies.length; start += batchSize) {
+          var batch = movies.slice(start, start + batchSize);
+          var titlesParam = batch.map(function (m) { return m.wikiTitle; }).join("|");
+          var queryEndpoint = wikiApiBase + "?action=query&titles=" + encodeURIComponent(titlesParam) + "&prop=pageimages&pilicense=any&pithumbsize=280&redirects=1&variant=zh-tw&format=json&origin=*";
+
+          try {
+            var res = await fetch(queryEndpoint);
+            if (res && res.ok) {
+              var data = await res.json();
+              var q = data && data.query ? data.query : {};
+              var pagesObj = q.pages || {};
+              var pageKeys = Object.keys(pagesObj);
+              var normMap = {};
+              var norms = q.normalized || [];
+              for (var n = 0; n < norms.length; n++) {
+                normMap[norms[n].to] = norms[n].from;
+              }
+              var redirMap = {};
+              var redirs = q.redirects || [];
+              for (var r = 0; r < redirs.length; r++) {
+                redirMap[redirs[r].to] = redirs[r].from;
+              }
+
+              for (var p = 0; p < pageKeys.length; p++) {
+                var page = pagesObj[pageKeys[p]];
+                if (!page || !page.thumbnail || !page.thumbnail.source) continue;
+                var step1 = redirMap[page.title] || page.title;
+                var orig = normMap[step1] || step1;
+                var matched = null;
+                for (var bIdx = 0; bIdx < batch.length; bIdx++) {
+                  var cand = batch[bIdx];
+                  var sub5 = shortSubtitle(cand.title).slice(0, 5);
+                  if (
+                    cand.wikiTitle === orig ||
+                    cand.title === orig ||
+                    cand.title === page.title ||
+                    (sub5 && page.title && page.title.indexOf(sub5) !== -1)
+                  ) {
+                    matched = cand;
+                    break;
+                  }
+                }
+                if (matched) {
+                  matched.resolvedWikiTitle = page.title;
+                  applyPosterToDom(matched.id, page.thumbnail.source, matched.title);
+                }
+              }
+            }
+          } catch (_) {}
+
+          for (var sIdx = 0; sIdx < batch.length; sIdx++) {
+            var item = batch[sIdx];
+            if (posterCache[item.id]) continue;
+            try {
+              var searchEndpoint = wikiApiBase + "?action=query&generator=search&gsrsearch=" + encodeURIComponent(item.title) + "&gsrlimit=1&prop=pageimages&pilicense=any&pithumbsize=280&variant=zh-tw&format=json&origin=*";
+              var sRes = await fetch(searchEndpoint);
+              if (!sRes || !sRes.ok) continue;
+              var sData = await sRes.json();
+              var sPages = sData && sData.query && sData.query.pages ? sData.query.pages : {};
+              var sKeys = Object.keys(sPages);
+              if (sKeys.length > 0) {
+                var firstPage = sPages[sKeys[0]];
+                if (firstPage && firstPage.title) {
+                  item.resolvedWikiTitle = firstPage.title;
+                }
+                if (firstPage && firstPage.thumbnail && firstPage.thumbnail.source) {
+                  applyPosterToDom(item.id, firstPage.thumbnail.source, item.title);
+                }
+              }
+            } catch (_) {}
+          }
+        }
+      }
+
+      var modalEl = document.getElementById("wiki-modal");
+      var modalTitleEl = document.getElementById("modal-title");
+      var modalPosterEl = document.getElementById("modal-poster");
+      var modalMetaEl = document.getElementById("modal-meta");
+      var modalSummaryEl = document.getElementById("modal-summary");
+      var modalOpenWikiBtn = document.getElementById("modal-open-wiki");
+      var currentWikiArticle = "";
+
+      async function openWikiModal(movie) {
+        modalTitleEl.textContent = movie.title;
+        clearNode(modalMetaEl);
+        modalMetaEl.appendChild(makeEl("span", "", "編號 #" + movie.id));
+        modalMetaEl.appendChild(makeEl("span", "", "·"));
+        modalMetaEl.appendChild(makeEl("span", "", movie.year + " 年上映"));
+        modalMetaEl.appendChild(makeEl("span", "", "·"));
+        modalMetaEl.appendChild(makeEl("span", "", "日本票房：" + movie.box));
+        modalMetaEl.appendChild(makeEl("span", "", "·"));
+        modalMetaEl.appendChild(makeEl("span", "", "C: " + movie.c + " / K: " + movie.k));
+
+        clearNode(modalPosterEl);
+        modalPosterEl.appendChild(createPosterNode(movie));
+
+        var lookupTitle = movie.resolvedWikiTitle || movie.wikiTitle;
+        currentWikiArticle = isConfigured(CONFIG.WIKI_PAGE_ZH)
+          ? CONFIG.WIKI_PAGE_ZH + encodeURIComponent(lookupTitle)
+          : "";
+        modalOpenWikiBtn.disabled = !currentWikiArticle;
+        modalEl.classList.add("open");
+
+        if (summaryCache[movie.id]) {
+          modalSummaryEl.textContent = summaryCache[movie.id];
+          return;
+        }
+
+        if (!isConfigured(CONFIG.WIKI_API_ZH)) {
+          modalSummaryEl.textContent = "尚未填入維基百科 API 佔位符（CONFIG.WIKI_API_ZH）。請在本機將 CONFIG 區塊的 4 個佔位符補齊後重新開啟。";
+          return;
+        }
+
+        modalSummaryEl.textContent = "正在載入維基百科簡介...";
+        try {
+          var detailEndpoint = CONFIG.WIKI_API_ZH + "?action=query&titles=" + encodeURIComponent(lookupTitle) + "&prop=extracts|pageimages&pilicense=any&exintro=1&explaintext=1&pithumbsize=320&redirects=1&variant=zh-tw&format=json&origin=*";
+          var res = await fetch(detailEndpoint);
+          var data = await res.json();
+          var pages = data && data.query && data.query.pages ? data.query.pages : {};
+          var keys = Object.keys(pages);
+          var page = keys.length > 0 ? pages[keys[0]] : null;
+          if (page && page.extract) {
+            summaryCache[movie.id] = page.extract;
+            modalSummaryEl.textContent = page.extract;
+            if (page.title && isConfigured(CONFIG.WIKI_PAGE_ZH)) {
+              currentWikiArticle = CONFIG.WIKI_PAGE_ZH + encodeURIComponent(page.title);
+            }
+            if (page.thumbnail && page.thumbnail.source && !posterCache[movie.id]) {
+              applyPosterToDom(movie.id, page.thumbnail.source, movie.title);
+            }
+          } else {
+            modalSummaryEl.textContent = "暫無維基百科摘要內容，可點擊下方「在維基百科開啟」查看完整條目。";
+          }
+        } catch (_) {
+          modalSummaryEl.textContent = "目前無法連線至維基百科 API，可點擊下方按鈕直接開啟維基百科頁面。";
+        }
+      }
+
+      function closeWikiModal() {
+        modalEl.classList.remove("open");
+      }
+
+      document.getElementById("modal-close").addEventListener("click", closeWikiModal);
+      document.getElementById("modal-ok").addEventListener("click", closeWikiModal);
+      modalEl.addEventListener("click", function (e) {
+        if (e.target === modalEl) closeWikiModal();
+      });
+      modalOpenWikiBtn.addEventListener("click", function () {
+        if (currentWikiArticle) window.open(currentWikiArticle, "_blank", "noopener");
+      });
+
+      // ================= EXPORT & COPY TABLE =================
+      var HEADERS = ["c排名", "k排名", "片名", "上映年分", "票房（日圓）", "編號"];
+
+      function getExportRows() {
+        var copy = movies.slice();
+        copy.sort(function (a, b) {
+          var aR = isRanked(a.c) ? Number(a.c) : 9999;
+          var bR = isRanked(b.c) ? Number(b.c) : 9999;
+          if (aR !== bR) return aR - bR;
+          var akR = isRanked(a.k) ? Number(a.k) : 9999;
+          var bkR = isRanked(b.k) ? Number(b.k) : 9999;
+          if (akR !== bkR) return akR - bkR;
+          return a.id - b.id;
+        });
+        return copy.map(function (m) {
+          return {
+            "c排名": m.c,
+            "k排名": m.k,
+            "片名": m.title,
+            "上映年分": m.year,
+            "票房（日圓）": m.box,
+            "編號": m.id
+          };
+        });
+      }
+
+      async function copyTsvToClipboard(triggerBtn) {
+        var rows = getExportRows();
+        var tsvLines = [HEADERS.join("\t")];
+        for (var r = 0; r < rows.length; r++) {
+          var rowVals = [];
+          for (var h = 0; h < HEADERS.length; h++) {
+            rowVals.push(String(rows[r][HEADERS[h]]));
+          }
+          tsvLines.push(rowVals.join("\t"));
+        }
+        var tsv = tsvLines.join("\n");
+
+        var ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(tsv);
+            ok = true;
+          }
+        } catch (_) {
+          ok = false;
+        }
+
+        if (!ok) {
+          var ta = document.createElement("textarea");
+          ta.value = tsv;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+          document.body.removeChild(ta);
+        }
+
+        var origText = triggerBtn.textContent;
+        triggerBtn.textContent = ok ? "✓ 已複製！可直接貼回 Excel" : "請從預覽視窗手動選取複製";
+        setTimeout(function () { triggerBtn.textContent = origText; }, 2200);
+      }
+
+      document.getElementById("btn-copy").addEventListener("click", function (e) {
+        copyTsvToClipboard(e.currentTarget);
+      });
+
+      var exportModalEl = document.getElementById("export-modal");
+      var exportTbodyEl = document.getElementById("export-tbody");
+
+      function openExportModal() {
+        var rows = getExportRows();
+        clearNode(exportTbodyEl);
+        for (var r = 0; r < rows.length; r++) {
+          var rowObj = rows[r];
+          var tr = document.createElement("tr");
+          tr.appendChild(makeEl("td", "num", rowObj["c排名"]));
+          tr.appendChild(makeEl("td", "num", rowObj["k排名"]));
+          tr.appendChild(makeEl("td", "", rowObj["片名"]));
+          tr.appendChild(makeEl("td", "num", rowObj["上映年分"]));
+          tr.appendChild(makeEl("td", "", rowObj["票房（日圓）"]));
+          tr.appendChild(makeEl("td", "num", rowObj["編號"]));
+          exportTbodyEl.appendChild(tr);
+        }
+        exportModalEl.classList.add("open");
+      }
+
+      function closeExportModal() {
+        exportModalEl.classList.remove("open");
+      }
+
+      document.getElementById("btn-export-modal").addEventListener("click", openExportModal);
+      document.getElementById("export-modal-close").addEventListener("click", closeExportModal);
+      exportModalEl.addEventListener("click", function (e) {
+        if (e.target === exportModalEl) closeExportModal();
+      });
+
+      document.getElementById("btn-modal-copy").addEventListener("click", function (e) {
+        copyTsvToClipboard(e.currentTarget);
+      });
+
+      document.getElementById("btn-download-csv").addEventListener("click", function () {
+        var rows = getExportRows();
+        if (window.XLSX && window.XLSX.utils && window.XLSX.writeFile) {
+          var ws = window.XLSX.utils.json_to_sheet(rows, { header: HEADERS });
+          var wb = window.XLSX.utils.book_new();
+          window.XLSX.utils.book_append_sheet(wb, ws, "工作表1");
+          window.XLSX.writeFile(wb, "蠟筆小新劇場版.xlsx");
+          return;
+        }
+        var csvLines = [HEADERS.join(",")];
+        for (var r = 0; r < rows.length; r++) {
+          var cols = [];
+          for (var h = 0; h < HEADERS.length; h++) {
+            cols.push('"' + String(rows[r][HEADERS[h]]).replace(/"/g, '""') + '"');
+          }
+          csvLines.push(cols.join(","));
+        }
+        var blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        var downloadRef = URL.createObjectURL(blob);
+        var anchor = document.createElement("a");
+        anchor.setAttribute("href", downloadRef);
+        anchor.setAttribute("download", "蠟筆小新劇場版.csv");
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        URL.revokeObjectURL(downloadRef);
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeWikiModal();
+          closeMoveModal();
+          closeExportModal();
+        }
+      });
+
+      render();
+      fetchWikiPosters();
+    })();
+  </script>
+</body>
+</html>
