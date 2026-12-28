@@ -1,5 +1,5 @@
 <?php
-// web/lab/showcase/Fun/perler_share.php
+// web/lab/showcase/interactive/perler-share.php
 // 免資料庫之拼豆分享預覽頁與動態 PNG 縮圖產生器（支援 WhatsApp / LINE / Discord OG 預覽）
 
 ini_set('display_errors', '0');
@@ -202,8 +202,8 @@ if ($is_img) {
 // 2. 輸出社群 Open Graph 預覽頁 ＋ 真人自動跳轉至遊戲
 // ==========================================
 $origin      = perler_get_base_origin();
-$dir_path    = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/lab/showcase/Fun/perler_share.php')), '/');
-$game_url    = $origin . $dir_path . '/%E6%8B%BC%E8%B1%86%E5%B7%A5%E5%9D%8A.html';
+$dir_path    = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/lab/showcase/interactive/perler-share.php')), '/');
+$game_url    = $origin . $dir_path . '/perler.html';
 $target_url  = ($raw_data !== '') ? ($game_url . '#data=' . rawurlencode($raw_data)) : $game_url;
 
 $og_title = ($level !== null)
