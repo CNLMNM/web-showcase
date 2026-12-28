@@ -1,1 +1,1 @@
-https://cnlmnm.github.io/web-showcase/Fun/xxx
+https://cnlmnm.github.io/web-showcase/interactive/xxx
