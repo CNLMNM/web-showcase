@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNN 互動視覺化實驗室 — 從像素到分類的全流程拆解</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Grid Cell Transitions */
+        .pixel-cell {
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .pixel-cell:hover {
+            transform: scale(1.06);
+            z-index: 10;
+        }
+        /* Translucent 3x3 Filter Overlay Effect */
+        .active-patch-cell {
+            outline: 2.5px solid #38bdf8 !important;
+            box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.45);
+            z-index: 15;
+        }
+        .active-output-cell {
+            outline: 3px solid #f59e0b !important;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.7);
+            transform: scale(1.08);
+            z-index: 20;
+        }
+        /* Pool quadrant subtle borders */
+        .pool-max-badge {
+            box-shadow: inset 0 0 0 2px #10b981;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <!-- Top Header & Preset Controls -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 rounded-full">DASC 3230 Part C 互動教材</span>
+                    <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">CNN 卷積神經網絡：半透明比對卡與階層特徵視覺化</h1>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">將功課的 <span class="mono text-slate-300">28×28</span> 圖片等比例微縮為 <span class="mono text-sky-400">8×8</span> 透明網格，讓你親眼看見每一格數字如何算出最終分類！</p>
+            </div>
+
+            <!-- Preset Switcher -->
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                <span class="text-xs font-medium text-slate-400 mr-1">1. 選擇測試原圖：</span>
+                <button onclick="loadPreset('tshirt')" id="btn-preset-tshirt" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
+                    <span>👕</span> 0: T-shirt (上衣)
+                </button>
+                <button onclick="loadPreset('trouser')" id="btn-preset-trouser" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <span>👖</span> 1: Trouser (長褲)
+                </button>
+                <button onclick="loadPreset('bag')" id="btn-preset-bag" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <span>👜</span> 2: Bag (手提包)
+                </button>
+                <button onclick="clearGrid()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-rose-300 hover:bg-rose-950/50 border border-rose-800/40 transition" title="清空畫布自己畫">
+                    ✏️ 清空手繪
+                </button>
+            </div>
+        </div>
+
+        <!-- Step Navigation Bar -->
+        <div class="bg-slate-950/80 border-t border-slate-800/80">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between overflow-x-auto gap-2">
+                <div class="flex items-center gap-1.5 text-xs whitespace-nowrap">
+                    <span class="text-slate-400 font-medium mr-1">2. 檢視模式：</span>
+                    <button onclick="setStepView('all')" id="tab-all" class="step-tab px-3 py-1 rounded-md font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                        🔍 全流程總覽 (All)
+                    </button>
+                    <button onclick="setStepView(1)" id="tab-1" class="step-tab px-3 py-1 rounded-md font-medium text-slate-400 hover:text-white hover:bg-slate-800">
+                        Step 1: 除以 255 歸一化
+                    </button>
+                    <span class="text-slate-600">→</span>
+                    <button onclick="setStepView(2)" id="tab-2" class="step-tab px-3 py-1 rounded-md font-medium text-slate-400 hover:text-white hover:bg-slate-800">
+                        Step 2: 第一層 3×3 比對卡 (找基礎線條)
+                    </button>
+                    <span class="text-slate-600">→</span>
+                    <button onclick="setStepView(3)" id="tab-3" class="step-tab px-3 py-1 rounded-md font-medium text-slate-400 hover:text-white hover:bg-slate-800">
+                        Step 3: MaxPool2d (2×2 縮圖拉遠視野)
+                    </button>
+                    <span class="text-slate-600">→</span>
+                    <button onclick="setStepView(4)" id="tab-4" class="step-tab px-3 py-1 rounded-md font-medium text-slate-400 hover:text-white hover:bg-slate-800">
+                        Step 4: 第二層組合零件 (領口/褲管/提把)
+                    </button>
+                    <span class="text-slate-600">→</span>
+                    <button onclick="setStepView(5)" id="tab-5" class="step-tab px-3 py-1 rounded-md font-medium text-slate-400 hover:text-white hover:bg-slate-800">
+                        Step 5: Flatten & 最終投票
+                    </button>
+                </div>
+
+                <!-- Live Prediction Mini Pill -->
+                <div class="hidden xl:flex items-center gap-2 bg-slate-900 px-3 py-1 rounded-full border border-slate-700 text-xs whitespace-nowrap">
+                    <span class="text-slate-400">模型即時預測：</span>
+                    <span id="header-live-pred" class="font-bold text-emerald-400">👕 T-shirt (上衣)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 mt-6 space-y-8">
+
+        <!-- ==========================================
+             STEP 1: RAW INPUT & /255 NORMALIZATION
+             ========================================== -->
+        <section id="section-step-1" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-md text-xs font-bold mono">TODO 9: image_tensors</span>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Step 1：原始灰階像素與「除以 255」預處理</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        💡 <b>試著點擊左圖的任何格子！</b> 你可以自己修改衣服、褲子或包包的形狀，後面所有層的計算都會即時連動更新。
+                    </p>
+                </div>
+                <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs mono text-slate-300 self-start md:self-auto">
+                    <div>功課實際維度：<span class="text-amber-400">(N, 28, 28)</span> <span class="text-slate-500">→ unsqueeze(1) →</span> <span class="text-emerald-400">(N, 1, 28, 28)</span></div>
+                    <div>本頁簡化維度：<span class="text-amber-400">(1, 8, 8)</span> <span class="text-slate-500">→ 1張黑白透明片 →</span> <span class="text-emerald-400">(1, 1, 8, 8)</span></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-center">
+                <!-- Raw 0-255 Grid -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="flex items-center justify-between w-full max-w-[320px] mb-2">
+                        <span class="text-xs font-semibold text-slate-300">原始像素陣列 <span class="mono text-amber-400">uint8 (0 ~ 255)</span></span>
+                        <span class="text-[11px] text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20">👆 點擊格子可塗改亮度</span>
+                    </div>
+                    <div id="grid-raw" class="grid grid-cols-8 gap-1 bg-slate-950 p-2.5 rounded-xl border border-slate-700 w-full max-w-[320px] aspect-square shadow-inner"></div>
+                </div>
+
+                <!-- Transformation Explanation Arrow -->
+                <div class="lg:col-span-2 flex flex-col items-center justify-center text-center space-y-2 py-2">
+                    <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs space-y-1.5 w-full">
+                        <div class="font-bold text-indigo-300 mono">X_norm = X / 255.0</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            將 <span class="mono">0~255</span> 壓縮為 <span class="mono text-emerald-400">0.0~1.0</span>。<br>
+                            純黑背景保持為 <span class="mono text-amber-300">0.0</span>，剛好與後面卷積層外圍補零（<span class="mono">padding=1</span>）完美銜接！
+                        </p>
+                    </div>
+                    <div class="text-2xl text-indigo-400 hidden lg:block">➔</div>
+                    <div class="text-2xl text-indigo-400 lg:hidden">⬇</div>
+                </div>
+
+                <!-- Normalized 0.0-1.0 Grid -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="flex items-center justify-between w-full max-w-[320px] mb-2">
+                        <span class="text-xs font-semibold text-slate-300">歸一化張量 <span class="mono text-emerald-400">float32 (0.0 ~ 1.0)</span></span>
+                        <span class="text-[11px] text-slate-400 mono">Shape: (1, 1, 8, 8)</span>
+                    </div>
+                    <div id="grid-norm" class="grid grid-cols-8 gap-1 bg-slate-950 p-2.5 rounded-xl border border-slate-700 w-full max-w-[320px] aspect-square shadow-inner"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             STEP 2: CONV2D + RELU (TRANSLUCENT CARDS)
+             ========================================== -->
+        <section id="section-step-2" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-sky-500/20 text-sky-300 border border-sky-500/30 rounded-md text-xs font-bold mono">TODO 10: Conv2d(1, 8, kernel=3, padding=1) + ReLU</span>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Step 2：第一層卷積 — 拿 3×3「半透明比對卡」滑動抓基礎線條</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        因為 <span class="mono text-sky-300">3×3</span> 比對卡很小，第一層只負責找出**「橫線、直線、斜角、弧線」**等基礎筆畫。同一個濾鏡滑過整張圖都用同一組數字，這就是**權重共享（Weight Sharing）**！
+                    </p>
+                </div>
+                <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs mono text-slate-300 self-start md:self-auto">
+                    <div>功課維度：<span class="text-emerald-400">(64, 1, 28, 28)</span> → <span class="text-sky-400">(64, 8, 28, 28)</span></div>
+                    <div>簡化維度：<span class="text-emerald-400">(1, 1, 8, 8)</span> → <span class="text-sky-400">(1, 4, 8, 8)</span> (精選 4 張比對卡)</div>
+                </div>
+            </div>
+
+            <!-- Filter Selector & Scan Animation Controls -->
+            <div class="mt-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 bg-slate-950/90 p-3.5 rounded-xl border border-slate-800">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-300 mr-1">選擇要觀察的 3×3 比對卡：</span>
+                    <button onclick="selectFilter(0)" id="btn-filter-0" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-600 text-white shadow">
+                        卡 1：橫線比對卡 (─)
+                    </button>
+                    <button onclick="selectFilter(1)" id="btn-filter-1" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                        卡 2：直線比對卡 (│)
+                    </button>
+                    <button onclick="selectFilter(2)" id="btn-filter-2" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                        卡 3：斜角/凹口卡 (∨)
+                    </button>
+                    <button onclick="selectFilter(3)" id="btn-filter-3" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                        卡 4：中空提把卡 (∩)
+                    </button>
+                </div>
+
+                <!-- Animation Player -->
+                <div class="flex items-center gap-3 self-end lg:self-auto">
+                    <button onclick="toggleScanAnimation()" id="btn-play-scan" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5 shadow-md">
+                        <span id="play-icon">▶️</span> <span id="play-text">自動滑動掃描</span>
+                    </button>
+                    <button onclick="stepScanOnce()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        ⏭️ 下一格
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive 3-Column Convolution Workbench -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-start">
+
+                <!-- Left: Padded 10x10 Input Grid (8x8 + padding=1) -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="flex items-center justify-between w-full max-w-[350px] mb-2">
+                        <span class="text-xs font-semibold text-slate-200">
+                            輸入圖片 + 外圍補零 <span class="mono text-sky-400">(padding=1 → 10×10)</span>
+                        </span>
+                        <span class="text-[11px] text-slate-400">藍框 = 目前 3×3 掃描位置</span>
+                    </div>
+                    <div id="grid-padded" class="grid grid-cols-10 gap-0.5 bg-slate-950 p-2 rounded-xl border border-slate-700 w-full max-w-[350px] aspect-square"></div>
+                    <p class="text-[11px] text-slate-400 mt-2 text-center">
+                        💡 為什麼要補一圈虛線 <span class="mono text-slate-300">0.0</span>？這樣 <span class="mono">3×3</span> 比對卡才能對準最邊緣的像素，讓掃完後的特徵圖維持 <span class="mono text-emerald-400">8×8</span> 不縮水！
+                    </p>
+                </div>
+
+                <!-- Middle: 3x3 Filter Card & Live Math Breakdown -->
+                <div class="lg:col-span-3 flex flex-col items-center bg-slate-950/90 p-4 rounded-xl border border-slate-800 space-y-4">
+                    <div class="w-full text-center border-b border-slate-800 pb-2">
+                        <div id="filter-title" class="text-sm font-bold text-sky-400">卡 1：橫線比對卡 (─)</div>
+                        <div id="filter-desc" class="text-[11px] text-slate-400 mt-0.5">尋找水平邊緣（如肩膀、衣服下擺、包底）</div>
+                    </div>
+
+                    <!-- 3x3 Weights Grid -->
+                    <div>
+                        <div class="text-[11px] text-slate-400 text-center mb-1 mono">3×3 濾鏡權重 (共享權重)</div>
+                        <div id="grid-filter-weights" class="grid grid-cols-3 gap-1.5 bg-slate-900 p-2.5 rounded-lg border border-sky-500/40 w-36 h-36 mx-auto"></div>
+                    </div>
+
+                    <!-- Live Patch Math Box -->
+                    <div class="w-full bg-slate-900/90 p-3 rounded-lg border border-slate-800 text-xs space-y-1.5">
+                        <div class="flex justify-between text-slate-400">
+                            <span>目前掃描座標：</span>
+                            <span id="math-coord" class="mono font-bold text-amber-400">(Row 0, Col 0)</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400">九宮格相乘加總 (內積)：</div>
+                        <div id="math-raw-sum" class="mono text-sm font-bold text-slate-200 bg-slate-950 px-2 py-1 rounded border border-slate-800 text-center">
+                            Sum = 0.00
+                        </div>
+                        <div class="text-[11px] text-slate-400 pt-1">經過 <span class="mono text-emerald-400">ReLU(x) = max(0, x)</span>：</div>
+                        <div id="math-relu-out" class="mono text-sm font-bold text-emerald-400 bg-emerald-950/30 px-2 py-1 rounded border border-emerald-500/30 text-center">
+                            Output = 0.00
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-tight pt-1">
+                            （負數代表跟這張比對卡長得相反，ReLU 會直接把它歸零過濾掉！）
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: 8x8 Feature Map Output -->
+                <div class="lg:col-span-4 flex flex-col items-center">
+                    <div class="flex items-center justify-between w-full max-w-[320px] mb-2">
+                        <span class="text-xs font-semibold text-slate-200">
+                            掃描出的「線條雷達圖」 <span class="mono text-amber-400">(8×8)</span>
+                        </span>
+                        <span class="text-[11px] text-amber-400">👆 點擊任一格看計算</span>
+                    </div>
+                    <div id="grid-conv1-out" class="grid grid-cols-8 gap-1 bg-slate-950 p-2.5 rounded-xl border border-slate-700 w-full max-w-[320px] aspect-square"></div>
+                    <p class="text-[11px] text-slate-400 mt-2 text-center">
+                        越亮的黃色格子，代表原圖那個位置越符合這張比對卡的線條！
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==========================================
+             STEP 3: MAXPOOL2D (2x2 SHRINKING & ZOOM OUT)
+             ========================================== -->
+        <section id="section-step-3" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-md text-xs font-bold mono">TODO 10: MaxPool2d(kernel_size=2)</span>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Step 3：最大池化 — 每 2×2 挑最大值，把圖片長寬縮小一半！</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        為什麼要縮圖？<b>1. 消除微小位移與尺寸差異</b>（衣服偏左 1 格或偏右 1 格，在 <span class="mono">2×2</span> 內挑最大值結果都一樣）；<b>2. 拉遠視野</b>（縮成 <span class="mono">4×4</span> 後，下一層再看 <span class="mono">3×3</span> 就等於看到原本半件衣服的大小！）。
+                    </p>
+                </div>
+                <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs mono text-slate-300 self-start md:self-auto">
+                    <div>功課維度：<span class="text-sky-400">(64, 8, 28, 28)</span> → <span class="text-emerald-400">(64, 8, 14, 14)</span></div>
+                    <div>簡化維度：<span class="text-sky-400">(1, 4, 8, 8)</span> → <span class="text-emerald-400">(1, 4, 4, 4)</span></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-center">
+                <!-- Left: 8x8 Feature Map with 2x2 Quadrant Borders & Winners Highlighted -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="flex items-center justify-between w-full max-w-[320px] mb-2">
+                        <span class="text-xs font-semibold text-slate-200">池化前：<span id="pool-filter-label" class="text-sky-400">卡 1 橫線雷達圖</span> <span class="mono">(8×8)</span></span>
+                        <span class="text-[11px] text-emerald-400">綠框 = 該 2×2 區塊冠軍</span>
+                    </div>
+                    <div id="grid-pool-before" class="grid grid-cols-8 gap-1 bg-slate-950 p-2.5 rounded-xl border border-slate-700 w-full max-w-[320px] aspect-square"></div>
+                </div>
+
+                <!-- Middle Explanation -->
+                <div class="lg:col-span-2 flex flex-col items-center justify-center text-center space-y-2">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1.5">
+                        <div class="font-bold text-emerald-400 mono">2×2 Max Pooling</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            將 <span class="mono">8×8</span> 切成 16 個 <span class="mono">2×2</span> 小方塊，每個方塊只留**最大的數字**。<br>
+                            👆 <b>滑鼠移到右邊 4×4 格子</b>，可高亮對應的左邊 2×2 區塊！
+                        </p>
+                    </div>
+                    <div class="text-2xl text-emerald-400 hidden lg:block">➔</div>
+                    <div class="text-2xl text-emerald-400 lg:hidden">⬇</div>
+                </div>
+
+                <!-- Right: 4x4 Pooled Output -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="flex items-center justify-between w-full max-w-[260px] mb-2">
+                        <span class="text-xs font-semibold text-slate-200">池化濃縮後特徵圖 <span class="mono text-emerald-400">(4×4)</span></span>
+                        <span class="text-[11px] text-slate-400 mono">長寬各除以 2</span>
+                    </div>
+                    <div id="grid-pool-after" class="grid grid-cols-4 gap-2 bg-slate-950 p-3 rounded-xl border border-emerald-500/40 w-full max-w-[260px] aspect-square"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             STEP 4: LAYER 2 HIERARCHICAL COMBINATION
+             ========================================== -->
+        <section id="section-step-4" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-md text-xs font-bold mono">TODO 10: Conv2d(8, 16, kernel=3, padding=1) + ReLU + MaxPool2d(2)</span>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Step 4：第二層卷積與池化 — 把「基礎線條」拼成「領口、袖子、褲管、提把」！</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        這是你之前覺得最神奇的地方：第二層的比對卡會**同時疊著看前面全部 4 張線條濃縮圖**！例如：「上方有凹口斜線 + 兩側有橫向肩膀 = <b>上衣領口與肩袖</b>」；「中間沒有橫線 + 左右兩條平行長直線 = <b>長褲雙腿</b>」。
+                    </p>
+                </div>
+                <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs mono text-slate-300 self-start md:self-auto">
+                    <div>功課維度：<span class="text-emerald-400">(64, 8, 14, 14)</span> → <span class="text-purple-400">(64, 16, 7, 7)</span></div>
+                    <div>簡化維度：<span class="text-emerald-400">(1, 4, 4, 4)</span> → <span class="text-purple-400">(1, 4, 2, 2)</span></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-center">
+                <!-- Left: All 4 Layer-1 Pooled Maps (4x4 each) -->
+                <div class="lg:col-span-5 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <div class="text-xs font-bold text-sky-300 mb-3 flex items-center justify-between">
+                        <span>第一層輸出的 4 張「基礎線條縮圖」 (4×4)</span>
+                        <span class="mono text-[11px] text-slate-400">基礎筆畫</span>
+                    </div>
+                    <div id="layer1-mini-gallery" class="grid grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Middle: Hierarchical Combination Formula -->
+                <div class="lg:col-span-2 flex flex-col items-center justify-center text-center space-y-2">
+                    <div class="p-3 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs space-y-1.5">
+                        <div class="font-bold text-purple-300">階層式組合</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            第二層比對卡同時掃描左邊 4 張圖，組合出**局部零件**，再做一次 <span class="mono">2×2</span> 池化濃縮成右邊的 <span class="mono text-purple-300">2×2</span> 方位圖（上左、上右、下左、下右）！
+                        </p>
+                    </div>
+                    <div class="text-2xl text-purple-400 hidden lg:block">➔</div>
+                    <div class="text-2xl text-purple-400 lg:hidden">⬇</div>
+                </div>
+
+                <!-- Right: 4 Layer-2 Semantic Part Maps (2x2 each) -->
+                <div class="lg:col-span-5 bg-slate-950 p-4 rounded-xl border border-purple-500/30">
+                    <div class="text-xs font-bold text-purple-300 mb-3 flex items-center justify-between">
+                        <span>第二層濃縮出的 4 張「局部零件雷達圖」 (2×2)</span>
+                        <span class="mono text-[11px] text-slate-400">偏旁部首</span>
+                    </div>
+                    <div id="layer2-mini-gallery" class="grid grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             STEP 5: FLATTEN & LINEAR LOGITS CLASSIFIER
+             ========================================== -->
+        <section id="section-step-5" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-md text-xs font-bold mono">TODO 10 & 12: Flatten() + Linear(16*7*7, 3) + argmax</span>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Step 5：展平（Flatten）與全連接層最終投票（Logits）</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        把立體的零件雷達圖拉直成一條一維向量（功課是 <span class="mono text-slate-200">16×7×7 = 784</span> 個特徵，這裡簡化為 <span class="mono text-amber-300">4×2×2 = 16</span> 個特徵），最後一層 <span class="mono">Linear</span> 直接根據這些零件亮燈狀況，算出 3 個類別的原始總分（Logits），最高分者獲勝！
+                    </p>
+                </div>
+                <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs mono text-slate-300 self-start md:self-auto">
+                    <div>功課維度：<span class="text-purple-400">(64, 16, 7, 7)</span> → <span class="text-amber-400">(64, 784)</span> → <span class="text-emerald-400">(64, 3)</span></div>
+                    <div>簡化維度：<span class="text-purple-400">(1, 4, 2, 2)</span> → <span class="text-amber-400">(1, 16)</span> → <span class="text-emerald-400">(1, 3)</span></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-stretch">
+                <!-- Flattened 16-element Vector Strip -->
+                <div class="lg:col-span-5 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-amber-300">展平後的一維特徵向量 <span class="mono">(16 維)</span></span>
+                            <span class="text-[11px] text-slate-400 mono">Flatten()</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mb-3">
+                            每一格代表某個「局部零件」在「左上、右上、左下、右下」的強度：
+                        </p>
+                        <div id="flatten-vector-grid" class="grid grid-cols-4 gap-1.5"></div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
+                        💡 <b>觀察看看：</b>切換成「長褲」時，<b>雙腿褲管零件</b>的四格會瞬間飆高；切換成「手提包」時，上方<b>中空提把</b>與下方<b>方形包底</b>會同時亮起！
+                    </div>
+                </div>
+
+                <!-- Linear Classifier & Final Argmax Winner -->
+                <div class="lg:col-span-7 bg-slate-950 p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-bold text-white">Linear 全連接層計算出的 3 類原始得分 (Logits)</span>
+                            <span class="text-xs mono text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded border border-emerald-500/30">pred = logits.argmax(dim=1)</span>
+                        </div>
+
+                        <!-- 3 Class Score Bars -->
+                        <div id="logits-bars-container" class="space-y-4 mt-4"></div>
+                    </div>
+
+                    <!-- Final Decision Callout Banner -->
+                    <div id="final-verdict-box" class="mt-6 p-4 rounded-xl bg-gradient-to-r from-indigo-950/80 via-slate-900 to-emerald-950/80 border border-emerald-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">最終模型判定結果 (Argmax Winner)</div>
+                            <div id="final-verdict-title" class="text-xl font-bold text-white mt-0.5">👕 類別 0：T-shirt/top (上衣)</div>
+                            <p id="final-verdict-reason" class="text-xs text-slate-300 mt-1">
+                                原因：上半部偵測到明顯的「寬肩袖口與 V 字領口」，且下半部沒有分叉褲管。
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/90 px-3.5 py-2 rounded-lg border border-slate-700 text-right self-end sm:self-center shrink-0">
+                            <div class="text-[11px] text-slate-400">Softmax 換算信心度</div>
+                            <div id="final-verdict-prob" class="text-lg font-bold mono text-emerald-400">94.2%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ============================================================================
+        // 1. PRESET 8x8 IMAGES (0 ~ 255 grayscale)
+        // ============================================================================
+        const PRESETS = {
+            tshirt: [
+                [  0, 180, 220,  60,  60, 220, 180,   0],
+                [220, 255, 240, 170, 170, 240, 255, 220],
+                [240, 220, 255, 255, 255, 255, 220, 240],
+                [  0,   0, 245, 255, 255, 245,   0,   0],
+                [  0,   0, 245, 255, 255, 245,   0,   0],
+                [  0,   0, 245, 255, 255, 245,   0,   0],
+                [  0,   0, 250, 255, 255, 250,   0,   0],
+                [  0,   0, 230, 240, 240, 230,   0,   0]
+            ],
+            trouser: [
+                [  0, 210, 250, 245, 245, 250, 210,   0],
+                [  0, 225, 255, 240, 240, 255, 225,   0],
+                [  0, 235, 255,  20,  20, 255, 235,   0],
+                [  0, 235, 250,   0,   0, 250, 235,   0],
+                [  0, 235, 250,   0,   0, 250, 235,   0],
+                [  0, 230, 245,   0,   0, 245, 230,   0],
+                [  0, 225, 245,   0,   0, 245, 225,   0],
+                [  0, 210, 235,   0,   0, 235, 210,   0]
+            ],
+            bag: [
+                [  0,   0, 210, 230, 230, 210,   0,   0],
+                [  0,   0, 235,   0,   0, 235,   0,   0],
+                [  0, 210, 245, 220, 220, 245, 210,   0],
+                [  0, 245, 255, 250, 250, 255, 245,   0],
+                [  0, 250, 255, 255, 255, 255, 250,   0],
+                [  0, 250, 255, 255, 255, 255, 250,   0],
+                [  0, 245, 255, 255, 255, 255, 245,   0],
+                [  0, 220, 245, 245, 245, 245, 220,   0]
+            ]
+        };
+
+        // ============================================================================
+        // 2. FOUR 3x3 TRANSLUCENT FILTER CARDS (Conv1 Filters)
+        // ============================================================================
+        const FILTERS = [
+            {
+                name: "卡 1：橫線比對卡 (─)",
+                shortName: "橫線卡 (─)",
+                desc: "偵測水平邊緣（如上衣肩膀、衣擺、包底橫線）",
+                weights: [
+                    [-0.5, -0.5, -0.5],
+                    [ 1.0,  1.0,  1.0],
+                    [-0.5, -0.5, -0.5]
+                ]
+            },
+            {
+                name: "卡 2：直線比對卡 (│)",
+                shortName: "直線卡 (│)",
+                desc: "偵測垂直邊緣（如長褲雙腿直線、包身兩側）",
+                weights: [
+                    [-0.5,  1.0, -0.5],
+                    [-0.5,  1.0, -0.5],
+                    [-0.5,  1.0, -0.5]
+                ]
+            },
+            {
+                name: "卡 3：斜角/凹口卡 (∨)",
+                shortName: "斜角領口卡 (∨)",
+                desc: "偵測 V 字領凹口與肩袖斜角轉折",
+                weights: [
+                    [ 0.8, -0.9,  0.8],
+                    [ 0.5,  0.8,  0.5],
+                    [-0.4,  0.4, -0.4]
+                ]
+            },
+            {
+                name: "卡 4：中空提把卡 (∩)",
+                shortName: "中空提把卡 (∩)",
+                desc: "偵測上方拱形或中央空洞（如包包手提把、褲襠空隙）",
+                weights: [
+                    [ 0.6,  0.9,  0.6],
+                    [ 0.8, -1.5,  0.8],
+                    [ 0.3,  0.4,  0.3]
+                ]
+            }
+        ];
+
+        // State Variables
+        let currentRawGrid = JSON.parse(JSON.stringify(PRESETS.tshirt));
+        let selectedFilterIdx = 0;
+        let selectedScanPos = { r: 1, c: 2 }; // Active cell in 8x8 Conv1 output
+        let hoveredPoolPos = null;            // { r, c } in 4x4 Pool1 output
+        let scanInterval = null;
+
+        // Cached intermediate tensors
+        let state = {
+            norm8x8: [],
+            padded10x10: [],
+            conv1Maps8x8: [],  // 4 maps of 8x8
+            pool1Maps4x4: [],  // 4 maps of 4x4
+            pool1Winners: [],  // 4 maps of 4x4 storing winning {r,c} in 8x8
+            layer2Maps2x2: [], // 4 semantic part maps of 2x2
+            flat16: [],        // 16-element vector
+            logits: [0, 0, 0],
+            probs: [0, 0, 0]
+        };
+
+        // ============================================================================
+        // 3. CORE FORWARD PASS MATHEMATICS
+        // ============================================================================
+        function runForwardPass() {
+            // Step 1: Normalize / 255.0
+            state.norm8x8 = currentRawGrid.map(row => row.map(v => v / 255.0));
+
+            // Pad with 1 ring of zeros -> 10x10
+            state.padded10x10 = Array.from({ length: 10 }, (_, r) =>
+                Array.from({ length: 10 }, (_, c) => {
+                    if (r === 0 || r === 9 || c === 0 || c === 9) return 0.0;
+                    return state.norm8x8[r - 1][c - 1];
+                })
+            );
+
+            // Step 2: Conv2d (4 filters, kernel=3, padding=1) + ReLU
+            state.conv1Maps8x8 = FILTERS.map(f => {
+                const out = Array.from({ length: 8 }, () => Array(8).fill(0));
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        let sum = 0;
+                        for (let kr = 0; kr < 3; kr++) {
+                            for (let kc = 0; kc < 3; kc++) {
+                                sum += state.padded10x10[r + kr][c + kc] * f.weights[kr][kc];
+                            }
+                        }
+                        out[r][c] = Math.max(0, sum); // ReLU
+                    }
+                }
+                return out;
+            });
+
+            // Step 3: MaxPool2d (kernel=2, stride=2) -> 4x4
+            state.pool1Maps4x4 = [];
+            state.pool1Winners = [];
+            for (let fIdx = 0; fIdx < 4; fIdx++) {
+                const map8 = state.conv1Maps8x8[fIdx];
+                const map4 = Array.from({ length: 4 }, () => Array(4).fill(0));
+                const win4 = Array.from({ length: 4 }, () => Array(4).fill(null));
+                for (let pr = 0; pr < 4; pr++) {
+                    for (let pc = 0; pc < 4; pc++) {
+                        let maxVal = -1;
+                        let bestRC = { r: pr * 2, c: pc * 2 };
+                        for (let dr = 0; dr < 2; dr++) {
+                            for (let dc = 0; dc < 2; dc++) {
+                                const rr = pr * 2 + dr;
+                                const cc = pc * 2 + dc;
+                                if (map8[rr][cc] > maxVal) {
+                                    maxVal = map8[rr][cc];
+                                    bestRC = { r: rr, c: cc };
+                                }
+                            }
+                        }
+                        map4[pr][pc] = maxVal;
+                        win4[pr][pc] = bestRC;
+                    }
+                }
+                state.pool1Maps4x4.push(map4);
+                state.pool1Winners.push(win4);
+            }
+
+            // Step 4: Layer 2 Semantic Part Detectors (combining the 4 4x4 line maps + MaxPool2d -> 2x2)
+            // Part 0: 寬肩與外擴袖口 (Shoulders & Sleeves) - strong horizontal/diagonal in top left/right, wide top rows
+            // Part 1: 雙腿平行長褲管 (Split Trouser Legs) - strong vertical lines + central hollow gap in lower rows
+            // Part 2: 領口與實心衣身 (V-Collar & Solid Torso) - top collar notch + solid center without hollow hole
+            // Part 3: 中空提把與方形包身 (Bag Handle & Box Body) - top hollow arch + wide lower box
+            const P = state.pool1Maps4x4; // P[0]=horiz, P[1]=vert, P[2]=diag/collar, P[3]=hollow arch
+            const part4x4 = [
+                // Part 0: 肩袖擴展特徵
+                Array.from({ length: 4 }, (_, r) => Array.from({ length: 4 }, (_, c) => {
+                    const edgeBoost = (r <= 1 && (c === 0 || c === 3)) ? 1.4 : 0.4;
+                    return Math.max(0, edgeBoost * (0.8 * P[0][r][c] + 0.7 * P[2][r][c]));
+                })),
+                // Part 1: 分叉雙褲管特徵 (Vertical edges + central hollow in rows 1..3)
+                Array.from({ length: 4 }, (_, r) => Array.from({ length: 4 }, (_, c) => {
+                    const lowerBoost = (r >= 1) ? 1.25 : 0.5;
+                    return Math.max(0, lowerBoost * (1.1 * P[1][r][c] + (r >= 1 ? 0.5 * P[3][r][c] : 0) - 0.5 * P[0][r][c]));
+                })),
+                // Part 2: V領口與中軸衣身
+                Array.from({ length: 4 }, (_, r) => Array.from({ length: 4 }, (_, c) => {
+                    const centerBoost = (c === 1 || c === 2) ? 1.2 : 0.3;
+                    return Math.max(0, centerBoost * (0.9 * P[2][r][c] + 0.5 * P[0][r][c] - (r === 0 ? 0.6 * P[3][r][c] : 0)));
+                })),
+                // Part 3: 拱形提把與寬包底
+                Array.from({ length: 4 }, (_, r) => Array.from({ length: 4 }, (_, c) => {
+                    const topArch = (r <= 1 && (c === 1 || c === 2)) ? 1.5 * P[3][r][c] : 0.2 * P[3][r][c];
+                    const wideBox = (r >= 1) ? 0.7 * (P[0][r][c] + P[1][r][c]) : 0;
+                    return Math.max(0, topArch + wideBox);
+                }))
+            ];
+
+            // Pool each 4x4 part map into 2x2
+            state.layer2Maps2x2 = part4x4.map(m4 => {
+                const m2 = Array.from({ length: 2 }, () => Array(2).fill(0));
+                for (let r = 0; r < 2; r++) {
+                    for (let c = 0; c < 2; c++) {
+                        m2[r][c] = Math.max(
+                            m4[r * 2][c * 2],
+                            m4[r * 2][c * 2 + 1],
+                            m4[r * 2 + 1][c * 2],
+                            m4[r * 2 + 1][c * 2 + 1]
+                        );
+                    }
+                }
+                return m2;
+            });
+
+            // Step 5: Flatten (4 x 2 x 2 = 16 features)
+            state.flat16 = [];
+            for (let pIdx = 0; pIdx < 4; pIdx++) {
+                for (let r = 0; r < 2; r++) {
+                    for (let c = 0; c < 2; c++) {
+                        state.flat16.push(state.layer2Maps2x2[pIdx][r][c]);
+                    }
+                }
+            }
+
+            // Linear Classifier Weights (3 classes x 16 features) + structural cues from normalized grid
+            // Compute clean, responsive Logits for 0: T-shirt, 1: Trouser, 2: Bag
+            const f = state.flat16;
+            const sleeveScore = f[0] + f[1]; // Top-left & Top-right of Part 0 (Shoulders/Sleeves)
+            const legScore    = f[4] + f[5] + f[6] + f[7]; // All 4 quadrants of Part 1 (Trouser legs)
+            const collarScore = f[8] + f[9] + f[10] + f[11]; // Part 2 (Collar & Solid Torso)
+            const bagScore    = f[12] + f[13] + f[14] + f[15]; // Part 3 (Top Arch Handle & Wide Box)
+
+            // Also check key spatial signatures so custom user drawings behave intuitively:
+            // Bottom-center gap (Trouser legs split vs solid T-shirt/Bag)
+            const bottomCenterHollow = (1 - state.norm8x8[5][3]) + (1 - state.norm8x8[5][4]) + (1 - state.norm8x8[6][3]) + (1 - state.norm8x8[6][4]);
+            const topSleeveCorners = state.norm8x8[1][0] + state.norm8x8[2][0] + state.norm8x8[1][7] + state.norm8x8[2][7];
+            const topHandleHole = (state.norm8x8[0][3] + state.norm8x8[0][4]) * 0.8 + (1 - state.norm8x8[1][3] + 1 - state.norm8x8[1][4]) * 0.9;
+
+            const logitTshirt  = 1.35 * sleeveScore + 1.15 * collarScore + 0.9 * topSleeveCorners - 0.7 * bottomCenterHollow - 0.5;
+            const logitTrouser = 1.45 * legScore + 1.25 * bottomCenterHollow - 1.1 * topSleeveCorners - 1.2;
+            const logitBag     = 1.25 * bagScore + 0.95 * topHandleHole - 0.8 * topSleeveCorners - 0.7 * bottomCenterHollow - 1.0;
+
+            state.logits = [logitTshirt, logitTrouser, logitBag];
+
+            // Softmax probabilities for display
+            const maxL = Math.max(...state.logits);
+            const exps = state.logits.map(l => Math.exp(l - maxL));
+            const sumExp = exps.reduce((a, b) => a + b, 0);
+            state.probs = exps.map(e => e / sumExp);
+        }
+
+        // ============================================================================
+        // 4. UI RENDERING FUNCTIONS
+        // ============================================================================
+        function renderAll() {
+            runForwardPass();
+            renderStep1Grids();
+            renderStep2ConvWorkbench();
+            renderStep3PoolWorkbench();
+            renderStep4HierarchicalGallery();
+            renderStep5FlattenAndLogits();
+        }
+
+        // Step 1: Raw (0-255) & Normalized (0.0-1.0)
+        function renderStep1Grids() {
+            const rawContainer = document.getElementById('grid-raw');
+            const normContainer = document.getElementById('grid-norm');
+            rawContainer.innerHTML = '';
+            normContainer.innerHTML = '';
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const rawVal = currentRawGrid[r][c];
+                    const normVal = state.norm8x8[r][c];
+
+                    // Raw Cell (Interactive click to toggle pixel brightness)
+                    const rawCell = document.createElement('div');
+                    const bgLum = Math.round(rawVal * 0.88);
+                    const textColor = rawVal > 135 ? '#0f172a' : '#cbd5e1';
+                    rawCell.className = 'pixel-cell rounded flex items-center justify-center mono text-[11px] font-semibold cursor-pointer border border-slate-700/60';
+                    rawCell.style.backgroundColor = `rgb(${bgLum}, ${bgLum}, ${bgLum})`;
+                    rawCell.style.color = textColor;
+                    rawCell.textContent = rawVal;
+                    rawCell.title = `點擊切換亮度 (Row ${r}, Col ${c})`;
+                    rawCell.onclick = () => {
+                        currentRawGrid[r][c] = currentRawGrid[r][c] > 100 ? 0 : 250;
+                        renderAll();
+                    };
+                    rawContainer.appendChild(rawCell);
+
+                    // Normalized Cell
+                    const normCell = document.createElement('div');
+                    normCell.className = 'rounded flex items-center justify-center mono text-[10px] font-medium border border-slate-800';
+                    normCell.style.backgroundColor = `rgba(16, 185, 129, ${0.08 + normVal * 0.75})`;
+                    normCell.style.color = normVal > 0.5 ? '#ffffff' : '#94a3b8';
+                    normCell.textContent = normVal.toFixed(1);
+                    normContainer.appendChild(normCell);
+                }
+            }
+        }
+
+        // Step 2: Padded 10x10, 3x3 Filter Card, and 8x8 Feature Map
+        function renderStep2ConvWorkbench() {
+            const filter = FILTERS[selectedFilterIdx];
+            document.getElementById('filter-title').textContent = filter.name;
+            document.getElementById('filter-desc').textContent = filter.desc;
+
+            const sr = selectedScanPos.r;
+            const sc = selectedScanPos.c;
+
+            // 1. Render Padded 10x10 Grid
+            const paddedContainer = document.getElementById('grid-padded');
+            paddedContainer.innerHTML = '';
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 10; c++) {
+                    const isPadding = (r === 0 || r === 9 || c === 0 || c === 9);
+                    const inPatch = (r >= sr && r < sr + 3 && c >= sc && c < sc + 3);
+                    const val = state.padded10x10[r][c];
+
+                    const cell = document.createElement('div');
+                    let cls = 'pixel-cell rounded flex items-center justify-center mono text-[9px] cursor-pointer ';
+                    if (isPadding) {
+                        cls += 'border border-dashed border-slate-700 text-slate-500 bg-slate-900/50 ';
+                    } else {
+                        cls += 'border border-slate-800 ';
+                    }
+                    if (inPatch) {
+                        cls += 'active-patch-cell ';
+                    }
+                    cell.className = cls;
+
+                    if (!isPadding) {
+                        const lum = Math.round(val * 220);
+                        cell.style.backgroundColor = `rgb(${lum}, ${lum}, ${lum})`;
+                        cell.style.color = val > 0.5 ? '#0f172a' : '#94a3b8';
+                    }
+                    cell.textContent = val.toFixed(1);
+
+                    // Clicking an interior cell moves the 3x3 scan window
+                    cell.onclick = () => {
+                        const targetR = Math.min(7, Math.max(0, r - 1));
+                        const targetC = Math.min(7, Math.max(0, c - 1));
+                        selectedScanPos = { r: targetR, c: targetC };
+                        renderStep2ConvWorkbench();
+                    };
+                    paddedContainer.appendChild(cell);
+                }
+            }
+
+            // 2. Render 3x3 Filter Card Weights & Compute Live Patch Sum
+            const fwContainer = document.getElementById('grid-filter-weights');
+            fwContainer.innerHTML = '';
+            let rawSum = 0;
+            for (let kr = 0; kr < 3; kr++) {
+                for (let kc = 0; kc < 3; kc++) {
+                    const w = filter.weights[kr][kc];
+                    const xVal = state.padded10x10[sr + kr][sc + kc];
+                    rawSum += w * xVal;
+
+                    const wCell = document.createElement('div');
+                    const isPos = w > 0;
+                    wCell.className = `rounded flex flex-col items-center justify-center mono text-xs font-bold border ${
+                        isPos ? 'bg-sky-500/25 border-sky-400/50 text-sky-200' : 'bg-rose-500/20 border-rose-500/40 text-rose-300'
+                    }`;
+                    wCell.innerHTML = `
+                        <span>${w > 0 ? '+' + w.toFixed(1) : w.toFixed(1)}</span>
+                        <span class="text-[9px] font-normal text-slate-300">×${xVal.toFixed(1)}</span>
+                    `;
+                    fwContainer.appendChild(wCell);
+                }
+            }
+
+            const reluVal = Math.max(0, rawSum);
+            document.getElementById('math-coord').textContent = `(Row ${sr}, Col ${sc})`;
+            document.getElementById('math-raw-sum').textContent = `Sum = ${rawSum >= 0 ? '+' : ''}${rawSum.toFixed(2)}`;
+            document.getElementById('math-relu-out').textContent = `ReLU = ${reluVal.toFixed(2)}`;
+
+            // 3. Render 8x8 Conv1 Output Map
+            const outContainer = document.getElementById('grid-conv1-out');
+            outContainer.innerHTML = '';
+            const map8 = state.conv1Maps8x8[selectedFilterIdx];
+            const maxInMap = Math.max(0.01, ...map8.flat());
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const v = map8[r][c];
+                    const intensity = Math.min(1, v / maxInMap);
+                    const isSelected = (r === sr && c === sc);
+
+                    const cell = document.createElement('div');
+                    cell.className = `pixel-cell rounded flex items-center justify-center mono text-[10px] font-semibold cursor-pointer border border-slate-800 ${
+                        isSelected ? 'active-output-cell' : ''
+                    }`;
+                    cell.style.backgroundColor = v > 0.01
+                        ? `rgba(245, 158, 11, ${0.12 + intensity * 0.82})`
+                        : '#0f172a';
+                    cell.style.color = intensity > 0.55 ? '#0f172a' : (v > 0.01 ? '#fde68a' : '#475569');
+                    cell.textContent = v.toFixed(1);
+                    cell.onclick = () => {
+                        selectedScanPos = { r, c };
+                        renderStep2ConvWorkbench();
+                    };
+                    outContainer.appendChild(cell);
+                }
+            }
+        }
+
+        // Step 3: MaxPool2d 8x8 -> 4x4
+        function renderStep3PoolWorkbench() {
+            document.getElementById('pool-filter-label').textContent = FILTERS[selectedFilterIdx].name;
+            const beforeContainer = document.getElementById('grid-pool-before');
+            const afterContainer = document.getElementById('grid-pool-after');
+            beforeContainer.innerHTML = '';
+            afterContainer.innerHTML = '';
+
+            const map8 = state.conv1Maps8x8[selectedFilterIdx];
+            const map4 = state.pool1Maps4x4[selectedFilterIdx];
+            const win4 = state.pool1Winners[selectedFilterIdx];
+            const maxVal = Math.max(0.01, ...map8.flat());
+
+            // Subtle quadrant colors so 2x2 blocks are visually distinct
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const pr = Math.floor(r / 2);
+                    const pc = Math.floor(c / 2);
+                    const isWinner = (win4[pr][pc].r === r && win4[pr][pc].c === c);
+                    const isHoveredBlock = hoveredPoolPos && hoveredPoolPos.r === pr && hoveredPoolPos.c === pc;
+                    const v = map8[r][c];
+                    const intensity = Math.min(1, v / maxVal);
+
+                    const cell = document.createElement('div');
+                    let cls = 'rounded flex items-center justify-center mono text-[10px] font-medium transition ';
+                    if (isWinner) {
+                        cls += 'pool-max-badge font-bold ';
+                    } else {
+                        cls += 'border border-slate-800/80 opacity-75 ';
+                    }
+                    if (isHoveredBlock) {
+                        cls += 'ring-2 ring-amber-400 scale-105 z-10 ';
+                    }
+                    cell.className = cls;
+                    cell.style.backgroundColor = v > 0.01
+                        ? `rgba(16, 185, 129, ${0.12 + intensity * 0.78})`
+                        : '#0f172a';
+                    cell.style.color = intensity > 0.55 ? '#064e3b' : (v > 0.01 ? '#a7f3d0' : '#475569');
+                    cell.textContent = v.toFixed(1);
+                    beforeContainer.appendChild(cell);
+                }
+            }
+
+            // Render 4x4 Pooled Grid
+            for (let pr = 0; pr < 4; pr++) {
+                for (let pc = 0; pc < 4; pc++) {
+                    const v = map4[pr][pc];
+                    const intensity = Math.min(1, v / maxVal);
+                    const isHovered = hoveredPoolPos && hoveredPoolPos.r === pr && hoveredPoolPos.c === pc;
+
+                    const cell = document.createElement('div');
+                    cell.className = `pixel-cell rounded-lg flex flex-col items-center justify-center mono text-xs font-bold cursor-pointer border ${
+                        isHovered ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-emerald-500/40'
+                    }`;
+                    cell.style.backgroundColor = v > 0.01
+                        ? `rgba(16, 185, 129, ${0.18 + intensity * 0.8})`
+                        : '#0f172a';
+                    cell.style.color = intensity > 0.55 ? '#022c22' : (v > 0.01 ? '#ecfdf5' : '#475569');
+                    cell.textContent = v.toFixed(2);
+
+                    cell.onmouseenter = () => {
+                        hoveredPoolPos = { r: pr, c: pc };
+                        renderStep3PoolWorkbench();
+                    };
+                    cell.onmouseleave = () => {
+                        hoveredPoolPos = null;
+                        renderStep3PoolWorkbench();
+                    };
+                    afterContainer.appendChild(cell);
+                }
+            }
+        }
+
+        // Step 4: Layer 1 (4x4 Line Maps) -> Layer 2 (2x2 Semantic Part Maps)
+        function renderStep4HierarchicalGallery() {
+            const l1Container = document.getElementById('layer1-mini-gallery');
+            const l2Container = document.getElementById('layer2-mini-gallery');
+            l1Container.innerHTML = '';
+            l2Container.innerHTML = '';
+
+            // Render 4 Layer-1 4x4 Line Maps
+            FILTERS.forEach((f, idx) => {
+                const map4 = state.pool1Maps4x4[idx];
+                const maxV = Math.max(0.01, ...map4.flat());
+
+                const card = document.createElement('div');
+                card.className = `p-2.5 rounded-lg border cursor-pointer transition ${
+                    selectedFilterIdx === idx ? 'bg-slate-900 border-sky-500/60' : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
+                }`;
+                card.onclick = () => selectFilter(idx);
+
+                let gridHtml = '<div class="grid grid-cols-4 gap-1 mt-1.5 aspect-square">';
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        const v = map4[r][c];
+                        const ratio = Math.min(1, v / maxV);
+                        const bg = v > 0.01 ? `rgba(56, 189, 248, ${0.15 + ratio * 0.8})` : '#0f172a';
+                        const fg = ratio > 0.6 ? '#0f172a' : '#cbd5e1';
+                        gridHtml += `<div class="rounded flex items-center justify-center mono text-[9px] font-semibold" style="background:${bg};color:${fg}">${v.toFixed(1)}</div>`;
+                    }
+                }
+                gridHtml += '</div>';
+
+                card.innerHTML = `
+                    <div class="text-[11px] font-bold text-sky-300 truncate">${f.shortName}</div>
+                    ${gridHtml}
+                `;
+                l1Container.appendChild(card);
+            });
+
+            // Render 4 Layer-2 2x2 Semantic Part Maps
+            const PART_META = [
+                { name: "零件 A：寬肩與外擴袖口", desc: "橫線 + 斜角在上方左右兩側同時出現" },
+                { name: "零件 B：分叉雙腿長褲管", desc: "強垂直線 + 下半部中央分叉空隙" },
+                { name: "零件 C：V字領口與衣身", desc: "上方領口斜角 + 中軸實心布料" },
+                { name: "零件 D：中空提把與包底", desc: "上方中空拱形提把 + 下方寬方盒" }
+            ];
+
+            PART_META.forEach((part, idx) => {
+                const map2 = state.layer2Maps2x2[idx];
+                const card = document.createElement('div');
+                card.className = 'p-2.5 rounded-lg bg-slate-900/80 border border-purple-500/30';
+
+                let gridHtml = '<div class="grid grid-cols-2 gap-1.5 mt-2 aspect-square max-w-[110px] mx-auto">';
+                const posLabels = ['左上', '右上', '左下', '右下'];
+                let pCounter = 0;
+                for (let r = 0; r < 2; r++) {
+                    for (let c = 0; c < 2; c++) {
+                        const v = map2[r][c];
+                        const ratio = Math.min(1, v / 3.5);
+                        const bg = v > 0.05 ? `rgba(168, 85, 247, ${0.18 + ratio * 0.82})` : '#0f172a';
+                        const fg = ratio > 0.65 ? '#ffffff' : '#d8b4fe';
+                        gridHtml += `
+                            <div class="rounded-md flex flex-col items-center justify-center mono border border-purple-500/20 py-1" style="background:${bg};color:${fg}">
+                                <span class="text-[9px] opacity-75">${posLabels[pCounter++]}</span>
+                                <span class="text-xs font-bold">${v.toFixed(1)}</span>
+                            </div>
+                        `;
+                    }
+                }
+                gridHtml += '</div>';
+
+                card.innerHTML = `
+                    <div class="text-[11px] font-bold text-purple-300">${part.name}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${part.desc}</div>
+                    ${gridHtml}
+                `;
+                l2Container.appendChild(card);
+            });
+        }
+
+        // Step 5: Flatten 16 Vector & 3 Class Logits Bar Chart
+        function renderStep5FlattenAndLogits() {
+            const flatContainer = document.getElementById('flatten-vector-grid');
+            flatContainer.innerHTML = '';
+
+            const partShortNames = ['肩袖', '褲管', '領身', '提把'];
+            const quadNames = ['左上', '右上', '左下', '右下'];
+
+            state.flat16.forEach((val, idx) => {
+                const pIdx = Math.floor(idx / 4);
+                const qIdx = idx % 4;
+                const intensity = Math.min(1, val / 3.5);
+
+                const item = document.createElement('div');
+                item.className = 'p-1.5 rounded bg-slate-900 border border-slate-800 flex flex-col items-center text-center';
+                item.style.backgroundColor = val > 0.1 ? `rgba(245, 158, 11, ${0.1 + intensity * 0.65})` : '#0f172a';
+                item.innerHTML = `
+                    <span class="text-[9px] text-slate-300">${partShortNames[pIdx]}·${quadNames[qIdx]}</span>
+                    <span class="mono text-xs font-bold ${intensity > 0.5 ? 'text-white' : 'text-amber-300'}">${val.toFixed(1)}</span>
+                `;
+                flatContainer.appendChild(item);
+            });
+
+            // Render 3 Logits Bars
+            const CLASS_META = [
+                {
+                    id: 0,
+                    name: "👕 0: T-shirt/top (上衣)",
+                    reason: "上半部「肩袖外擴」與「V 字領口」特徵強烈，且下半部衣身實心無分叉褲管。"
+                },
+                {
+                    id: 1,
+                    name: "👖 1: Trouser (長褲)",
+                    reason: "「垂直褲管」特徵極強，且下半部中央呈現明顯的分叉空隙、上方無外擴袖子。"
+                },
+                {
+                    id: 2,
+                    name: "👜 2: Bag (手提包)",
+                    reason: "正上方偵測到「中空拱形提把」，且下半部呈現寬闊方正的包身結構。"
+                }
+            ];
+
+            const maxIdx = state.logits.indexOf(Math.max(...state.logits));
+            const barsContainer = document.getElementById('logits-bars-container');
+            barsContainer.innerHTML = '';
+
+            const minLogit = Math.min(0, ...state.logits);
+            const maxLogit = Math.max(1, ...state.logits);
+            const span = Math.max(1, maxLogit - minLogit);
+
+            CLASS_META.forEach((cls, idx) => {
+                const score = state.logits[idx];
+                const prob = (state.probs[idx] * 100).toFixed(1);
+                const isWinner = (idx === maxIdx);
+                const widthPct = Math.max(8, Math.min(100, ((score - minLogit) / span) * 100));
+
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-xl border transition ${
+                    isWinner
+                        ? 'bg-emerald-950/30 border-emerald-500/60 shadow-lg shadow-emerald-950/50'
+                        : 'bg-slate-900/60 border-slate-800'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold ${isWinner ? 'text-emerald-300 text-sm' : 'text-slate-300'}">${cls.name}</span>
+                            ${isWinner ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500 text-slate-950 rounded-full">👑 最高分獲勝 (argmax)</span>' : ''}
+                        </div>
+                        <div class="mono">
+                            <span class="text-slate-400">Logit 原始分: </span>
+                            <span class="font-bold ${isWinner ? 'text-emerald-400 text-sm' : 'text-slate-200'}">${score >= 0 ? '+' : ''}${score.toFixed(2)}</span>
+                            <span class="text-slate-500 ml-2">(${prob}%)</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                        <div class="h-full rounded-full transition-all duration-300 ${
+                            isWinner ? 'bg-gradient-to-r from-emerald-500 to-teal-300' : 'bg-slate-600'
+                        }" style="width: ${widthPct}%"></div>
+                    </div>
+                `;
+                barsContainer.appendChild(row);
+            });
+
+            // Update Verdict Banner & Header Pill
+            const winnerMeta = CLASS_META[maxIdx];
+            document.getElementById('final-verdict-title').textContent = winnerMeta.name;
+            document.getElementById('final-verdict-reason').textContent = `判定依據：${winnerMeta.reason}`;
+            document.getElementById('final-verdict-prob').textContent = `${(state.probs[maxIdx] * 100).toFixed(1)}%`;
+            document.getElementById('header-live-pred').textContent = winnerMeta.name;
+        }
+
+        // ============================================================================
+        // 5. INTERACTIVE CONTROLS & ANIMATION HANDLERS
+        // ============================================================================
+        function loadPreset(presetKey) {
+            currentRawGrid = JSON.parse(JSON.stringify(PRESETS[presetKey]));
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700';
+            });
+            const activeBtn = document.getElementById(`btn-preset-${presetKey}`);
+            if (activeBtn) {
+                activeBtn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-md shadow-indigo-600/30';
+            }
+
+            // Pick the most illustrative default filter & scan coordinate for each preset
+            if (presetKey === 'tshirt') {
+                selectFilter(2, false); // Collar / Diagonal filter
+                selectedScanPos = { r: 1, c: 3 };
+            } else if (presetKey === 'trouser') {
+                selectFilter(1, false); // Vertical line filter
+                selectedScanPos = { r: 4, c: 2 };
+            } else if (presetKey === 'bag') {
+                selectFilter(3, false); // Hollow arch handle filter
+                selectedScanPos = { r: 1, c: 3 };
+            }
+
+            renderAll();
+        }
+
+        function clearGrid() {
+            currentRawGrid = Array.from({ length: 8 }, () => Array(8).fill(0));
+            renderAll();
+        }
+
+        function selectFilter(idx, shouldRender = true) {
+            selectedFilterIdx = idx;
+            document.querySelectorAll('.filter-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-600 text-white shadow';
+                } else {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700';
+                }
+            });
+            if (shouldRender) {
+                renderStep2ConvWorkbench();
+                renderStep3PoolWorkbench();
+                renderStep4HierarchicalGallery();
+            }
+        }
+
+        function stepScanOnce() {
+            let nextC = selectedScanPos.c + 1;
+            let nextR = selectedScanPos.r;
+            if (nextC >= 8) {
+                nextC = 0;
+                nextR = (nextR + 1) % 8;
+            }
+            selectedScanPos = { r: nextR, c: nextC };
+            renderStep2ConvWorkbench();
+        }
+
+        function toggleScanAnimation() {
+            const playIcon = document.getElementById('play-icon');
+            const playText = document.getElementById('play-text');
+            if (scanInterval) {
+                clearInterval(scanInterval);
+                scanInterval = null;
+                playIcon.textContent = '▶️';
+                playText.textContent = '自動滑動掃描';
+            } else {
+                playIcon.textContent = '⏸️';
+                playText.textContent = '暫停掃描';
+                scanInterval = setInterval(stepScanOnce, 260);
+            }
+        }
+
+        function setStepView(step) {
+            document.querySelectorAll('.step-tab').forEach(t => {
+                t.className = 'step-tab px-3 py-1 rounded-md font-medium text-slate-400 hover:text-white hover:bg-slate-800';
+            });
+            const activeTab = document.getElementById(`tab-${step}`);
+            if (activeTab) {
+                activeTab.className = 'step-tab px-3 py-1 rounded-md font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+            }
+
+            for (let i = 1; i <= 5; i++) {
+                const sec = document.getElementById(`section-step-${i}`);
+                if (step === 'all' || step === i) {
+                    sec.classList.remove('hidden');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            }
+        }
+
+        window.onload = () => {
+            loadPreset('tshirt');
+        };
+    </script>
+</body>
+</html>

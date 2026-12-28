@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DASC 3120 Graphs, DFS & BFS 視覺化記憶體除錯器</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                            mono: ['JetBrains Mono', 'monospace'],
+                        },
+                        colors: {
+                            ide: {
+                                bg: '#0B0F19',
+                                panel: '#111827',
+                                card: '#1E293B',
+                                border: '#334155'
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        /* 內建完整基礎樣式防呆，確保即使外部 CDN 延遲也絕不黑屏 */
+        :root {
+            color-scheme: dark;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            background-color: #0B0F19;
+            color: #F8FAFC;
+            font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+        code, pre, .font-mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* 程式碼行高亮動畫 (🟢本步執行 / 🟡下一步預告 / 🟢+🟡同列連續執行) */
+        .code-line {
+            transition: background-color 0.18s ease, border-left-color 0.18s ease;
+            border-left: 3px solid transparent;
+        }
+        .code-line.active-line {
+            background-color: rgba(16, 185, 129, 0.18);
+            border-left-color: #10B981;
+        }
+        .code-line.evaluated-true {
+            background-color: rgba(16, 185, 129, 0.24);
+            border-left-color: #10B981;
+        }
+        .code-line.evaluated-false {
+            background-color: rgba(244, 63, 94, 0.20);
+            border-left-color: #F43F5E;
+        }
+        .code-line.next-line-preview {
+            background-color: rgba(245, 158, 11, 0.12);
+            border-left: 3px dashed #F59E0B;
+            outline: 1px dashed rgba(245, 158, 11, 0.45);
+            outline-offset: -1px;
+        }
+        .code-line.active-and-next-line {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.24) 0%, rgba(245, 158, 11, 0.20) 100%);
+            border-left: 4px solid #10B981;
+            outline: 1px dashed rgba(245, 158, 11, 0.75);
+            outline-offset: -1px;
+        }
+
+        /* =====================================================================
+           區塊級三態追蹤系統 (🟢本步變更 / 🟡下一步預告 / 🟢+🟡雙重變更)
+           ===================================================================== */
+        .track-panel {
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
+            position: relative;
+            background-color: #111827;
+            border: 2px solid #1E293B;
+            border-radius: 0.75rem;
+        }
+        /* State 0: 無變化 */
+        .track-panel.state-idle {
+            border: 2px solid #1E293B;
+        }
+        /* State 1: 🟢 本步有變化 (綠色實線發光框) */
+        .track-panel.state-curr {
+            border: 2px solid #10B981 !important;
+            box-shadow: 0 0 22px -4px rgba(16, 185, 129, 0.42), inset 0 0 14px rgba(16, 185, 129, 0.08);
+        }
+        /* State 2: 🟡 下一步將有變化 (黃色虛線預告框) */
+        .track-panel.state-next {
+            border: 2px dashed #F59E0B !important;
+            box-shadow: 0 0 20px -4px rgba(245, 158, 11, 0.35), inset 0 0 12px rgba(245, 158, 11, 0.06);
+        }
+        /* State 3: 🟢+🟡 本步與下一步皆有變化 (外層實線綠 + 內層虛線黃雙重框) */
+        .track-panel.state-both {
+            border: 2px solid #10B981 !important;
+            box-shadow: 0 0 24px -3px rgba(16, 185, 129, 0.45), inset 0 0 0 2px rgba(245, 158, 11, 0.75);
+            background-image: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, rgba(245, 158, 11, 0.07) 100%);
+        }
+        .track-panel.state-both::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border: 1.5px dashed #F59E0B;
+            border-radius: 9px;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        /* 變更觸發時的微彈跳動畫 */
+        @keyframes panelChangedPulse {
+            0% { transform: translateY(-2px); }
+            100% { transform: translateY(0); }
+        }
+        .panel-flash-trigger {
+            animation: panelChangedPulse 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* 滑鼠懸停在「下一步」按鈕時，強烈高亮所有 🟡 下一步即將改變的區塊 */
+        body.hovering-next-btn .track-panel.state-next,
+        body.hovering-next-btn .track-panel.state-both {
+            box-shadow: 0 0 30px 3px rgba(245, 158, 11, 0.70), inset 0 0 18px rgba(245, 158, 11, 0.22) !important;
+            transform: scale(1.008);
+        }
+
+        /* 點擊雷達膠囊時的聚光燈閃爍 */
+        @keyframes spotlightFlash {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.5); transform: scale(1.015); }
+        }
+        .panel-spotlight {
+            animation: spotlightFlash 0.65s ease;
+        }
+
+        /* 矩陣儲存格動畫 */
+        .matrix-cell {
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .matrix-cell.scan-active {
+            transform: scale(1.14);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            z-index: 10;
+        }
+
+        /* Stack / Queue 元素進入動畫 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(-6px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .item-pop-in {
+            animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* SVG 節點呼吸光圈 */
+        @keyframes pulseRing {
+            0% { r: 23px; opacity: 0.85; }
+            100% { r: 34px; opacity: 0; }
+        }
+        .node-pulse {
+            animation: pulseRing 1.4s infinite ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- ==================== 頂部導覽與四大模組切換列 ==================== -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-6 py-2.5">
+        <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+            <!-- 左側課程標題 -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-diagram-project text-base"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">DASC 3120</span>
+                        <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">Graphs, DFS & BFS 視覺化記憶體除錯器</h1>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">左看 Python 程式碼逐行運作 • 右看指標 (Pointers) 與資料結構記憶體變化（支援 🟢本步變更 / 🟡下一步預告 雙軌追蹤）</p>
+                </div>
+            </div>
+
+            <!-- 右側四大互動模組切換器 -->
+            <nav class="flex flex-wrap items-center gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchModule('dfs')" id="tab-dfs" class="module-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow">
+                    <i class="fa-solid fa-layer-group text-xs"></i>
+                    <span>1. DFS 深度優先 (Stack)</span>
+                </button>
+                <button onclick="switchModule('bfs')" id="tab-bfs" class="module-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-people-arrows text-xs"></i>
+                    <span>2. BFS 廣度優先 (Queue)</span>
+                </button>
+                <button onclick="switchModule('repr')" id="tab-repr" class="module-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-table-cells text-xs"></i>
+                    <span>3. Matrix vs List 記憶體對決</span>
+                </button>
+                <button onclick="switchModule('maze')" id="tab-maze" class="module-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-route text-xs"></i>
+                    <span>4. 九宮格尋路 (A→I 對決)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 錯誤診斷保護橫幅 (預設隱藏，僅當捕捉到異常時顯示) -->
+    <div id="error-banner" class="hidden max-w-[1600px] w-full mx-auto mt-2 px-4">
+        <div class="bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-2.5 rounded-xl text-xs font-mono flex items-center justify-between">
+            <span id="error-banner-text">發生執行錯誤</span>
+            <button onclick="document.getElementById('error-banner').classList.add('hidden')" class="px-2 py-0.5 rounded bg-rose-800 text-white">關閉</button>
+        </div>
+    </div>
+
+    <!-- ==================== 模組 1 & 2：DFS / BFS 雙欄程式碼與記憶體除錯工作區 ==================== -->
+    <main id="DebuggerWorkspace" class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- ========== 左側欄 (5 cols)：播放控制 + 變更雷達 + 即時變數 + Python 程式碼 + 白話解說 ========== -->
+        <section class="lg:col-span-5 flex flex-col gap-3">
+
+            <!-- 步進控制器 (Step Controller Bar) -->
+            <div class="bg-ide-panel border border-ide-border rounded-xl p-3 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <!-- 播放按鈕群 -->
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="resetStep()" title="重置到第 0 步" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1 border border-slate-700">
+                            <i class="fa-solid fa-rotate-left"></i> 重置
+                        </button>
+                        <button onclick="prevStep()" id="btn-prev" title="上一步 (方向鍵 ←)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-medium transition flex items-center gap-1 border border-slate-700">
+                            <i class="fa-solid fa-backward-step"></i> 上一步
+                        </button>
+                        <button onclick="togglePlay()" id="btn-play" title="自動播放 / 暫停 (空白鍵 Space)" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition flex items-center gap-1.5">
+                            <i id="play-icon" class="fa-solid fa-play"></i>
+                            <span id="play-text">自動播放</span>
+                        </button>
+                        <button onclick="nextStep()" onmouseenter="setHoverNextBtn(true)" onmouseleave="setHoverNextBtn(false)" id="btn-next" title="下一步 (方向鍵 →) — 滑鼠移上可預覽黃色即將變動區" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 text-xs font-bold shadow-md shadow-amber-500/20 transition flex items-center gap-1">
+                            下一步 <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                    </div>
+
+                    <!-- 速度選擇 -->
+                    <div class="flex items-center gap-1 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800 text-xs">
+                        <span class="text-slate-400">速度:</span>
+                        <button onclick="setSpeed(1400)" id="spd-1400" class="spd-btn px-1.5 py-0.5 rounded text-slate-400 hover:text-white">慢</button>
+                        <button onclick="setSpeed(850)" id="spd-850" class="spd-btn px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-300 font-semibold">中</button>
+                        <button onclick="setSpeed(400)" id="spd-400" class="spd-btn px-1.5 py-0.5 rounded text-slate-400 hover:text-white">快</button>
+                    </div>
+                </div>
+
+                <!-- 進度拉桿與步數顯示 -->
+                <div class="flex items-center gap-3">
+                    <span id="step-counter" class="text-xs font-mono text-amber-400 font-semibold tabular-nums whitespace-nowrap">Step 0 / 28</span>
+                    <input type="range" id="step-slider" min="0" max="28" value="0" oninput="jumpToStep(this.value)" class="w-full accent-amber-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                </div>
+
+                <!-- 細粒度切換 + 視覺變更追蹤圖例說明列 -->
+                <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col gap-2 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-slate-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-magnifying-glass-chart text-cyan-400"></i>
+                            <span>迴圈追蹤細緻度：</span>
+                        </span>
+                        <div class="flex items-center gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+                            <button onclick="setGranularity('compact')" id="gran-compact" class="px-2 py-1 rounded-md text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition">
+                                簡報重點模式 (只停在有連線格)
+                            </button>
+                            <button onclick="setGranularity('detailed')" id="gran-detailed" class="px-2 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+                                完整迴圈模式 (逐格看 i=0..4)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 區塊高亮圖例與開關 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                        <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
+                            <span class="flex items-center gap-1 text-emerald-300 font-medium">
+                                <span class="w-3 h-3 rounded-sm border-2 border-emerald-500 bg-emerald-500/20 inline-block"></span>
+                                🟢 綠實框＝本步剛變
+                            </span>
+                            <span class="flex items-center gap-1 text-amber-300 font-medium">
+                                <span class="w-3 h-3 rounded-sm border-2 border-dashed border-amber-500 bg-amber-500/20 inline-block"></span>
+                                🟡 黃虛框＝下一步將變
+                            </span>
+                            <span class="flex items-center gap-1 text-slate-200 font-medium">
+                                <span class="w-3 h-3 rounded-sm border-2 border-emerald-500 ring-1 ring-inset ring-amber-400 inline-block"></span>
+                                🟢+🟡 雙框＝連續變動
+                            </span>
+                        </div>
+                        <button onclick="toggleTrackingSystem()" id="btn-toggle-track" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition">
+                            👁️ 追蹤: 開啟
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 本步變更 🟢 vs 下一步預告 🟡 導覽雷達列 (Change Radar Bar) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="bg-emerald-950/25 border border-emerald-500/40 rounded-xl p-2.5">
+                    <div class="text-[11px] font-mono font-bold text-emerald-300 flex items-center justify-between mb-1.5">
+                        <span>🟢 本步發生改變的區域 (點擊定位)</span>
+                        <span id="radar-curr-count" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">1 區</span>
+                    </div>
+                    <div id="radar-curr-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="bg-amber-950/25 border border-dashed border-amber-500/50 rounded-xl p-2.5">
+                    <div class="text-[11px] font-mono font-bold text-amber-300 flex items-center justify-between mb-1.5">
+                        <span>🟡 下一步即將改變的區域 (預告)</span>
+                        <span id="radar-next-count" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">1 區</span>
+                    </div>
+                    <div id="radar-next-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- 即時變數監控面板 (Live Variable Watch Bar) -->
+            <div id="panel-vars" class="track-panel p-3 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                    <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-microchip text-emerald-400"></i> LIVE VARIABLES (即時變數指標監控)
+                    </span>
+                    <div id="badges-vars" class="flex flex-wrap items-center gap-1"></div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs tabular-nums">
+                    <!-- start -->
+                    <div id="varcard-start" class="bg-slate-900/90 border border-slate-800 rounded-lg p-2 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-slate-400">start (起點)</span>
+                            <span id="vardiff-start" class="text-[9px] px-1 rounded hidden"></span>
+                        </div>
+                        <div id="watch-start" class="text-sm font-bold text-slate-200 mt-0.5">0 ('A')</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">固定為 0</div>
+                    </div>
+                    <!-- vertex -->
+                    <div id="varcard-vertex" class="bg-slate-900/90 border border-slate-800 rounded-lg p-2 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-amber-300/90">vertex (當前)</span>
+                            <span id="vardiff-vertex" class="text-[9px] px-1 rounded hidden"></span>
+                        </div>
+                        <div id="watch-vertex" class="text-sm font-bold text-amber-400 mt-0.5">-</div>
+                        <div id="varsub-vertex" class="text-[10px] text-slate-400 mt-0.5 truncate">等待取出</div>
+                    </div>
+                    <!-- i -->
+                    <div id="varcard-i" class="bg-slate-900/90 border border-slate-800 rounded-lg p-2 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-cyan-300/90">i (掃描鄰居)</span>
+                            <span id="vardiff-i" class="text-[9px] px-1 rounded hidden"></span>
+                        </div>
+                        <div id="watch-i" class="text-sm font-bold text-cyan-400 mt-0.5">-</div>
+                        <div id="varsub-i" class="text-[10px] text-slate-400 mt-0.5 truncate">等待迴圈</div>
+                    </div>
+                    <!-- matrix[vertex][i] -->
+                    <div id="varcard-cell" class="bg-slate-900/90 border border-slate-800 rounded-lg p-2 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-slate-400">matrix[v][i]</span>
+                            <span id="vardiff-cell" class="text-[9px] px-1 rounded hidden"></span>
+                        </div>
+                        <div id="watch-cell" class="text-sm font-bold text-emerald-400 mt-0.5">-</div>
+                        <div id="varsub-cell" class="text-[10px] text-slate-400 mt-0.5 truncate">連線狀態</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Python 程式碼執行面板 -->
+            <div class="bg-ide-panel border border-ide-border rounded-xl overflow-hidden shadow-lg">
+                <div class="bg-slate-900/90 px-3.5 py-2 border-b border-ide-border flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                        <span id="code-filename" class="ml-1 text-xs font-mono text-slate-300 font-medium">graph_dfs.py — 深度優先搜尋 (Slides 20–40)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] font-mono">
+                        <span class="text-emerald-400">🟢 實線＝本步執行</span>
+                        <span class="text-amber-400">🟡 虛線＝下一步將執行</span>
+                    </div>
+                </div>
+
+                <!-- 逐行程式碼容器 -->
+                <div id="code-container" class="py-2 font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto select-none"></div>
+            </div>
+
+            <!-- 老師白話文即時解說卡 (Step Commentary & Exam Pitfall) -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 border border-indigo-500/30 rounded-xl p-4 shadow-lg">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center text-xs font-bold">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </span>
+                        <h3 id="step-title" class="text-sm font-bold text-amber-300">準備執行：點擊「下一步」開始追蹤</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="algo-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">LIFO Stack</span>
+                        <span id="step-line-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Line 1</span>
+                    </div>
+                </div>
+                <p id="step-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-1">
+                    我們將一步步執行簡報第 20–40 頁的五節點有向圖範例。請觀察右方指標如何隨著每一行程式碼移動！
+                </p>
+                <div id="step-pitfall" class="mt-2.5 pt-2 border-t border-slate-800/80 text-xs text-cyan-300 flex items-start gap-2">
+                    <i class="fa-solid fa-lightbulb mt-0.5 text-amber-400"></i>
+                    <span id="step-pitfall-text">提示：你可以隨時使用鍵盤「左右方向鍵 (← / →)」來前後單步執行程式碼。</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========== 右側欄 (7 cols)：視覺化圖論拓撲 + Stack/Queue 容器 + Visited 陣列 + 2D Matrix + Console ========== -->
+        <section class="lg:col-span-7 flex flex-col gap-3">
+
+            <!-- 上排：左為 SVG 互動有向圖 (含動態指標)，右為 Stack / Queue 實體容器 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+
+                <!-- Panel: SVG 有向圖視覺化畫布 (7 cols) -->
+                <div id="panel-graph" class="track-panel md:col-span-7 p-3.5 flex flex-col justify-between relative shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-share-nodes text-indigo-400"></i> DIRECTED GRAPH (簡報 5 節點有向圖)
+                        </span>
+                        <div id="badges-graph" class="flex flex-wrap items-center gap-1"></div>
+                    </div>
+
+                    <!-- 圖例說明 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-1">
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>當前 vertex</span>
+                            <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>掃描 i</span>
+                            <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>已拜訪</span>
+                        </div>
+                        <span class="text-amber-300/90 font-mono text-[10px]">🟡 虛線黃圈 = 下一步目標</span>
+                    </div>
+
+                    <!-- SVG 圖形本體 -->
+                    <div class="w-full flex items-center justify-center my-1">
+                        <svg id="main-graph-svg" viewBox="0 0 430 250" class="w-full max-w-[430px] h-auto select-none">
+                            <defs>
+                                <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748B"></path>
+                                </marker>
+                                <marker id="arrow-scan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"></path>
+                                </marker>
+                                <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"></path>
+                                </marker>
+                                <marker id="arrow-next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"></path>
+                                </marker>
+                            </defs>
+                            <g id="svg-edges"></g>
+                            <g id="svg-nodes"></g>
+                        </svg>
+                    </div>
+
+                    <div class="text-[11px] text-slate-400 flex items-center justify-between pt-2 border-t border-slate-800/80">
+                        <span>節點索引對應：<code class="text-slate-200 font-mono">0:A, 1:B, 2:C, 3:D, 4:E</code></span>
+                        <span class="text-cyan-400">注意 E(4) 與 C(2) 之間是雙向箭頭！</span>
+                    </div>
+                </div>
+
+                <!-- Panel: Stack 或 Queue 動態容器視覺化 (5 cols) -->
+                <div id="panel-container" class="track-panel md:col-span-5 p-3.5 flex flex-col justify-between shadow-lg">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                            <span id="container-title" class="text-xs font-mono uppercase tracking-wider text-indigo-300 font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-layer-group"></i> STACK 堆疊容器 (LIFO)
+                            </span>
+                            <span id="container-rule-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">後進先出 .pop()</span>
+                        </div>
+                        <div id="badges-container" class="flex flex-wrap items-center gap-1 mb-2"></div>
+                        <p id="container-subtitle" class="text-[11px] text-slate-400 mb-2">
+                            新鄰居從頂端 <code class="text-cyan-300">.append(i)</code> 壓入；每次從頂端 <code class="text-amber-300">.pop()</code> 取出最後進來的節點。
+                        </p>
+                    </div>
+
+                    <!-- 動態渲染 Stack (垂直彈匣) 或 Queue (水平排隊管道) -->
+                    <div id="container-visual-area" class="flex-1 flex flex-col items-center justify-center min-h-[165px] bg-slate-900/70 rounded-xl border border-slate-800/90 p-3 relative"></div>
+
+                    <div id="container-action-status" class="mt-2.5 text-xs font-mono text-center py-1 px-2 rounded bg-slate-900 border border-slate-800 text-slate-300">
+                        等待初始化容器...
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 中排 Panel：`visited` 布林陣列記憶體狀態 (5 格 + 動態指標) -->
+            <div id="panel-visited" class="track-panel p-3.5 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-check-double text-emerald-400"></i>
+                        <span>MEMORY: <code class="text-emerald-300">VISITED</code> 布林陣列 (長度 = 5，防止無限迴圈的保命符)</span>
+                    </span>
+                    <div id="badges-visited" class="flex flex-wrap items-center gap-1"></div>
+                </div>
+                <div id="visited-array-container" class="grid grid-cols-5 gap-2.5 pt-1 pb-1"></div>
+            </div>
+
+            <!-- 下排：左為 `self.matrix` 2D 鄰接矩陣 (含 row=vertex 與 col=i 十字指標)，右為 Console 輸出與走訪順序 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+
+                <!-- Panel: 2D 鄰接矩陣 (7 cols) -->
+                <div id="panel-matrix" class="track-panel md:col-span-7 p-3.5 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                        <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-border-all text-cyan-400"></i>
+                            <span>MEMORY: <code class="text-cyan-300">SELF.MATRIX[VERTEX][I]</code> 鄰接矩陣</span>
+                        </span>
+                        <div id="badges-matrix" class="flex flex-wrap items-center gap-1"></div>
+                    </div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="matrix-coord-indicator" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                            等待掃描
+                        </span>
+                        <span class="text-[10px] font-mono text-amber-300">🟡 虛線黃格 = 下一步將檢查座標</span>
+                    </div>
+
+                    <!-- 矩陣表格容器 -->
+                    <div id="matrix-grid-container" class="overflow-x-auto flex justify-center py-1"></div>
+                </div>
+
+                <!-- Panel: 終端機輸出 Console Output (5 cols) -->
+                <div id="panel-console" class="track-panel md:col-span-5 p-3.5 flex flex-col justify-between shadow-lg">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                            <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-terminal text-emerald-400"></i>
+                                <span>CONSOLE OUTPUT (<code class="text-emerald-300">PRINT</code>)</span>
+                            </span>
+                            <span id="output-count-badge" class="text-[11px] font-mono text-slate-400">已印出 0 / 5 節點</span>
+                        </div>
+                        <div id="badges-console" class="flex flex-wrap items-center gap-1 mb-2"></div>
+
+                        <p class="text-[11px] text-slate-400 mb-2.5">
+                            當第 6 行 <code class="text-slate-200">if not visited[vertex]:</code> 成立時，第 7 行會將該節點印出到螢幕上：
+                        </p>
+
+                        <!-- 印出節點的序列條 -->
+                        <div id="console-badges" class="flex flex-wrap items-center gap-2 min-h-[54px] p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <span class="text-xs font-mono text-slate-500">尚無輸出...</span>
+                        </div>
+                    </div>
+
+                    <!-- DFS 與 BFS 最終輸出對照提示 -->
+                    <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] text-slate-400 space-y-1 font-mono">
+                        <div class="flex items-center justify-between">
+                            <span>簡報 DFS 標準輸出 (P.40):</span>
+                            <span class="text-indigo-300 font-semibold">A → B → E → C → D</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>簡報 BFS 標準輸出 (P.70):</span>
+                            <span class="text-cyan-300 font-semibold">A → B → C → E → D</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ==================== 模組 3：Matrix vs. List 記憶體結構與複雜度對決 ==================== -->
+    <main id="ReprWorkspace" class="hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex-col gap-4">
+        <div class="bg-ide-panel border border-ide-border rounded-xl p-4 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-indigo-400"></i>
+                        <span>鄰接矩陣 (Adjacency Matrix) vs. 鄰接串列 (Adjacency List) 記憶體與指標尋址對決</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                        親自操作 <code class="text-amber-300 font-mono">check_edge(src, dst)</code> 與 <code class="text-emerald-300 font-mono">add_edge(src, dst)</code>，直觀感受為什麼 Matrix 查邊是 <b>O(1) 一步到位</b>，而 List 查邊需要 <b>O(V) 循序掃描</b>！
+                    </p>
+                </div>
+
+                <!-- 有向圖 / 無向圖模式切換 -->
+                <div class="flex items-center gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button onclick="setReprGraphType('directed')" id="repr-type-directed" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
+                        有向圖 (Directed) — 單向箭頭
+                    </button>
+                    <button onclick="setReprGraphType('undirected')" id="repr-type-undirected" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                        無向圖 (Undirected) — 雙向對稱
+                    </button>
+                </div>
+            </div>
+
+            <!-- 互動選擇 src 與 dst 執行操作 -->
+            <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
+                        <label class="text-xs text-amber-300 font-mono font-semibold">起點 src =</label>
+                        <select id="repr-src" class="bg-slate-800 text-white text-xs font-mono rounded px-2 py-1 border border-slate-600 focus:outline-none">
+                            <option value="0">0 ('A')</option>
+                            <option value="1" selected>1 ('B')</option>
+                            <option value="2">2 ('C')</option>
+                            <option value="3">3 ('D')</option>
+                            <option value="4">4 ('E')</option>
+                        </select>
+                    </div>
+
+                    <i class="fa-solid fa-arrow-right text-slate-500"></i>
+
+                    <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
+                        <label class="text-xs text-cyan-300 font-mono font-semibold">終點 dst =</label>
+                        <select id="repr-dst" class="bg-slate-800 text-white text-xs font-mono rounded px-2 py-1 border border-slate-600 focus:outline-none">
+                            <option value="0">0 ('A')</option>
+                            <option value="1">1 ('B')</option>
+                            <option value="2">2 ('C')</option>
+                            <option value="3">3 ('D')</option>
+                            <option value="4" selected>4 ('E')</option>
+                        </select>
+                    </div>
+
+                    <button onclick="runCheckEdgeComparison()" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>執行 check_edge(src, dst) 指標尋址動畫</span>
+                    </button>
+
+                    <button onclick="toggleReprEdge()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus-minus"></i>
+                        <span>新增 / 移除這條連線 (add_edge)</span>
+                    </button>
+
+                    <button onclick="resetReprGraph()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 transition">
+                        還原簡報預設圖
+                    </button>
+                </div>
+
+                <div id="repr-EdgeCount" class="text-xs font-mono text-slate-300 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+                    節點數 V = 5 | 當前邊數 E = 7
+                </div>
+            </div>
+        </div>
+
+        <!-- 左右對決：左為 Adjacency Matrix，右為 Adjacency List -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+            <!-- 左卡：Adjacency Matrix 鄰接矩陣 -->
+            <div class="bg-ide-panel border border-ide-border rounded-xl p-4 flex flex-col justify-between shadow-lg">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono text-xs font-bold">門派一：Adjacency Matrix</span>
+                            <span class="text-sm font-bold text-white">鄰接矩陣 (財大氣粗的表格法)</span>
+                        </div>
+                        <span class="text-xs font-mono text-emerald-400 font-semibold">查邊時間：O(1)</span>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-xs leading-relaxed mb-3">
+                        <div class="text-slate-500"># 初始化：直接開好 size x size (5x5=25格) 的二維陣列</div>
+                        <div><span class="text-purple-400">self</span>.matrix = [[<span class="text-amber-300">0</span>] * size <span class="text-purple-400">for</span> _ <span class="text-purple-400">in</span> <span class="text-cyan-300">range</span>(size)]</div>
+                        <div class="mt-1 px-1.5 py-0.5 rounded"><span class="text-purple-400">def</span> <span class="text-blue-400">add_edge</span>(self, src, dst): <span class="text-purple-400">self</span>.matrix[src][dst] = <span class="text-amber-300">1</span></div>
+                        <div class="px-1.5 py-0.5 rounded"><span class="text-purple-400">def</span> <span class="text-blue-400">check_edge</span>(self, src, dst): <span class="text-purple-400">return</span> <span class="text-purple-400">self</span>.matrix[src][dst] == <span class="text-amber-300">1</span></div>
+                    </div>
+
+                    <div id="repr-matrix-visual" class="flex justify-center my-3"></div>
+                </div>
+
+                <div class="mt-2 pt-3 border-t border-slate-800 space-y-2">
+                    <div id="repr-matrix-status" class="text-xs font-mono p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200">
+                        點擊上方「執行 check_edge」查看矩陣 O(1) 座標直達尋址！
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+                            <span class="text-slate-400 block">時間複雜度 (Locating Edge):</span>
+                            <span class="text-emerald-400 font-mono font-bold text-sm">O(1) 常數時間</span>
+                            <p class="text-[11px] text-slate-400 mt-0.5">直接用列與行 <code class="text-slate-200">matrix[src][dst]</code> 定位，1 步到位！適合邊很多 (Dense) 的圖。</p>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+                            <span class="text-slate-400 block">空間複雜度 (Space):</span>
+                            <span class="text-rose-400 font-mono font-bold text-sm">O(V²) = 25 格</span>
+                            <p class="text-[11px] text-slate-400 mt-0.5">就算只有 1 條線，也必須開滿 V×V 格，稀疏圖會嚴重浪費記憶體。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右卡：Adjacency List 鄰接串列 -->
+            <div class="bg-ide-panel border border-ide-border rounded-xl p-4 flex flex-col justify-between shadow-lg">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono text-xs font-bold">門派二：Adjacency List</span>
+                            <span class="text-sm font-bold text-white">鄰接串列 (精打細算的聯絡人清單)</span>
+                        </div>
+                        <span class="text-xs font-mono text-amber-400 font-semibold">查邊時間：O(V)</span>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-xs leading-relaxed mb-3">
+                        <div class="text-slate-500"># 初始化：List of lists，有幾個鄰居才 append 幾個</div>
+                        <div><span class="text-purple-400">self</span>.adjacency_list = [[] <span class="text-purple-400">for</span> _ <span class="text-purple-400">in</span> <span class="text-cyan-300">range</span>(size)]</div>
+                        <div class="mt-1 px-1.5 py-0.5 rounded"><span class="text-purple-400">def</span> <span class="text-blue-400">add_edge</span>(self, src, dst): <span class="text-purple-400">self</span>.adjacency_list[src].append(dst)</div>
+                        <div class="px-1.5 py-0.5 rounded"><span class="text-purple-400">def</span> <span class="text-blue-400">check_edge</span>(self, src, dst): <span class="text-purple-400">return</span> dst <span class="text-purple-400">in</span> <span class="text-purple-400">self</span>.adjacency_list[src]</div>
+                    </div>
+
+                    <div id="repr-list-visual" class="my-3 space-y-2"></div>
+                </div>
+
+                <div class="mt-2 pt-3 border-t border-slate-800 space-y-2">
+                    <div id="repr-list-status" class="text-xs font-mono p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200">
+                        點擊上方「執行 check_edge」查看串列 O(V) 逐一走訪檢查動畫！
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+                            <span class="text-slate-400 block">時間複雜度 (Locating Edge):</span>
+                            <span class="text-amber-400 font-mono font-bold text-sm">O(V) 線性時間</span>
+                            <p class="text-[11px] text-slate-400 mt-0.5">必須先找到 <code class="text-slate-200">adjacency_list[src]</code>，再從頭掃描清單看 <code class="text-slate-200">dst</code> 在不在裡面。</p>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+                            <span class="text-slate-400 block">空間複雜度 (Space):</span>
+                            <span id="repr-list-space-val" class="text-emerald-400 font-mono font-bold text-sm">O(V + E) = 5 + 7</span>
+                            <p class="text-[11px] text-slate-400 mt-0.5">只儲存實際存在的連線！地鐵站、社交網路等稀疏圖 (Sparse) 首選。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==================== 模組 4：九宮格迷宮尋路對決 (A 到 I：DFS 回溯 vs BFS 水波紋) ==================== -->
+    <main id="MazeWorkspace" class="hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex-col gap-4">
+        <div class="bg-ide-panel border border-ide-border rounded-xl p-4 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-amber-400"></i>
+                        <span>簡報九宮格尋路對決 (從 A 走到 I)：DFS「死胡同回溯 (Backtrack)」vs. BFS「同心圓水波擴散」</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                        完整重現簡報第 6–19 頁 (DFS) 與第 42–48 頁 (BFS) 的 A→I 尋路動畫！觀察左邊 DFS 走進 D→G→H→E 死胡同時如何用 <b>Stack .pop() 退回 A</b>，以及右邊 BFS 如何用 <b>Queue 一層一層穩定推進</b>。
+                    </p>
+                </div>
+
+                <!-- 同步步進控制器 -->
+                <div class="flex items-center gap-2">
+                    <button onclick="resetMaze()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-left"></i> 重置
+                    </button>
+                    <button onclick="stepMaze(-1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+                        <i class="fa-solid fa-backward-step"></i> 上一步
+                    </button>
+                    <button onclick="toggleMazePlay()" id="maze-play-btn" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow transition flex items-center gap-1.5">
+                        <i id="maze-play-icon" class="fa-solid fa-play"></i>
+                        <span id="maze-play-text">同步自動播放</span>
+                    </button>
+                    <button onclick="stepMaze(1)" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow transition">
+                        下一步 <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                    <span id="maze-step-label" class="text-xs font-mono text-amber-400 font-bold ml-2 tabular-nums">回合 0 / 11</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 雙欄對決：左為 DFS (Slides 6-19)，右為 BFS (Slides 42-48) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+            <!-- 左欄：DFS 迷宮探險家 -->
+            <div class="bg-ide-panel border border-ide-border rounded-xl p-4 flex flex-col justify-between shadow-lg">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono text-xs font-bold">
+                            DFS 深度優先 (Slides 6–19)
+                        </span>
+                        <span class="text-xs font-mono text-slate-400">口訣：選一條路衝到底 → 撞牆就 pop 回溯</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                        <div class="sm:col-span-8 flex justify-center">
+                            <svg id="maze-dfs-svg" viewBox="0 0 300 280" class="w-full max-w-[290px] h-auto"></svg>
+                        </div>
+                        <div class="sm:col-span-4 flex flex-col items-center">
+                            <div class="text-xs font-mono text-emerald-300 mb-1.5 font-semibold">Stack (回溯背包)</div>
+                            <div id="maze-dfs-stack" class="w-28 min-h-[190px] bg-slate-950 border-2 border-t-0 border-slate-700 rounded-b-xl p-2 flex flex-col-reverse items-center justify-start gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="maze-dfs-comment" class="mt-3 p-3 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    點擊「下一步」開始觀察 DFS 如何探索九宮格！
+                </div>
+            </div>
+
+            <!-- 右欄：BFS 同心圓水波搜索 -->
+            <div class="bg-ide-panel border border-ide-border rounded-xl p-4 flex flex-col justify-between shadow-lg">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono text-xs font-bold">
+                            BFS 廣度優先 (Slides 42–48)
+                        </span>
+                        <span class="text-xs font-mono text-slate-400">口訣：水波紋同心圓 一層一層往外擴散</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                        <div class="sm:col-span-8 flex justify-center">
+                            <svg id="maze-bfs-svg" viewBox="0 0 300 280" class="w-full max-w-[290px] h-auto"></svg>
+                        </div>
+                        <div class="sm:col-span-4 flex flex-col items-center">
+                            <div class="text-xs font-mono text-amber-300 mb-1.5 font-semibold">Queue (排隊隊伍)</div>
+                            <div id="maze-bfs-queue" class="w-full min-h-[190px] bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col items-center justify-center gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="maze-bfs-comment" class="mt-3 p-3 rounded-xl bg-slate-900 border border-amber-500/30 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    點擊「下一步」開始觀察 BFS 如何分層染色（紅 → 橘 → 黃 → 綠 → 藍）！
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==================== JavaScript 完整核心邏輯與逐步執行引擎 ==================== -->
+    <script>
+        // =========================================================================
+        // 1. 簡報五節點有向圖常數與程式碼定義 (Slides 20-40 & 49-70)
+        // =========================================================================
+        const NODES = [
+            { id: 0, label: 'A', x: 75,  y: 55 },
+            { id: 1, label: 'B', x: 225, y: 55 },
+            { id: 2, label: 'C', x: 225, y: 195 },
+            { id: 3, label: 'D', x: 370, y: 195 },
+            { id: 4, label: 'E', x: 75,  y: 195 }
+        ];
+
+        // 簡報 P.21 & P.50 的 5x5 鄰接矩陣
+        // edges: (0,1), (1,2), (1,4), (2,3), (2,4), (4,0), (4,2)
+        const LECTURE_MATRIX = [
+            [0, 1, 0, 0, 0], // A (0) -> B(1)
+            [0, 0, 1, 0, 1], // B (1) -> C(2), E(4)
+            [0, 0, 0, 1, 1], // C (2) -> D(3), E(4)
+            [0, 0, 0, 0, 0], // D (3) -> 無連出邊
+            [1, 0, 1, 0, 0]  // E (4) -> A(0), C(2)
+        ];
+
+        const CODE_LINES = {
+            dfs: [
+                { line: 1,  code: 'def dfs(self, start):' },
+                { line: 2,  code: '    visited = [False] * len(self.nodes)' },
+                { line: 3,  code: '    stack = [start]' },
+                { line: 4,  code: '    while stack:' },
+                { line: 5,  code: '        vertex = stack.pop()' },
+                { line: 6,  code: '        if not visited[vertex]:' },
+                { line: 7,  code: '            print(self.nodes[vertex].data)' },
+                { line: 8,  code: '            visited[vertex] = True' },
+                { line: 9,  code: '            for i in range(len(self.matrix[vertex])):' },
+                { line: 10, code: '                if self.matrix[vertex][i] == 1 and not visited[i]:' },
+                { line: 11, code: '                    stack.append(i)' }
+            ],
+            bfs: [
+                { line: 1,  code: 'def bfs(self, start):' },
+                { line: 2,  code: '    visited = [False] * len(self.nodes)' },
+                { line: 3,  code: '    queue = deque([start])' },
+                { line: 4,  code: '    while queue:' },
+                { line: 5,  code: '        vertex = queue.popleft()' },
+                { line: 6,  code: '        if not visited[vertex]:' },
+                { line: 7,  code: '            print(self.nodes[vertex].data)' },
+                { line: 8,  code: '            visited[vertex] = True' },
+                { line: 9,  code: '            for i in range(len(self.matrix[vertex])):' },
+                { line: 10, code: '                if self.matrix[vertex][i] == 1 and not visited[i]:' },
+                { line: 11, code: '                    queue.append(i)' }
+            ]
+        };
+
+        // =========================================================================
+        // 2. 產生 DFS / BFS 完整執行步驟軌跡 (generateTrace)
+        // =========================================================================
+        function generateTrace(mode, gran) {
+            const isDFS = (mode === 'dfs');
+            const cName = isDFS ? 'Stack (堆疊)' : 'Queue (佇列)';
+            const popCode = isDFS ? 'stack.pop()' : 'queue.popleft()';
+            const pushCode = isDFS ? 'stack.append(i)' : 'queue.append(i)';
+
+            const steps = [];
+            const visited = [false, false, false, false, false];
+            const container = [];
+            const output = [];
+
+            function snap(opts) {
+                steps.push({
+                    line: opts.line,
+                    vertex: opts.vertex !== undefined ? opts.vertex : null,
+                    i: opts.i !== undefined ? opts.i : null,
+                    visited: [...visited],
+                    container: [...container],
+                    output: [...output],
+                    evalState: opts.evalState || null,
+                    actionType: opts.actionType || null,
+                    actionTarget: opts.actionTarget !== undefined ? opts.actionTarget : null,
+                    title: opts.title || '',
+                    desc: opts.desc || '',
+                    pitfall: opts.pitfall || ''
+                });
+            }
+
+            // Step 0: Line 1 函式入口
+            snap({
+                line: 1,
+                title: `呼叫 ${isDFS ? 'dfs(0)' : 'bfs(0)'}：從起點 start = 0 ('A') 出發`,
+                desc: `準備開始執行${isDFS ? '深度優先搜尋 (DFS)' : '廣度優先搜尋 (BFS)'}。傳入參數 <code>start = 0</code>，對應圖上的節點 <b>'A'</b>。`,
+                pitfall: `💡 觀察重點：上方「🟢 本步變更 / 🟡 下一步預告」雷達會即時預告按下一步後哪個區塊會改變！`
+            });
+
+            // Step 1: Line 2 初始化 visited
+            snap({
+                line: 2,
+                title: `建立 visited 布林陣列 (長度 = 5)`,
+                desc: `建立 <code>visited = [False, False, False, False, False]</code>，用來記錄 A~E 五個節點是否已經走過。`,
+                pitfall: `⚠️ 必考重點：如果沒有 visited 陣列，遇到雙向邊 (C ↔ E) 或環狀結構 (A → B → E → A) 就會陷入無限迴圈！`
+            });
+
+            // Step 2: Line 3 初始化 Stack / Queue
+            container.push(0);
+            snap({
+                line: 3,
+                actionType: 'push',
+                actionTarget: 0,
+                title: `將起點 0 ('A') 放入 ${cName}`,
+                desc: `執行 <code>${isDFS ? 'stack = [0]' : 'queue = deque([0])'}</code>，先把起點 0 ('A') 放進容器中準備展開搜尋。`,
+                pitfall: `💡 記憶口訣：DFS 用 Stack (後進先出 LIFO)；BFS 用 Queue (先進先出 FIFO)。`
+            });
+
+            // 主迴圈 while container:
+            while (container.length > 0) {
+                snap({
+                    line: 4,
+                    evalState: 'true',
+                    title: `檢查 while 迴圈條件：${cName} 不為空`,
+                    desc: `目前容器內還有 <b>${container.length}</b> 個待處理節點 <code>[${container.map(idx => idx + ":'" + NODES[idx].label + "'").join(', ')}]</code>，條件為 True，繼續執行迴圈！`,
+                    pitfall: `💡 只要容器裡還有節點，搜尋就不會停下來。`
+                });
+
+                const currentV = isDFS ? container.pop() : container.shift();
+                snap({
+                    line: 5,
+                    vertex: currentV,
+                    actionType: 'pop',
+                    actionTarget: currentV,
+                    title: `執行 ${popCode} 取出 vertex = ${currentV} ('${NODES[currentV].label}')`,
+                    desc: isDFS
+                        ? `從 Stack <b>最頂端 (最後放入的位置)</b> 彈出節點 <b>${currentV} ('${NODES[currentV].label}')</b> 交給變數 <code>vertex</code>。`
+                        : `從 Queue <b>最前端 (最先排隊的位置)</b> 取出節點 <b>${currentV} ('${NODES[currentV].label}')</b> 交給變數 <code>vertex</code>。`,
+                    pitfall: isDFS
+                        ? `⚠️ 注意：Stack 永遠優先拿出「最新塞進去」的節點，所以會一路往深處鑽！`
+                        : `⚠️ 注意：Python 的 deque.popleft() 是 O(1) 時間；千萬別用 list.pop(0) 會變成 O(N)！`
+                });
+
+                const notVisited = !visited[currentV];
+                snap({
+                    line: 6,
+                    vertex: currentV,
+                    evalState: notVisited ? 'true' : 'false',
+                    title: notVisited
+                        ? `檢查 visited[${currentV}] 為 False（'${NODES[currentV].label}' 尚未拜訪）`
+                        : `攔截重複節點！visited[${currentV}] 已經是 True（'${NODES[currentV].label}' 走過了）`,
+                    desc: notVisited
+                        ? `<code>not visited[${currentV}]</code> 成立！節點 <b>'${NODES[currentV].label}'</b> 是第一次被取出，準備印出並標記為已拜訪。`
+                        : `節點 <b>${currentV} ('${NODES[currentV].label}')</b> 先前已經拜訪過了！第 6 行直接攔截跳過，不重複印出、也不再掃描鄰居。`,
+                    pitfall: `🔥 考試避坑指南：同一個節點可能因為有多條路徑連向它而被 push 進容器兩次（例如本圖的 ${isDFS ? "C(2)" : "E(4)"}），所以 pop 出來時第 6 行一定要再檢查一次 <code>if not visited[vertex]:</code>！`
+                });
+
+                if (notVisited) {
+                    output.push(NODES[currentV].label);
+                    snap({
+                        line: 7,
+                        vertex: currentV,
+                        title: `印出節點資料：print('${NODES[currentV].label}')`,
+                        desc: `將當前節點 <b>'${NODES[currentV].label}'</b> 輸出到終端機！目前累計輸出順序：<b>${output.join(' → ')}</b>。`,
+                        pitfall: `💡 考試手寫追蹤題問的「DFS / BFS Traversal Order」，指的就是這一行印出來的先後順序！`
+                    });
+
+                    visited[currentV] = true;
+                    snap({
+                        line: 8,
+                        vertex: currentV,
+                        title: `標記為已拜訪：visited[${currentV}] = True`,
+                        desc: `立刻在地圖上把節點 <b>${currentV} ('${NODES[currentV].label}')</b> 畫上 ❌ 記號（設為 <code>True</code>），代表正式走過了！`,
+                        pitfall: `💡 標記為 True 後，之後任何節點再指回 '${NODES[currentV].label}' 時都會被擋下來。`
+                    });
+
+                    // 掃描鄰居 for i in range(5):
+                    let anyEdgeFound = false;
+                    for (let col = 0; col < 5; col++) {
+                        const hasEdge = LECTURE_MATRIX[currentV][col] === 1;
+                        const neighborUnvisited = !visited[col];
+
+                        // 在 compact 模式下，只停在有連線 (hasEdge) 的格子；若整個 row 都沒連線 (如 D=3)，停一下第 9 行說明無連出邊
+                        if (gran === 'detailed' || hasEdge) {
+                            anyEdgeFound = true;
+                            snap({
+                                line: 9,
+                                vertex: currentV,
+                                i: col,
+                                title: `for 迴圈掃描鄰居索引 i = ${col} ('${NODES[col].label}')`,
+                                desc: `固定矩陣第 <b>${currentV}</b> 列 ('${NODES[currentV].label}')，移動探針檢查第 <b>${col}</b> 行 ('${NODES[col].label}')。`,
+                                pitfall: `💡 迴圈 i 會從 0 到 4 依序由小到大檢查。`
+                            });
+
+                            const condPass = hasEdge && neighborUnvisited;
+                            snap({
+                                line: 10,
+                                vertex: currentV,
+                                i: col,
+                                evalState: condPass ? 'true' : 'false',
+                                title: condPass
+                                    ? `發現未拜訪鄰居 i = ${col} ('${NODES[col].label}')！`
+                                    : (hasEdge ? `有連線但鄰居 '${NODES[col].label}' 已拜訪過 (visited[${col}] == True)` : `matrix[${currentV}][${col}] == 0 (無連線)`),
+                                desc: condPass
+                                    ? `矩陣格 <code>matrix[${currentV}][${col}] == 1</code> (${NODES[currentV].label}→${NODES[col].label} 有連線) 且 <code>visited[${col}] == False</code> ('${NODES[col].label}' 還沒走過)，雙重條件成立！`
+                                    : (hasEdge
+                                        ? `雖然 ${NODES[currentV].label}→${NODES[col].label} 有箭頭 (<code>matrix[${currentV}][${col}] == 1</code>)，但因為 <code>visited[${col}]</code> 已經是 <b>True</b>，第 10 行條件不成立，成功防止回頭路無限迴圈！`
+                                        : `矩陣格 <code>matrix[${currentV}][${col}] == 0</code>，代表從 '${NODES[currentV].label}' 到 '${NODES[col].label}' 沒有單向箭頭。`),
+                                pitfall: `💡 第 10 行同時檢查「有沒有邊 (== 1)」與「沒走過 (not visited[i])」。`
+                            });
+
+                            if (condPass) {
+                                container.push(col);
+                                snap({
+                                    line: 11,
+                                    vertex: currentV,
+                                    i: col,
+                                    actionType: 'push',
+                                    actionTarget: col,
+                                    title: `執行 ${pushCode}：將 ${col} ('${NODES[col].label}') 放入 ${cName}`,
+                                    desc: `把合格的新鄰居 <b>${col} ('${NODES[col].label}')</b> 加入 ${cName}！目前容器內容：<code>[${container.map(idx => idx + ":'" + NODES[idx].label + "'").join(', ')}]</code>。`,
+                                    pitfall: isDFS
+                                        ? `🔥 關鍵轉折點：注意當 B(1) 依序把 C(2) 和 E(4) 壓入 Stack 後，<b>E(4) 在最頂端</b>，所以下一輪會先 pop 出 E(4) 而不是 C(2)！`
+                                        : `🔥 關鍵轉折點：當 B(1) 依序把 C(2) 和 E(4) 排入 Queue 後，<b>C(2) 排在前面</b>，所以下一輪 popleft() 會先取出 C(2)！`
+                                });
+                            }
+                        }
+                    }
+
+                    if (!anyEdgeFound && gran === 'compact') {
+                        snap({
+                            line: 9,
+                            vertex: currentV,
+                            title: `掃描節點 ${currentV} ('${NODES[currentV].label}') 的鄰居：全列皆為 0 (死胡同)`,
+                            desc: `矩陣第 <b>${currentV}</b> 列 ('${NODES[currentV].label}') 全部都是 <code>0</code>，沒有任何連出去的箭頭，直接結束內層 for 迴圈。`,
+                            pitfall: `💡 遇到死胡同時，下一輪 while 迴圈會自動從容器取出剩餘的節點繼續處理。`
+                        });
+                    }
+                }
+            }
+
+            // 最後一步：while 結束
+            snap({
+                line: 4,
+                evalState: 'false',
+                title: `演算法完成！${cName} 已清空，結束 while 迴圈`,
+                desc: `${cName} 已經變成空容器 <code>[]</code>，代表所有能走到的節點都已經探索完畢！最終輸出順序：<b>${output.join(' → ')}</b>。`,
+                pitfall: `🎯 完美收官！對照看看：DFS 輸出為 A → B → E → C → D；BFS 輸出為 A → B → C → E → D。`
+            });
+
+            return steps;
+        }
+
+        // =========================================================================
+        // 3. 全域狀態管理與雙軌變更追蹤引擎 (🟢本步變更 / 🟡下一步預告)
+        // =========================================================================
+        let currentModule = 'dfs';       // 'dfs' | 'bfs' | 'repr' | 'maze'
+        let granularity = 'compact';     // 'compact' | 'detailed'
+        let traceSteps = [];
+        let currentStepIdx = 0;
+        let playTimer = null;
+        let playSpeed = 850;
+        let trackingEnabled = true;      // 是否開啟 🟢本步 / 🟡下一步 視覺追蹤框
+
+        function showErrorBanner(msg) {
+            const banner = document.getElementById('error-banner');
+            const text = document.getElementById('error-banner-text');
+            if (banner && text) {
+                text.textContent = msg;
+                banner.classList.remove('hidden');
+            }
+        }
+
+        function toggleTrackingSystem() {
+            trackingEnabled = !trackingEnabled;
+            const btn = document.getElementById('btn-toggle-track');
+            if (btn) {
+                if (trackingEnabled) {
+                    btn.textContent = '👁️ 追蹤: 開啟';
+                    btn.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition';
+                } else {
+                    btn.textContent = '👁️ 追蹤: 關閉';
+                    btn.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 hover:text-white transition';
+                }
+            }
+            renderCurrentStep();
+        }
+
+        function setHoverNextBtn(isHovering) {
+            if (isHovering && trackingEnabled) {
+                document.body.classList.add('hovering-next-btn');
+            } else {
+                document.body.classList.remove('hovering-next-btn');
+            }
+        }
+
+        function scrollToAndFlashPanel(panelId) {
+            const el = document.getElementById(panelId);
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            el.classList.remove('panel-spotlight');
+            void el.offsetWidth;
+            el.classList.add('panel-spotlight');
+        }
+
+        // 安全格式化工具函式
+        function fmtNodeVal(idx) {
+            if (idx === null || idx === undefined || !NODES[idx]) return '-';
+            return `${idx} ('${NODES[idx].label}')`;
+        }
+        function fmtCellVal(step) {
+            if (!step || step.vertex === null || step.vertex === undefined || step.i === null || step.i === undefined) return '-';
+            const v = LECTURE_MATRIX[step.vertex][step.i];
+            return `${v} (${v === 1 ? '有連線' : '無連線'})`;
+        }
+        function arraysEqual(a, b) {
+            if (!Array.isArray(a) || !Array.isArray(b)) return false;
+            if (a.length !== b.length) return false;
+            for (let i = 0; i < a.length; i++) {
+                if (a[i] !== b[i]) return false;
+            }
+            return true;
+        }
+
+        /**
+         * 自動比對 prevStep -> currStep (🟢本步變更) 與 currStep -> nextStep (🟡下一步預告)
+         */
+        function computeStepZoneDiffs(prevStep, currStep, nextStep, isDFS) {
+            const cName = isDFS ? 'Stack' : 'Queue';
+            const popMethod = isDFS ? 'pop()' : 'popleft()';
+
+            function createEmptyDiff() {
+                return {
+                    vars: { changed: false, reason: '' },
+                    graph: { changed: false, reason: '' },
+                    container: { changed: false, reason: '' },
+                    visited: { changed: false, reason: '' },
+                    matrix: { changed: false, reason: '' },
+                    console: { changed: false, reason: '' }
+                };
+            }
+
+            function diffTwoSteps(s1, s2, isNextPreview) {
+                const res = createEmptyDiff();
+                if (!s1 || !s2) return res;
+
+                const vChanged = s1.vertex !== s2.vertex;
+                const iChanged = s1.i !== s2.i;
+
+                // 1. LIVE VARIABLES 面板變化
+                if (vChanged || iChanged) {
+                    res.vars.changed = true;
+                    const parts = [];
+                    if (vChanged) parts.push(`vertex: ${fmtNodeVal(s1.vertex)} ➔ ${fmtNodeVal(s2.vertex)}`);
+                    if (iChanged) parts.push(`i: ${fmtNodeVal(s1.i)} ➔ ${fmtNodeVal(s2.i)}`);
+                    res.vars.reason = parts.join(' | ');
+                }
+
+                // 2. STACK / QUEUE 容器面板變化
+                if (!arraysEqual(s1.container, s2.container)) {
+                    res.container.changed = true;
+                    if (s2.container.length > s1.container.length) {
+                        const added = s2.container[s2.container.length - 1];
+                        res.container.reason = isNextPreview
+                            ? `準備壓入 ${added} ('${NODES[added].label}')`
+                            : `.append(${added}) 放入 '${NODES[added].label}'`;
+                    } else if (s2.container.length < s1.container.length) {
+                        const removed = isDFS ? s1.container[s1.container.length - 1] : s1.container[0];
+                        res.container.reason = isNextPreview
+                            ? `準備 ${popMethod} 取出 ${removed} ('${NODES[removed].label}')`
+                            : `.${popMethod} 取出 ${removed} ('${NODES[removed].label}')`;
+                    }
+                }
+
+                // 3. VISITED 布林陣列面板變化
+                if (!arraysEqual(s1.visited, s2.visited)) {
+                    res.visited.changed = true;
+                    const idx = s2.visited.findIndex((val, k) => val !== s1.visited[k]);
+                    if (idx !== -1) {
+                        res.visited.reason = isNextPreview
+                            ? `準備將 visited[${idx}] ('${NODES[idx].label}') 設為 True`
+                            : `visited[${idx}] ('${NODES[idx].label}') 設為 True`;
+                    }
+                } else if (s2.line === 2) {
+                    res.visited.changed = true;
+                    res.visited.reason = isNextPreview
+                        ? `準備建立 5 格 False 陣列`
+                        : `初始化 5 格皆為 False`;
+                } else if (s2.line === 6 && s2.vertex !== null) {
+                    res.visited.changed = true;
+                    const v = s2.vertex;
+                    res.visited.reason = isNextPreview
+                        ? `準備檢查 visited[${v}] ('${NODES[v].label}')`
+                        : `讀取檢查 visited[${v}] 為 ${s2.visited[v] ? 'True' : 'False'}`;
+                }
+
+                // 4. MATRIX 鄰接矩陣面板變化
+                if ((s2.line === 9 || s2.line === 10) && s2.vertex !== null && s2.i !== null) {
+                    res.matrix.changed = true;
+                    const val = LECTURE_MATRIX[s2.vertex][s2.i];
+                    res.matrix.reason = isNextPreview
+                        ? `準備檢查 matrix[${s2.vertex}][${s2.i}] (${NODES[s2.vertex].label}→${NODES[s2.i].label})`
+                        : `定位 matrix[${s2.vertex}][${s2.i}] == ${val}`;
+                } else if (vChanged && s2.vertex !== null) {
+                    res.matrix.changed = true;
+                    res.matrix.reason = isNextPreview
+                        ? `準備鎖定第 ${s2.vertex} 列 ('${NODES[s2.vertex].label}')`
+                        : `鎖定矩陣第 ${s2.vertex} 列 ('${NODES[s2.vertex].label}')`;
+                }
+
+                // 5. DIRECTED GRAPH 有向圖拓撲變化
+                if (vChanged || iChanged || !arraysEqual(s1.visited, s2.visited) || s2.line === 10 || s2.line === 11) {
+                    res.graph.changed = true;
+                    if (!arraysEqual(s1.visited, s2.visited)) {
+                        const idx = s2.visited.findIndex((val, k) => val !== s1.visited[k]);
+                        res.graph.reason = isNextPreview
+                            ? `節點 '${NODES[idx].label}' 即將標綠完成拜訪`
+                            : `節點 '${NODES[idx].label}' 標記為已拜訪綠色`;
+                    } else if (vChanged && s2.vertex !== null) {
+                        res.graph.reason = isNextPreview
+                            ? `vertex 指標將移至 ${s2.vertex} ('${NODES[s2.vertex].label}')`
+                            : `vertex 指標移至 ${s2.vertex} ('${NODES[s2.vertex].label}')`;
+                    } else if (iChanged && s2.i !== null && s2.vertex !== null) {
+                        res.graph.reason = isNextPreview
+                            ? `掃描探針將指向 ${NODES[s2.vertex].label}→${NODES[s2.i].label} (i=${s2.i})`
+                            : `探針掃描邊 ${NODES[s2.vertex].label}→${NODES[s2.i].label} (i=${s2.i})`;
+                    } else if (s2.line === 11 && s2.i !== null && s2.vertex !== null) {
+                        res.graph.reason = isNextPreview
+                            ? `確認連線 ${NODES[s2.vertex].label}→${NODES[s2.i].label}，準備加入 ${cName}`
+                            : `沿連線將鄰居 '${NODES[s2.i].label}' 加入 ${cName}`;
+                    } else {
+                        res.graph.reason = isNextPreview ? `圖上指標即將更新` : `圖上指標狀態更新`;
+                    }
+                }
+
+                // 6. CONSOLE OUTPUT 終端機輸出變化
+                if (!arraysEqual(s1.output, s2.output)) {
+                    res.console.changed = true;
+                    const lastChar = s2.output[s2.output.length - 1];
+                    res.console.reason = isNextPreview
+                        ? `準備印出節點 '${lastChar}'`
+                        : `print 印出節點 '${lastChar}'`;
+                }
+
+                return res;
+            }
+
+            let currDiff = createEmptyDiff();
+            if (prevStep) {
+                currDiff = diffTwoSteps(prevStep, currStep, false);
+            } else {
+                currDiff.vars = { changed: true, reason: `初始化傳入 start = 0 ('A')` };
+            }
+
+            const nextDiff = nextStep ? diffTwoSteps(currStep, nextStep, true) : createEmptyDiff();
+            return { currDiff, nextDiff };
+        }
+
+        // 套用三態外框與頂部動態膠囊標籤到指定面板
+        function applyPanelTrackingState(panelId, badgeContainerId, currInfo, nextInfo) {
+            const panelEl = document.getElementById(panelId);
+            const badgeEl = document.getElementById(badgeContainerId);
+            if (!panelEl || !badgeEl) return;
+
+            panelEl.classList.remove('state-idle', 'state-curr', 'state-next', 'state-both', 'panel-flash-trigger');
+
+            if (!trackingEnabled) {
+                panelEl.classList.add('state-idle');
+                badgeEl.innerHTML = '';
+                return;
+            }
+
+            const hasCurr = Boolean(currInfo && currInfo.changed);
+            const hasNext = Boolean(nextInfo && nextInfo.changed);
+
+            if (hasCurr && hasNext) {
+                panelEl.classList.add('state-both');
+                void panelEl.offsetWidth;
+                panelEl.classList.add('panel-flash-trigger');
+                badgeEl.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-mono text-[10px] font-bold flex items-center gap-1 shadow-sm">
+                        🟢 本步：${currInfo.reason}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-dashed border-amber-400 text-amber-300 font-mono text-[10px] font-bold flex items-center gap-1 shadow-sm">
+                        🟡 下一步：${nextInfo.reason}
+                    </span>
+                `;
+            } else if (hasCurr) {
+                panelEl.classList.add('state-curr');
+                void panelEl.offsetWidth;
+                panelEl.classList.add('panel-flash-trigger');
+                badgeEl.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-mono text-[10px] font-bold flex items-center gap-1 shadow-sm">
+                        🟢 本步變更：${currInfo.reason}
+                    </span>
+                `;
+            } else if (hasNext) {
+                panelEl.classList.add('state-next');
+                badgeEl.innerHTML = `
+                    <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-dashed border-amber-400 text-amber-300 font-mono text-[10px] font-bold flex items-center gap-1">
+                        🟡 下一步預告：${nextInfo.reason}
+                    </span>
+                `;
+            } else {
+                panelEl.classList.add('state-idle');
+                badgeEl.innerHTML = `
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-500 font-mono text-[10px]">
+                        ⚪ 狀態維持
+                    </span>
+                `;
+            }
+        }
+
+        // 渲染「本步變更 🟢 vs 下一步預告 🟡」雷達導覽列
+        function renderDiffRadarBar(currDiff, nextDiff) {
+            const zoneMeta = [
+                { key: 'vars',      name: 'Live Variables 變數', panelId: 'panel-vars' },
+                { key: 'graph',     name: 'Directed Graph 圖指標', panelId: 'panel-graph' },
+                { key: 'container', name: currentModule === 'dfs' ? 'Stack 堆疊' : 'Queue 佇列', panelId: 'panel-container' },
+                { key: 'visited',   name: 'Visited 陣列', panelId: 'panel-visited' },
+                { key: 'matrix',    name: 'Matrix 鄰接矩陣', panelId: 'panel-matrix' },
+                { key: 'console',   name: 'Console 終端輸出', panelId: 'panel-console' }
+            ];
+
+            const currItems = zoneMeta.filter(z => currDiff[z.key] && currDiff[z.key].changed);
+            const nextItems = zoneMeta.filter(z => nextDiff[z.key] && nextDiff[z.key].changed);
+
+            const currCountEl = document.getElementById('radar-curr-count');
+            const nextCountEl = document.getElementById('radar-next-count');
+            if (currCountEl) currCountEl.textContent = `${currItems.length} 區變動`;
+            if (nextCountEl) nextCountEl.textContent = `${nextItems.length} 區預告`;
+
+            const currListEl = document.getElementById('radar-curr-list');
+            if (currListEl) {
+                if (currItems.length === 0) {
+                    currListEl.innerHTML = `<span class="text-[11px] font-mono text-slate-400">本步僅檢查條件，資料結構數值無變動</span>`;
+                } else {
+                    currListEl.innerHTML = currItems.map(z => `
+                        <button onclick="scrollToAndFlashPanel('${z.panelId}')" class="text-left px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 font-mono text-[11px] transition flex items-center gap-1">
+                            <span class="font-bold">${z.name}:</span>
+                            <span class="text-emerald-300">${currDiff[z.key].reason}</span>
+                        </button>
+                    `).join('');
+                }
+            }
+
+            const nextListEl = document.getElementById('radar-next-list');
+            if (nextListEl) {
+                if (nextItems.length === 0) {
+                    nextListEl.innerHTML = `<span class="text-[11px] font-mono text-slate-400">已達最後一步或下一步僅檢查條件</span>`;
+                } else {
+                    nextListEl.innerHTML = nextItems.map(z => `
+                        <button onclick="scrollToAndFlashPanel('${z.panelId}')" class="text-left px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-dashed border-amber-400/60 text-amber-200 font-mono text-[11px] transition flex items-center gap-1">
+                            <span class="font-bold">${z.name}:</span>
+                            <span class="text-amber-300">${nextDiff[z.key].reason}</span>
+                        </button>
+                    `).join('');
+                }
+            }
+        }
+
+        function initDebugger(mode) {
+            try {
+                stopPlay();
+                traceSteps = generateTrace(mode, granularity);
+                currentStepIdx = 0;
+
+                const isDFS = (mode === 'dfs');
+                document.getElementById('code-filename').textContent = isDFS
+                    ? 'graph_dfs.py — 深度優先搜尋 (Slides 20–40)'
+                    : 'graph_bfs.py — 廣度優先搜尋 (Slides 49–70)';
+
+                const algoBadge = document.getElementById('algo-badge');
+                algoBadge.textContent = isDFS ? 'LIFO Stack (後進先出)' : 'FIFO Queue (先進先出)';
+                algoBadge.className = isDFS
+                    ? 'text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
+                    : 'text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+
+                document.getElementById('container-title').innerHTML = isDFS
+                    ? `<i class="fa-solid fa-layer-group"></i> STACK 堆疊容器 (LIFO)`
+                    : `<i class="fa-solid fa-people-arrows"></i> QUEUE 雙向佇列 (FIFO)`;
+
+                document.getElementById('container-rule-badge').textContent = isDFS
+                    ? '後進先出 .pop()'
+                    : '先進先出 .popleft()';
+
+                document.getElementById('container-subtitle').innerHTML = isDFS
+                    ? `新鄰居從頂端 <code class="text-cyan-300">.append(i)</code> 壓入；每次從頂端 <code class="text-amber-300">.pop()</code> 取出最後進來的節點。`
+                    : `新鄰居從右端尾端 <code class="text-cyan-300">.append(i)</code> 排隊；每次從左端出口 <code class="text-amber-300">.popleft()</code> 叫號。`;
+
+                const slider = document.getElementById('step-slider');
+                slider.max = Math.max(0, traceSteps.length - 1);
+                slider.value = 0;
+
+                renderCodeLines(mode);
+                renderCurrentStep();
+            } catch (err) {
+                console.error(err);
+                showErrorBanner('初始化除錯器時發生錯誤: ' + err.message);
+            }
+        }
+
+        function renderCodeLines(mode) {
+            const container = document.getElementById('code-container');
+            const lines = CODE_LINES[mode] || CODE_LINES.dfs;
+            container.innerHTML = lines.map(item => `
+                <div id="codeline-${item.line}" class="code-line px-3.5 py-1 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-5 text-right text-slate-500 text-xs select-none">${item.line}</span>
+                        <pre class="text-slate-200 whitespace-pre m-0">${item.code}</pre>
+                    </div>
+                    <div id="codebadge-${item.line}" class="flex items-center gap-1"></div>
+                </div>
+            `).join('');
+        }
+
+        function renderCurrentStep() {
+            try {
+                const step = traceSteps[currentStepIdx];
+                if (!step) return;
+                const prevStep = currentStepIdx > 0 ? traceSteps[currentStepIdx - 1] : null;
+                const nextStep = currentStepIdx < traceSteps.length - 1 ? traceSteps[currentStepIdx + 1] : null;
+                const isDFS = (currentModule === 'dfs');
+
+                // 計算 6 大面板的「🟢本步變更」與「🟡下一步預告」
+                const { currDiff, nextDiff } = computeStepZoneDiffs(prevStep, step, nextStep, isDFS);
+
+                // 套用三態外框與標籤到 6 大面板
+                applyPanelTrackingState('panel-vars',      'badges-vars',      currDiff.vars,      nextDiff.vars);
+                applyPanelTrackingState('panel-graph',     'badges-graph',     currDiff.graph,     nextDiff.graph);
+                applyPanelTrackingState('panel-container', 'badges-container', currDiff.container, nextDiff.container);
+                applyPanelTrackingState('panel-visited',   'badges-visited',   currDiff.visited,   nextDiff.visited);
+                applyPanelTrackingState('panel-matrix',    'badges-matrix',    currDiff.matrix,    nextDiff.matrix);
+                applyPanelTrackingState('panel-console',   'badges-console',   currDiff.console,   nextDiff.console);
+
+                // 更新雷達導覽列
+                renderDiffRadarBar(currDiff, nextDiff);
+
+                // 1. 更新進度文字與按鈕狀態
+                document.getElementById('step-counter').textContent = `Step ${currentStepIdx} / ${traceSteps.length - 1}`;
+                document.getElementById('step-slider').value = currentStepIdx;
+                document.getElementById('btn-prev').disabled = (currentStepIdx === 0);
+                document.getElementById('btn-next').disabled = (currentStepIdx === traceSteps.length - 1);
+
+                // 2. 高亮當前程式碼行 (🟢) 與下一步即將執行的程式碼行 (🟡)
+                document.querySelectorAll('.code-line').forEach(el => {
+                    el.classList.remove('active-line', 'evaluated-true', 'evaluated-false', 'next-line-preview', 'active-and-next-line');
+                });
+                document.querySelectorAll('[id^="codebadge-"]').forEach(el => {
+                    el.innerHTML = '';
+                });
+
+                const activeLineEl = document.getElementById(`codeline-${step.line}`);
+                const activeBadgeEl = document.getElementById(`codebadge-${step.line}`);
+                const isSameLineNext = Boolean(nextStep && nextStep.line === step.line && trackingEnabled);
+
+                if (activeLineEl) {
+                    if (isSameLineNext) {
+                        activeLineEl.classList.add('active-and-next-line');
+                    } else if (step.evalState === 'true') {
+                        activeLineEl.classList.add('evaluated-true');
+                    } else if (step.evalState === 'false') {
+                        activeLineEl.classList.add('evaluated-false');
+                    } else {
+                        activeLineEl.classList.add('active-line');
+                    }
+                }
+
+                if (activeBadgeEl) {
+                    let badgeText = '🟢 本步執行';
+                    let badgeCls = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+                    if (step.evalState === 'true') {
+                        badgeText = '🟢 條件為 True';
+                    } else if (step.evalState === 'false') {
+                        badgeText = '🔴 條件為 False';
+                        badgeCls = 'bg-rose-500/20 text-rose-300 border border-rose-500/50';
+                    } else if (step.line === 5 && step.vertex !== null) {
+                        badgeText = `🟢 取出 vertex=${step.vertex}('${NODES[step.vertex].label}')`;
+                    } else if (step.line === 11 && step.i !== null) {
+                        badgeText = `🟢 放入 i=${step.i}('${NODES[step.i].label}')`;
+                    }
+                    let html = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded whitespace-nowrap ${badgeCls}">${badgeText}</span>`;
+                    if (isSameLineNext) {
+                        html += `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded whitespace-nowrap bg-amber-500/20 text-amber-300 border border-dashed border-amber-400">🟡 下一步續行</span>`;
+                    }
+                    activeBadgeEl.innerHTML = html;
+                }
+
+                if (nextStep && nextStep.line !== step.line && trackingEnabled) {
+                    const nextLineEl = document.getElementById(`codeline-${nextStep.line}`);
+                    const nextBadgeEl = document.getElementById(`codebadge-${nextStep.line}`);
+                    if (nextLineEl) nextLineEl.classList.add('next-line-preview');
+                    if (nextBadgeEl) {
+                        nextBadgeEl.innerHTML = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded whitespace-nowrap bg-amber-500/20 text-amber-300 border border-dashed border-amber-400">🟡 下一步 Line ${nextStep.line}</span>`;
+                    }
+                }
+
+                // 3. 更新 Live Variables 監控面板
+                renderLiveVariablesWatch(prevStep, step, nextStep);
+
+                // 4. 更新老師即時解說卡
+                document.getElementById('step-title').innerHTML = step.title;
+                document.getElementById('step-line-badge').textContent = `Line ${step.line}`;
+                document.getElementById('step-desc').innerHTML = step.desc;
+                document.getElementById('step-pitfall-text').innerHTML = step.pitfall;
+
+                // 5. 渲染 SVG 有向圖
+                renderMainGraphSVG(prevStep, step, nextStep);
+
+                // 6. 渲染 Stack 或 Queue 容器
+                renderContainerVisual(prevStep, step, nextStep, isDFS);
+
+                // 7. 渲染 visited 陣列
+                renderVisitedArray(prevStep, step, nextStep);
+
+                // 8. 渲染 2D 鄰接矩陣
+                renderMatrixGrid(prevStep, step, nextStep);
+
+                // 9. 渲染 Console Output
+                renderConsoleOutput(prevStep, step, nextStep);
+            } catch (err) {
+                console.error(err);
+                showErrorBanner('渲染步驟時發生錯誤: ' + err.message);
+            }
+        }
+
+        function renderLiveVariablesWatch(prevStep, step, nextStep) {
+            document.getElementById('watch-vertex').textContent = fmtNodeVal(step.vertex);
+            document.getElementById('watch-i').textContent = fmtNodeVal(step.i);
+
+            const watchCell = document.getElementById('watch-cell');
+            if (step.vertex !== null && step.i !== null) {
+                const val = LECTURE_MATRIX[step.vertex][step.i];
+                watchCell.textContent = `${val} (${val === 1 ? '有連線' : '無連線'})`;
+                watchCell.className = val === 1
+                    ? 'text-sm font-bold text-emerald-400 mt-0.5'
+                    : 'text-sm font-bold text-slate-400 mt-0.5';
+            } else {
+                watchCell.textContent = '-';
+                watchCell.className = 'text-sm font-bold text-slate-400 mt-0.5';
+            }
+
+            function styleVarCard(cardId, diffBadgeId, subId, currChanged, nextChanged, prevText, currText, nextText, defaultSub) {
+                const cardEl = document.getElementById(cardId);
+                const badgeEl = document.getElementById(diffBadgeId);
+                const subEl = document.getElementById(subId);
+                if (!cardEl || !badgeEl) return;
+
+                if (!trackingEnabled) {
+                    cardEl.className = 'bg-slate-900/90 border border-slate-800 rounded-lg p-2 transition-all';
+                    badgeEl.className = 'hidden';
+                    if (subEl) subEl.innerHTML = defaultSub;
+                    return;
+                }
+
+                if (currChanged && nextChanged) {
+                    cardEl.className = 'bg-emerald-950/30 border-2 border-emerald-500 ring-1 ring-inset ring-amber-400 rounded-lg p-2 transition-all';
+                    badgeEl.className = 'text-[9px] font-bold px-1 py-0.2 rounded bg-emerald-500/30 text-emerald-200';
+                    badgeEl.textContent = '🟢剛變+🟡續變';
+                    if (subEl) subEl.innerHTML = `<span class="text-emerald-300">${prevText}➔${currText}</span> | <span class="text-amber-300">下一步➔${nextText}</span>`;
+                } else if (currChanged) {
+                    cardEl.className = 'bg-emerald-950/30 border-2 border-emerald-500 rounded-lg p-2 transition-all';
+                    badgeEl.className = 'text-[9px] font-bold px-1 py-0.2 rounded bg-emerald-500/30 text-emerald-200';
+                    badgeEl.textContent = '🟢本步變更';
+                    if (subEl) subEl.innerHTML = `<span class="text-emerald-300">由 ${prevText} ➔ ${currText}</span>`;
+                } else if (nextChanged) {
+                    cardEl.className = 'bg-amber-950/20 border-2 border-dashed border-amber-500 rounded-lg p-2 transition-all';
+                    badgeEl.className = 'text-[9px] font-bold px-1 py-0.2 rounded bg-amber-500/30 text-amber-200';
+                    badgeEl.textContent = '🟡下一步變';
+                    if (subEl) subEl.innerHTML = `<span class="text-amber-300">下一步將變 ➔ ${nextText}</span>`;
+                } else {
+                    cardEl.className = 'bg-slate-900/90 border border-slate-800 rounded-lg p-2 transition-all';
+                    badgeEl.className = 'hidden';
+                    if (subEl) subEl.innerHTML = defaultSub;
+                }
+            }
+
+            const vCurrChanged = Boolean(prevStep && prevStep.vertex !== step.vertex);
+            const vNextChanged = Boolean(nextStep && nextStep.vertex !== step.vertex);
+            styleVarCard(
+                'varcard-vertex', 'vardiff-vertex', 'varsub-vertex',
+                vCurrChanged, vNextChanged,
+                prevStep ? fmtNodeVal(prevStep.vertex) : '-',
+                fmtNodeVal(step.vertex),
+                nextStep ? fmtNodeVal(nextStep.vertex) : '-',
+                step.vertex !== null ? `目前鎖定節點 ${NODES[step.vertex].label}` : '等待取出'
+            );
+
+            const iCurrChanged = Boolean(prevStep && prevStep.i !== step.i);
+            const iNextChanged = Boolean(nextStep && nextStep.i !== step.i);
+            styleVarCard(
+                'varcard-i', 'vardiff-i', 'varsub-i',
+                iCurrChanged, iNextChanged,
+                prevStep ? fmtNodeVal(prevStep.i) : '-',
+                fmtNodeVal(step.i),
+                nextStep ? fmtNodeVal(nextStep.i) : '-',
+                step.i !== null ? `正在檢查鄰居 ${NODES[step.i].label}` : '等待迴圈'
+            );
+
+            const cCurrChanged = Boolean(prevStep && fmtCellVal(prevStep) !== fmtCellVal(step));
+            const cNextChanged = Boolean(nextStep && fmtCellVal(nextStep) !== fmtCellVal(step));
+            styleVarCard(
+                'varcard-cell', 'vardiff-cell', 'varsub-cell',
+                cCurrChanged, cNextChanged,
+                fmtCellVal(prevStep),
+                fmtCellVal(step),
+                fmtCellVal(nextStep),
+                (step.vertex !== null && step.i !== null) ? `${NODES[step.vertex].label}→${NODES[step.i].label}` : '連線狀態'
+            );
+        }
+
+        function renderMainGraphSVG(prevStep, step, nextStep) {
+            const edgesGroup = document.getElementById('svg-edges');
+            const nodesGroup = document.getElementById('svg-nodes');
+
+            const edgeDefs = [
+                { u: 0, v: 1, x1: 101, y1: 55,  x2: 199, y2: 55 },  // A -> B
+                { u: 1, v: 2, x1: 225, y1: 81,  x2: 225, y2: 169 }, // B -> C
+                { u: 1, v: 4, x1: 205, y1: 73,  x2: 95,  y2: 177 }, // B -> E
+                { u: 2, v: 3, x1: 251, y1: 195, x2: 344, y2: 195 }, // C -> D
+                { u: 2, v: 4, x1: 199, y1: 187, x2: 101, y2: 187 }, // C -> E
+                { u: 4, v: 2, x1: 101, y1: 205, x2: 199, y2: 205 }, // E -> C
+                { u: 4, v: 0, x1: 75,  y1: 169, x2: 75,  y2: 81 }   // E -> A
+            ];
+
+            edgesGroup.innerHTML = edgeDefs.map(e => {
+                const isScanning = (step.vertex === e.u && step.i === e.v);
+                const isPushing = (step.vertex === e.u && step.i === e.v && (step.line === 11 || step.evalState === 'true'));
+                const isNextScanning = Boolean(trackingEnabled && nextStep && nextStep.vertex === e.u && nextStep.i === e.v && !isScanning);
+
+                let stroke = '#475569';
+                let width = '2.2';
+                let marker = 'url(#arrow-default)';
+                let dash = '';
+
+                if (isPushing) {
+                    stroke = '#10B981';
+                    width = '3.6';
+                    marker = 'url(#arrow-active)';
+                } else if (isScanning) {
+                    stroke = '#38BDF8';
+                    width = '3.2';
+                    marker = 'url(#arrow-scan)';
+                    dash = 'stroke-dasharray="5,3"';
+                } else if (isNextScanning) {
+                    stroke = '#F59E0B';
+                    width = '2.8';
+                    marker = 'url(#arrow-next)';
+                    dash = 'stroke-dasharray="4,4"';
+                }
+
+                return `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${stroke}" stroke-width="${width}" ${dash} marker-end="${marker}" />`;
+            }).join('');
+
+            nodesGroup.innerHTML = NODES.map(n => {
+                const isCurrentVertex = (step.vertex === n.id);
+                const isCurrentI = (step.i === n.id);
+                const isVisited = step.visited[n.id];
+                const isInContainer = step.container.includes(n.id);
+
+                const willBeVertexNext = Boolean(trackingEnabled && nextStep && nextStep.vertex === n.id && step.vertex !== n.id);
+                const willBeINext = Boolean(trackingEnabled && nextStep && nextStep.i === n.id && step.i !== n.id);
+                const justMarkedVisited = Boolean(trackingEnabled && prevStep && !prevStep.visited[n.id] && step.visited[n.id]);
+
+                let fill = '#1E293B';
+                let stroke = '#64748B';
+                let textFill = '#F8FAFC';
+
+                if (isCurrentVertex) {
+                    fill = '#F59E0B';
+                    stroke = '#FDE68A';
+                    textFill = '#090D16';
+                } else if (isVisited) {
+                    fill = '#065F46';
+                    stroke = '#10B981';
+                    textFill = '#ECFDF5';
+                } else if (isInContainer) {
+                    fill = '#1E1B4B';
+                    stroke = '#818CF8';
+                    textFill = '#E0E7FF';
+                }
+
+                if (isCurrentI) {
+                    stroke = '#38BDF8';
+                }
+
+                return `
+                    <g>
+                        ${isCurrentVertex ? `<circle cx="${n.x}" cy="${n.y}" r="24" fill="none" stroke="#F59E0B" stroke-width="3" class="node-pulse" />` : ''}
+                        ${justMarkedVisited ? `<circle cx="${n.x}" cy="${n.y}" r="31" fill="none" stroke="#10B981" stroke-width="2.5" />` : ''}
+                        ${isCurrentI ? `<circle cx="${n.x}" cy="${n.y}" r="29" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-dasharray="4,3" />` : ''}
+                        ${(willBeVertexNext || willBeINext) ? `<circle cx="${n.x}" cy="${n.y}" r="33" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3,3" />` : ''}
+
+                        <circle cx="${n.x}" cy="${n.y}" r="24" fill="${fill}" stroke="${stroke}" stroke-width="2.8" />
+                        <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${textFill}" font-family="JetBrains Mono" font-weight="700" font-size="15">${n.label}</text>
+                        <text x="${n.x + 28}" y="${n.y + 18}" text-anchor="start" fill="#94A3B8" font-family="JetBrains Mono" font-size="11">[${n.id}]</text>
+
+                        ${isCurrentVertex ? `
+                            <g transform="translate(${n.x}, ${n.y - 36})">
+                                <rect x="-32" y="-12" width="64" height="18" rx="4" fill="#F59E0B" />
+                                <text x="0" y="1" text-anchor="middle" fill="#090D16" font-family="JetBrains Mono" font-size="10" font-weight="700">vertex=${n.id}</text>
+                            </g>
+                        ` : ''}
+
+                        ${willBeVertexNext ? `
+                            <g transform="translate(${n.x}, ${n.y - 36})">
+                                <rect x="-42" y="-12" width="84" height="18" rx="4" fill="#1E293B" stroke="#F59E0B" stroke-dasharray="3,2" />
+                                <text x="0" y="1" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono" font-size="9.5" font-weight="700">🟡下一步 v=${n.id}</text>
+                            </g>
+                        ` : ''}
+
+                        ${isCurrentI ? `
+                            <g transform="translate(${n.x}, ${n.y + 39})">
+                                <rect x="-22" y="-11" width="44" height="17" rx="4" fill="#0284C7" />
+                                <text x="0" y="1" text-anchor="middle" fill="#F8FAFC" font-family="JetBrains Mono" font-size="10" font-weight="700">i = ${n.id}</text>
+                            </g>
+                        ` : ''}
+
+                        ${(!isCurrentI && willBeINext) ? `
+                            <g transform="translate(${n.x}, ${n.y + 39})">
+                                <rect x="-38" y="-11" width="76" height="17" rx="4" fill="#1E293B" stroke="#F59E0B" stroke-dasharray="3,2" />
+                                <text x="0" y="1" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono" font-size="9.5" font-weight="700">🟡下一步 i=${n.id}</text>
+                            </g>
+                        ` : ''}
+                    </g>
+                `;
+            }).join('');
+        }
+
+        function renderContainerVisual(prevStep, step, nextStep, isDFS) {
+            const area = document.getElementById('container-visual-area');
+            const statusEl = document.getElementById('container-action-status');
+
+            const justPushed = Boolean(step.actionType === 'push' && step.actionTarget !== null);
+            const willPopNext = Boolean(trackingEnabled && nextStep && nextStep.actionType === 'pop');
+            const willPushNext = Boolean(trackingEnabled && nextStep && nextStep.actionType === 'push' && nextStep.actionTarget !== null);
+
+            if (isDFS) {
+                let itemsHtml = step.container.map((nodeIdx, idx) => {
+                    const isTop = (idx === step.container.length - 1);
+                    const isNewlyAdded = (justPushed && isTop && trackingEnabled);
+                    const isAboutToPop = (willPopNext && isTop);
+
+                    let boxCls = 'bg-slate-800/90 text-slate-200 border-slate-600';
+                    let tagHtml = isTop ? '<span class="text-[10px] bg-amber-400 text-slate-950 px-1.5 rounded font-bold">TOP</span>' : '';
+
+                    if (isNewlyAdded && isAboutToPop) {
+                        boxCls = 'bg-emerald-600/90 text-white border-2 border-emerald-300 ring-2 ring-amber-400 shadow-lg';
+                        tagHtml = '<span class="text-[9px] bg-slate-950 text-amber-300 px-1.5 py-0.5 rounded font-bold">🟢剛入➔🟡將出</span>';
+                    } else if (isNewlyAdded) {
+                        boxCls = 'bg-emerald-600/90 text-white border-2 border-emerald-300 shadow-md shadow-emerald-500/30';
+                        tagHtml = '<span class="text-[9px] bg-emerald-950 text-emerald-300 px-1.5 py-0.5 rounded font-bold">🟢 +本步放入</span>';
+                    } else if (isAboutToPop) {
+                        boxCls = 'bg-indigo-600/90 text-white border-2 border-dashed border-amber-400 shadow-md shadow-amber-500/30';
+                        tagHtml = '<span class="text-[9px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-bold">🟡 下一步取出</span>';
+                    } else if (isTop) {
+                        boxCls = 'bg-indigo-600/90 text-white border-indigo-300 shadow-md shadow-indigo-500/30';
+                    }
+
+                    return `
+                        <div class="item-pop-in w-44 py-1.5 px-2.5 rounded-lg font-mono text-xs font-bold flex items-center justify-between border ${boxCls}">
+                            <span>index ${nodeIdx} ('${NODES[nodeIdx].label}')</span>
+                            ${tagHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                if (willPushNext) {
+                    const target = nextStep.actionTarget;
+                    itemsHtml += `
+                        <div class="w-44 py-1 px-2.5 rounded-lg font-mono text-[11px] font-bold flex items-center justify-between border-2 border-dashed border-amber-400/80 bg-amber-500/10 text-amber-300">
+                            <span>+ ${target} ('${NODES[target].label}')</span>
+                            <span class="text-[9px] bg-amber-500/30 px-1 rounded">🟡 下一步壓入</span>
+                        </div>
+                    `;
+                }
+
+                area.innerHTML = `
+                    <div class="text-[11px] font-mono text-amber-300 mb-1 flex items-center gap-1">
+                        <i class="fa-solid fa-arrows-up-down"></i> 頂端出口 / 入口 (.append & .pop)
+                    </div>
+                    <div class="w-48 min-h-[135px] border-x-2 border-b-2 border-indigo-500/50 rounded-b-xl bg-slate-950/90 p-2 flex flex-col-reverse items-center justify-start gap-1.5">
+                        ${itemsHtml || '<div class="text-xs font-mono text-slate-500 my-auto">Stack 為空 []</div>'}
+                    </div>
+                `;
+            } else {
+                let itemsHtml = step.container.map((nodeIdx, idx) => {
+                    const isFront = (idx === 0);
+                    const isRear = (idx === step.container.length - 1);
+                    const isNewlyAdded = (justPushed && isRear && trackingEnabled);
+                    const isAboutToPop = (willPopNext && isFront);
+
+                    let boxCls = 'bg-slate-800 text-slate-200 border-slate-600';
+                    let subTag = isFront ? '<span class="text-[9px] text-amber-300 mt-0.5">隊首</span>' : '';
+
+                    if (isNewlyAdded && isAboutToPop) {
+                        boxCls = 'bg-emerald-600 text-white border-2 border-emerald-300 ring-2 ring-amber-400';
+                        subTag = '<span class="text-[9px] text-amber-200 mt-0.5">🟢剛入➔🟡將出</span>';
+                    } else if (isNewlyAdded) {
+                        boxCls = 'bg-emerald-600 text-white border-2 border-emerald-300 shadow-md';
+                        subTag = '<span class="text-[9px] text-emerald-200 mt-0.5">🟢+本步入隊</span>';
+                    } else if (isAboutToPop) {
+                        boxCls = 'bg-cyan-700 text-white border-2 border-dashed border-amber-400 shadow-md';
+                        subTag = '<span class="text-[9px] text-amber-300 font-bold mt-0.5">🟡下一步取出</span>';
+                    } else if (isFront) {
+                        boxCls = 'bg-cyan-600 text-white border-cyan-300 shadow-md shadow-cyan-500/30';
+                    }
+
+                    return `
+                        <div class="item-pop-in px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold flex flex-col items-center border ${boxCls}">
+                            <span>${nodeIdx} ('${NODES[nodeIdx].label}')</span>
+                            ${subTag}
+                        </div>
+                    `;
+                }).join('');
+
+                if (willPushNext) {
+                    const target = nextStep.actionTarget;
+                    itemsHtml += `
+                        <div class="px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold flex flex-col items-center border-2 border-dashed border-amber-400/80 bg-amber-500/10 text-amber-300">
+                            <span>+${target} ('${NODES[target].label}')</span>
+                            <span class="text-[9px] text-amber-300 mt-0.5">🟡下一步排入</span>
+                        </div>
+                    `;
+                }
+
+                area.innerHTML = `
+                    <div class="w-full flex items-center justify-between text-[11px] font-mono px-1 mb-1.5">
+                        <span class="text-amber-300"><i class="fa-solid fa-arrow-left"></i> 出口 .popleft()</span>
+                        <span class="text-cyan-300">入口 .append() <i class="fa-solid fa-arrow-left"></i></span>
+                    </div>
+                    <div class="w-full min-h-[78px] border-y-2 border-dashed border-cyan-500/50 bg-slate-950/90 px-3 py-2 flex items-center justify-start gap-2 overflow-x-auto">
+                        ${itemsHtml || '<div class="text-xs font-mono text-slate-500 mx-auto">Queue 為空 deque([])</div>'}
+                    </div>
+                `;
+            }
+
+            if (step.actionType === 'push' && step.actionTarget !== null) {
+                statusEl.innerHTML = `<span class="text-emerald-300 font-bold">🟢 本步剛放入節點 ${step.actionTarget} ('${NODES[step.actionTarget].label}')</span>`;
+            } else if (step.actionType === 'pop' && step.actionTarget !== null) {
+                statusEl.innerHTML = `<span class="text-emerald-300 font-bold">🟢 本步剛取出 vertex = ${step.actionTarget} ('${NODES[step.actionTarget].label}')</span>`;
+            } else if (willPushNext) {
+                statusEl.innerHTML = `<span class="text-amber-300 font-bold">🟡 下一步預告：即將放入 ${nextStep.actionTarget} ('${NODES[nextStep.actionTarget].label}')</span>`;
+            } else if (willPopNext && step.container.length > 0) {
+                const nextPopNode = isDFS ? step.container[step.container.length - 1] : step.container[0];
+                statusEl.innerHTML = `<span class="text-amber-300 font-bold">🟡 下一步預告：即將取出 ${nextPopNode} ('${NODES[nextPopNode].label}')</span>`;
+            } else {
+                statusEl.innerHTML = `目前容器內容：<code class="text-indigo-300">[${step.container.map(i => `${i}:${NODES[i].label}`).join(', ')}]</code>`;
+            }
+        }
+
+        function renderVisitedArray(prevStep, step, nextStep) {
+            const container = document.getElementById('visited-array-container');
+            container.innerHTML = NODES.map(n => {
+                const val = step.visited[n.id];
+                const isVertex = (step.vertex === n.id);
+                const isI = (step.i === n.id);
+
+                const justFlipped = Boolean(trackingEnabled && prevStep && !prevStep.visited[n.id] && step.visited[n.id]);
+                const willFlipNext = Boolean(trackingEnabled && nextStep && !step.visited[n.id] && nextStep.visited[n.id]);
+
+                let boxBorder = val
+                    ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-300'
+                    : 'bg-slate-900/90 border-slate-800 text-slate-400';
+
+                if (justFlipped) {
+                    boxBorder = 'bg-emerald-900/60 border-2 border-emerald-400 text-emerald-200 shadow-md shadow-emerald-500/30';
+                } else if (willFlipNext) {
+                    boxBorder = 'bg-amber-950/30 border-2 border-dashed border-amber-400 text-amber-200';
+                } else if (isVertex) {
+                    boxBorder += ' ring-2 ring-amber-400';
+                }
+
+                return `
+                    <div class="relative flex flex-col items-center p-2 rounded-xl border transition-all ${boxBorder}">
+                        <div class="h-4 text-[10px] font-mono font-bold flex items-center gap-1">
+                            ${justFlipped ? '<span class="text-emerald-300">🟢剛設True</span>' : ''}
+                            ${(!justFlipped && willFlipNext) ? '<span class="text-amber-300">🟡下一步True</span>' : ''}
+                            ${(!justFlipped && !willFlipNext && isVertex) ? '<span class="text-amber-400">▼ vertex</span>' : ''}
+                            ${(!justFlipped && !willFlipNext && isI) ? '<span class="text-cyan-400">▼ i</span>' : ''}
+                        </div>
+                        <div class="text-xs font-mono text-slate-300 font-semibold">[${n.id}] 節點 ${n.label}</div>
+                        <div class="mt-1 text-xs sm:text-sm font-mono font-bold px-2.5 py-0.5 rounded ${
+                            val ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                        }">
+                            ${val ? 'True' : 'False'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMatrixGrid(prevStep, step, nextStep) {
+            const container = document.getElementById('matrix-grid-container');
+            const indicator = document.getElementById('matrix-coord-indicator');
+
+            if (step.vertex !== null && step.i !== null) {
+                indicator.innerHTML = `<span class="text-emerald-300 font-bold">🟢 正在檢查 matrix[${step.vertex}][${step.i}] (${NODES[step.vertex].label}→${NODES[step.i].label}) == ${LECTURE_MATRIX[step.vertex][step.i]}</span>`;
+            } else if (nextStep && nextStep.vertex !== null && nextStep.i !== null && trackingEnabled) {
+                indicator.innerHTML = `<span class="text-amber-300 font-bold">🟡 下一步將檢查 matrix[${nextStep.vertex}][${nextStep.i}] (${NODES[nextStep.vertex].label}→${NODES[nextStep.i].label})</span>`;
+            } else if (step.vertex !== null) {
+                indicator.innerHTML = `<span class="text-amber-300">目前鎖定第 ${step.vertex} 列 (節點 ${NODES[step.vertex].label})</span>`;
+            } else {
+                indicator.textContent = '等待進入矩陣掃描';
+            }
+
+            let html = `<table class="border-collapse font-mono text-xs select-none">`;
+            html += `<thead><tr><th class="p-1.5 text-[10px] text-slate-500">src \\ dst</th>`;
+            for (let col = 0; col < 5; col++) {
+                const isColActive = (step.i === col);
+                const isColNext = Boolean(trackingEnabled && nextStep && nextStep.i === col && step.i !== col);
+                html += `
+                    <th class="p-1.5 text-center ${isColActive ? 'text-cyan-300 font-bold bg-cyan-500/10 rounded-t-lg' : (isColNext ? 'text-amber-300 font-bold' : 'text-slate-400')}">
+                        <div class="text-[10px] h-3.5">${isColActive ? '▼ i=' + col : (isColNext ? '🟡i=' + col : '')}</div>
+                        <div>[${col}] ${NODES[col].label}</div>
+                    </th>
+                `;
+            }
+            html += `</tr></thead><tbody>`;
+
+            for (let row = 0; row < 5; row++) {
+                const isRowActive = (step.vertex === row);
+                html += `
+                    <tr class="${isRowActive ? 'bg-amber-500/10' : ''}">
+                        <td class="px-2 py-1.5 font-semibold whitespace-nowrap ${isRowActive ? 'text-amber-300 font-bold' : 'text-slate-400'}">
+                            ${isRowActive ? '▶ ' : '  '}[${row}] ${NODES[row].label}
+                        </td>
+                `;
+                for (let col = 0; col < 5; col++) {
+                    const val = LECTURE_MATRIX[row][col];
+                    const isCrosshair = (step.vertex === row && step.i === col);
+                    const isNextCrosshair = Boolean(trackingEnabled && nextStep && nextStep.vertex === row && nextStep.i === col && !isCrosshair);
+
+                    let cellClass = 'bg-slate-900 border-slate-800 text-slate-500';
+                    if (val === 1) {
+                        cellClass = 'bg-indigo-950/70 border-indigo-500/40 text-indigo-200 font-bold';
+                    }
+                    if (isRowActive && val === 1) {
+                        cellClass = 'bg-amber-500/20 border-amber-500/50 text-amber-200 font-bold';
+                    }
+                    if (isCrosshair) {
+                        cellClass = val === 1
+                            ? 'scan-active bg-emerald-500 text-slate-950 font-extrabold border-2 border-white'
+                            : 'scan-active bg-cyan-500 text-slate-950 font-extrabold border-2 border-white';
+                    } else if (isNextCrosshair) {
+                        cellClass = 'border-2 border-dashed border-amber-400 bg-amber-500/25 text-amber-200 font-extrabold';
+                    }
+
+                    html += `
+                        <td class="p-1">
+                            <div class="matrix-cell w-9 h-8 rounded-lg border flex items-center justify-center relative ${cellClass}">
+                                ${val}
+                            </div>
+                        </td>
+                    `;
+                }
+                html += `</tr>`;
+            }
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function renderConsoleOutput(prevStep, step, nextStep) {
+            const container = document.getElementById('console-badges');
+            const badge = document.getElementById('output-count-badge');
+            badge.textContent = `已印出 ${step.output.length} / 5 節點`;
+
+            const justPrinted = Boolean(trackingEnabled && prevStep && step.output.length > prevStep.output.length);
+            const willPrintNext = Boolean(trackingEnabled && nextStep && nextStep.output.length > step.output.length);
+            const nextChar = willPrintNext ? nextStep.output[nextStep.output.length - 1] : null;
+
+            if (step.output.length === 0 && !willPrintNext) {
+                container.innerHTML = `<span class="text-xs font-mono text-slate-500">尚無輸出...</span>`;
+                return;
+            }
+
+            let html = step.output.map((letter, idx) => {
+                const isLatest = (idx === step.output.length - 1 && justPrinted);
+                return `
+                    <div class="flex items-center gap-1.5">
+                        <span class="item-pop-in px-3 py-1 rounded-lg font-mono text-sm font-bold shadow ${
+                            isLatest
+                                ? 'bg-emerald-500 text-slate-950 border-2 border-white ring-2 ring-emerald-400'
+                                : 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
+                        }">
+                            ${letter} ${isLatest ? '<span class="text-[10px]">🟢</span>' : ''}
+                        </span>
+                        ${(idx < step.output.length - 1 || willPrintNext) ? '<i class="fa-solid fa-arrow-right text-slate-600 text-xs"></i>' : ''}
+                    </div>
+                `;
+            }).join('');
+
+            if (willPrintNext && nextChar) {
+                html += `
+                    <span class="px-2.5 py-1 rounded-lg border-2 border-dashed border-amber-400 bg-amber-500/10 text-amber-300 font-mono text-xs font-bold">
+                        🟡 下一步印出: ${nextChar}
+                    </span>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // =========================================================================
+        // 4. 播放控制器與鍵盤快捷鍵
+        // =========================================================================
+        function nextStep() {
+            if (currentStepIdx < traceSteps.length - 1) {
+                currentStepIdx++;
+                renderCurrentStep();
+            } else {
+                stopPlay();
+            }
+        }
+
+        function prevStep() {
+            stopPlay();
+            if (currentStepIdx > 0) {
+                currentStepIdx--;
+                renderCurrentStep();
+            }
+        }
+
+        function resetStep() {
+            stopPlay();
+            currentStepIdx = 0;
+            renderCurrentStep();
+        }
+
+        function jumpToStep(val) {
+            stopPlay();
+            currentStepIdx = parseInt(val, 10) || 0;
+            renderCurrentStep();
+        }
+
+        function togglePlay() {
+            if (playTimer) {
+                stopPlay();
+            } else {
+                if (currentStepIdx >= traceSteps.length - 1) {
+                    currentStepIdx = 0;
+                }
+                document.getElementById('play-icon').className = 'fa-solid fa-pause';
+                document.getElementById('play-text').textContent = '暫停';
+                playTimer = setInterval(() => {
+                    if (currentStepIdx < traceSteps.length - 1) {
+                        currentStepIdx++;
+                        renderCurrentStep();
+                    } else {
+                        stopPlay();
+                    }
+                }, playSpeed);
+            }
+        }
+
+        function stopPlay() {
+            if (playTimer) {
+                clearInterval(playTimer);
+                playTimer = null;
+            }
+            const icon = document.getElementById('play-icon');
+            const text = document.getElementById('play-text');
+            if (icon) icon.className = 'fa-solid fa-play';
+            if (text) text.textContent = '自動播放';
+        }
+
+        function setSpeed(ms) {
+            playSpeed = ms;
+            document.querySelectorAll('.spd-btn').forEach(btn => {
+                btn.className = 'spd-btn px-1.5 py-0.5 rounded text-slate-400 hover:text-white';
+            });
+            const activeBtn = document.getElementById(`spd-${ms}`);
+            if (activeBtn) {
+                activeBtn.className = 'spd-btn px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-300 font-semibold';
+            }
+            if (playTimer) {
+                stopPlay();
+                togglePlay();
+            }
+        }
+
+        function setGranularity(mode) {
+            granularity = mode;
+            const btnCompact = document.getElementById('gran-compact');
+            const btnDetailed = document.getElementById('gran-detailed');
+            if (mode === 'compact') {
+                btnCompact.className = 'px-2 py-1 rounded-md text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition';
+                btnDetailed.className = 'px-2 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+            } else {
+                btnDetailed.className = 'px-2 py-1 rounded-md text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition';
+                btnCompact.className = 'px-2 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+            }
+            initDebugger(currentModule === 'bfs' ? 'bfs' : 'dfs');
+        }
+
+        // =========================================================================
+        // 5. 模組 3：Matrix vs. List 記憶體結構與複雜度對決 (Slides 12-26)
+        // =========================================================================
+        let reprGraphType = 'directed';
+        let reprMatrix = LECTURE_MATRIX.map(r => [...r]);
+        let reprScanHighlight = { src: null, dst: null, listStepIdx: null };
+        let reprAnimTimer = null;
+
+        function resetReprGraph() {
+            if (reprAnimTimer) clearInterval(reprAnimTimer);
+            reprMatrix = LECTURE_MATRIX.map(r => [...r]);
+            if (reprGraphType === 'undirected') {
+                for (let i = 0; i < 5; i++) {
+                    for (let j = 0; j < 5; j++) {
+                        if (reprMatrix[i][j] === 1) reprMatrix[j][i] = 1;
+                    }
+                }
+            }
+            reprScanHighlight = { src: null, dst: null, listStepIdx: null };
+            renderReprWorkspace();
+        }
+
+        function setReprGraphType(type) {
+            reprGraphType = type;
+            document.getElementById('repr-type-directed').className = type === 'directed'
+                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            document.getElementById('repr-type-undirected').className = type === 'undirected'
+                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+                : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            resetReprGraph();
+        }
+
+        function getAdjacencyListFromMatrix(mat) {
+            return mat.map(row => {
+                const neighbors = [];
+                row.forEach((val, colIdx) => {
+                    if (val === 1) neighbors.push(colIdx);
+                });
+                return neighbors;
+            });
+        }
+
+        function toggleReprEdge() {
+            if (reprAnimTimer) clearInterval(reprAnimTimer);
+            const src = parseInt(document.getElementById('repr-src').value, 10);
+            const dst = parseInt(document.getElementById('repr-dst').value, 10);
+            const newVal = reprMatrix[src][dst] === 1 ? 0 : 1;
+            reprMatrix[src][dst] = newVal;
+            if (reprGraphType === 'undirected') {
+                reprMatrix[dst][src] = newVal;
+            }
+            reprScanHighlight = { src, dst, listStepIdx: null };
+            renderReprWorkspace();
+
+            const actionWord = newVal === 1 ? '新增連線' : '移除連線';
+            document.getElementById('repr-matrix-status').innerHTML =
+                `<span class="text-emerald-300">⚡ [${actionWord}] 直接修改 <code>self.matrix[${src}][${dst}] = ${newVal}</code>${reprGraphType === 'undirected' ? ` 與 <code>self.matrix[${dst}][${src}] = ${newVal}</code>` : ''}！</span>`;
+            document.getElementById('repr-list-status').innerHTML =
+                `<span class="text-cyan-300">⚡ [${actionWord}] 更新 <code>self.adjacency_list[${src}]</code> 的鄰居清單！</span>`;
+        }
+
+        function runCheckEdgeComparison() {
+            if (reprAnimTimer) clearInterval(reprAnimTimer);
+            const src = parseInt(document.getElementById('repr-src').value, 10);
+            const dst = parseInt(document.getElementById('repr-dst').value, 10);
+            const adjList = getAdjacencyListFromMatrix(reprMatrix);
+            const listRow = adjList[src];
+            const exists = reprMatrix[src][dst] === 1;
+
+            reprScanHighlight = { src, dst, listStepIdx: -1 };
+            renderReprWorkspace();
+
+            document.getElementById('repr-matrix-status').innerHTML =
+                `<span class="text-emerald-400 font-bold">🚀 O(1) 一步到位！直接讀取記憶體位址 <code>self.matrix[${src}][${dst}]</code> → 值為 ${reprMatrix[src][dst]} (${exists ? 'True 有連線' : 'False 無連線'})！共耗時 1 步。</span>`;
+
+            if (listRow.length === 0) {
+                document.getElementById('repr-list-status').innerHTML =
+                    `<span class="text-amber-300">🔍 先定位 <code>adjacency_list[${src}]</code>，發現清單為空 <code>[]</code> → 回傳 False！</span>`;
+                return;
+            }
+
+            let step = 0;
+            document.getElementById('repr-list-status').innerHTML =
+                `<span class="text-amber-300">⏳ O(V) 循序掃描中：正在從頭檢查 <code>self.adjacency_list[${src}]</code> 的每一個元素...</span>`;
+
+            reprAnimTimer = setInterval(() => {
+                reprScanHighlight.listStepIdx = step;
+                renderReprWorkspace();
+
+                const currentNeighbor = listRow[step];
+                if (currentNeighbor === dst) {
+                    clearInterval(reprAnimTimer);
+                    reprAnimTimer = null;
+                    document.getElementById('repr-list-status').innerHTML =
+                        `<span class="text-emerald-400 font-bold">✓ 在第 ${step + 1} 個位置找到 ${dst} ('${NODES[dst].label}')！回傳 True（共走訪比較了 ${step + 1} 次）。</span>`;
+                } else if (step >= listRow.length - 1) {
+                    clearInterval(reprAnimTimer);
+                    reprAnimTimer = null;
+                    document.getElementById('repr-list-status').innerHTML =
+                        `<span class="text-rose-400 font-bold">✗ 把 <code>adjacency_list[${src}]</code> 整條清單 (${listRow.length} 個元素) 從頭掃描到尾都沒看到 ${dst} ('${NODES[dst].label}') → 回傳 False！</span>`;
+                }
+                step++;
+            }, 600);
+        }
+
+        function renderReprWorkspace() {
+            const adjList = getAdjacencyListFromMatrix(reprMatrix);
+            let edgeCount = 0;
+            reprMatrix.forEach(r => r.forEach(v => { if (v === 1) edgeCount++; }));
+            document.getElementById('repr-EdgeCount').textContent = `節點數 V = 5 | 矩陣中 1 的數量 (E) = ${edgeCount} / 25 格`;
+            document.getElementById('repr-list-space-val').textContent = `O(V + E) = 5 + ${edgeCount} 格`;
+
+            let mHtml = `<table class="border-collapse font-mono text-xs"><thead><tr><th class="p-1.5 text-slate-500">src\\dst</th>`;
+            for (let c = 0; c < 5; c++) {
+                const isTargetCol = (reprScanHighlight.dst === c);
+                mHtml += `<th class="p-1.5 ${isTargetCol ? 'text-cyan-300 font-bold' : 'text-slate-400'}">[${c}] ${NODES[c].label}</th>`;
+            }
+            mHtml += `</tr></thead><tbody>`;
+            for (let r = 0; r < 5; r++) {
+                const isTargetRow = (reprScanHighlight.src === r);
+                mHtml += `<tr><td class="px-2 py-1 font-semibold ${isTargetRow ? 'text-amber-300 font-bold' : 'text-slate-400'}">[${r}] ${NODES[r].label}</td>`;
+                for (let c = 0; c < 5; c++) {
+                    const val = reprMatrix[r][c];
+                    const isHit = (reprScanHighlight.src === r && reprScanHighlight.dst === c);
+                    let cls = val === 1
+                        ? 'bg-indigo-600/40 border-indigo-400 text-white font-bold'
+                        : 'bg-slate-900 border-slate-800 text-slate-500';
+                    if (isHit) {
+                        cls = 'scan-active bg-amber-400 text-slate-950 font-extrabold border-white';
+                    }
+                    mHtml += `<td class="p-1"><div class="matrix-cell w-10 h-9 rounded-lg border flex items-center justify-center ${cls}">${val}</div></td>`;
+                }
+                mHtml += `</tr>`;
+            }
+            mHtml += `</tbody></table>`;
+            document.getElementById('repr-matrix-visual').innerHTML = mHtml;
+
+            const listHtml = adjList.map((neighbors, rIdx) => {
+                const isRowSelected = (reprScanHighlight.src === rIdx);
+                const items = neighbors.map((nIdx, pos) => {
+                    const isScanningThis = (isRowSelected && reprScanHighlight.listStepIdx === pos);
+                    const isMatched = (isScanningThis && nIdx === reprScanHighlight.dst);
+                    let itemCls = 'bg-slate-800 border-slate-600 text-slate-200';
+                    if (isMatched) {
+                        itemCls = 'bg-emerald-500 text-slate-950 border-white font-extrabold scale-110 shadow-lg';
+                    } else if (isScanningThis) {
+                        itemCls = 'bg-amber-400 text-slate-950 border-white font-extrabold scale-105';
+                    }
+                    return `
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-right text-emerald-500 text-xs"></i>
+                            <div class="px-3 py-1.5 rounded-lg border font-mono text-xs transition-all ${itemCls}">
+                                ${nIdx} ('${NODES[nIdx].label}')
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="flex items-center gap-2 p-1.5 rounded-xl border ${isRowSelected ? 'bg-slate-900/90 border-amber-500/50' : 'border-transparent'}">
+                        <div class="w-20 py-1.5 px-2.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs font-bold text-amber-300 flex items-center justify-between">
+                            <span>[${rIdx}]</span>
+                            <span>'${NODES[rIdx].label}'</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${items || '<span class="text-xs font-mono text-slate-500 ml-2">→ [] (空清單，無連出邊)</span>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('repr-list-visual').innerHTML = listHtml;
+        }
+
+        // =========================================================================
+        // 6. 模組 4：九宮格迷宮尋路對決 (Slides 6-19 DFS vs Slides 42-48 BFS)
+        // =========================================================================
+        const MAZE_NODES = [
+            { id: 'A', x: 55,  y: 45 },
+            { id: 'B', x: 150, y: 45 },
+            { id: 'C', x: 245, y: 45 },
+            { id: 'D', x: 55,  y: 140 },
+            { id: 'E', x: 150, y: 140 },
+            { id: 'F', x: 245, y: 140 },
+            { id: 'G', x: 55,  y: 235 },
+            { id: 'H', x: 150, y: 235 },
+            { id: 'I', x: 245, y: 235 }
+        ];
+
+        const MAZE_EDGES = [
+            ['A', 'B'], ['B', 'C'], ['C', 'F'], ['F', 'I'],
+            ['A', 'D'], ['D', 'E'], ['D', 'G'], ['G', 'H'], ['E', 'H']
+        ];
+
+        const MAZE_STEPS = [
+            {
+                dfsVisited: ['A'], dfsStack: ['A'], dfsActive: 'A',
+                dfsText: '【起點】從 A 出發，將 A 放入 Stack。A 有兩個選擇：往右走 B 或往下走 D (簡報 P.7)。',
+                bfsLevels: { A: 0 }, bfsQueue: ['A'],
+                bfsText: '【第 0 層 (紅)】從 A 出發，將 A 排入 Queue 中 (簡報 P.43)。'
+            },
+            {
+                dfsVisited: ['A', 'D'], dfsStack: ['A', 'D'], dfsActive: 'D',
+                dfsText: '【往深處鑽】DFS 選擇往下走到 D，將 D 壓入 Stack 頂端。接著可選 E 或 G (簡報 P.8)。',
+                bfsLevels: { A: 0, B: 1, D: 1 }, bfsQueue: ['A', 'B', 'D'],
+                bfsText: '【第 1 層擴散 (橘)】A 的直接鄰居是 B 與 D，BFS 同時把 B 和 D 都排進 Queue (簡報 P.44)！'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G'], dfsStack: ['A', 'D', 'G'], dfsActive: 'G',
+                dfsText: '【繼續往下衝】DFS 選擇走到 G，推入 Stack (簡報 P.9)。',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2 }, bfsQueue: ['B', 'D', 'C', 'E', 'G'],
+                bfsText: '【第 2 層擴散 (黃)】A 出列後，B 與 D 的鄰居 C、E、G 全部加入 Queue 排隊 (簡報 P.45)！'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H'], dfsStack: ['A', 'D', 'G', 'H'], dfsActive: 'H',
+                dfsText: '【單行道前進】從 G 只能走到 H，將 H 推入 Stack (簡報 P.10)。',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3 }, bfsQueue: ['C', 'E', 'G', 'F', 'H'],
+                bfsText: '【第 3 層擴散 (綠)】繼續往外擴散到第 3 層的 F 與 H (簡報 P.46)！距離終點 I 只剩一步！'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H', 'E'], dfsStack: ['A', 'D', 'G', 'H', 'E'], dfsActive: 'E',
+                dfsText: '【撞牆死胡同！】從 H 走到 E 後，發現 E 的鄰居 D 早就走過了 (visited)！無路可走 (簡報 P.11-12)！',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3, I: 4 }, bfsQueue: ['F', 'H', 'I'],
+                bfsText: '🎉【第 4 層抵達目標 I (藍)】F 的鄰居 I 加入 Queue，BFS 在第 4 層穩定找到最短路徑抵達 I (簡報 P.47)！'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H', 'E'], dfsStack: ['A', 'D', 'G', 'H'], dfsActive: 'H',
+                dfsText: '【發動回溯 Backtrack 1】E 是死路，從 Stack 頂部 .pop() 彈出 E，退回到 H (簡報 P.13)。',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3, I: 4 }, bfsQueue: ['I'],
+                bfsText: '【BFS 已完成】BFS 已經輕鬆抵達終點 I，正在看左邊的 DFS 辛苦從死胡同退回來。'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H', 'E'], dfsStack: ['A', 'D', 'G'], dfsActive: 'G',
+                dfsText: '【發動回溯 Backtrack 2】H 也沒有其他未走過的路，.pop() 彈出 H，退回到 G (簡報 P.14)。',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3, I: 4 }, bfsQueue: [],
+                bfsText: '【BFS 總結】水波紋同心圓（紅→橘→黃→綠→藍）確保不會在單一死胡同裡浪費時間。'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H', 'E'], dfsStack: ['A'], dfsActive: 'A',
+                dfsText: '【發動回溯 Backtrack 3】一路 pop 掉 G 與 D，終於退回到還有未探索岔路的起點 A (簡報 P.15)！',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3, I: 4 }, bfsQueue: [],
+                bfsText: '【對比觀察】左邊的 Stack 只剩下 [A]，準備改走右上方 B 的路線。'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H', 'E', 'B'], dfsStack: ['A', 'B'], dfsActive: 'B',
+                dfsText: '【重新出發】從 A 改走還沒去過的鄰居 B，推入 Stack (簡報 P.16)。',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3, I: 4 }, bfsQueue: [],
+                bfsText: '【對比觀察】DFS 終於走上通往 B → C → F → I 的正軌。'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H', 'E', 'B', 'C'], dfsStack: ['A', 'B', 'C'], dfsActive: 'C',
+                dfsText: '【繼續深入】從 B 走到 C，推入 Stack (簡報 P.17)。',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3, I: 4 }, bfsQueue: [],
+                bfsText: '【對比觀察】DFS 沿著右側走廊一路往下鑽。'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H', 'E', 'B', 'C', 'F'], dfsStack: ['A', 'B', 'C', 'F'], dfsActive: 'F',
+                dfsText: '【繼續深入】從 C 走到 F，推入 Stack。',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3, I: 4 }, bfsQueue: [],
+                bfsText: '【對比觀察】距離目標 I 剩最後一步。'
+            },
+            {
+                dfsVisited: ['A', 'D', 'G', 'H', 'E', 'B', 'C', 'F', 'I'], dfsStack: ['A', 'B', 'C', 'F', 'I'], dfsActive: 'I',
+                dfsText: '🎉【終於抵達目標 I】DFS 經歷死胡同回溯後，最終也成功找到目標節點 I (簡報 P.18-19)！',
+                bfsLevels: { A: 0, B: 1, D: 1, C: 2, E: 2, G: 2, F: 3, H: 3, I: 4 }, bfsQueue: [],
+                bfsText: '🎉【完美收官】這就是 DFS (Stack 縱深回溯) 與 BFS (Queue 分層擴散) 最直觀的視覺差異！'
+            }
+        ];
+
+        let mazeStepIdx = 0;
+        let mazeTimer = null;
+
+        function renderMazeWorkspace() {
+            const state = MAZE_STEPS[mazeStepIdx];
+            document.getElementById('maze-step-label').textContent = `回合 ${mazeStepIdx} / ${MAZE_STEPS.length - 1}`;
+            document.getElementById('maze-dfs-comment').textContent = state.dfsText;
+            document.getElementById('maze-bfs-comment').textContent = state.bfsText;
+
+            const dfsSvg = document.getElementById('maze-dfs-svg');
+            let dfsHtml = '';
+            MAZE_EDGES.forEach(([u, v]) => {
+                const nu = MAZE_NODES.find(n => n.id === u);
+                const nv = MAZE_NODES.find(n => n.id === v);
+                const bothVisited = state.dfsVisited.includes(u) && state.dfsVisited.includes(v);
+                dfsHtml += `<line x1="${nu.x}" y1="${nu.y}" x2="${nv.x}" y2="${nv.y}" stroke="${bothVisited ? '#10B981' : '#334155'}" stroke-width="${bothVisited ? '4' : '2.5'}" />`;
+            });
+            MAZE_NODES.forEach(n => {
+                const isVisited = state.dfsVisited.includes(n.id);
+                const isActive = (state.dfsActive === n.id);
+                const fill = isActive ? '#F59E0B' : (isVisited ? '#10B981' : '#1E293B');
+                const textFill = (isActive || isVisited) ? '#090D16' : '#F8FAFC';
+                dfsHtml += `
+                    <g>
+                        ${isActive ? `<circle cx="${n.x}" cy="${n.y}" r="24" fill="none" stroke="#F59E0B" stroke-width="3" class="node-pulse" />` : ''}
+                        <circle cx="${n.x}" cy="${n.y}" r="22" fill="${fill}" stroke="${isActive ? '#FDE68A' : '#475569'}" stroke-width="2.5" />
+                        <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${textFill}" font-family="JetBrains Mono" font-weight="700" font-size="15">${n.id}</text>
+                    </g>
+                `;
+            });
+            dfsSvg.innerHTML = dfsHtml;
+
+            document.getElementById('maze-dfs-stack').innerHTML = state.dfsStack.map((id, i) => `
+                <div class="w-full py-1 px-2 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold text-center">
+                    ${id} ${i === state.dfsStack.length - 1 ? '◀ TOP' : ''}
+                </div>
+            `).join('');
+
+            const levelColors = {
+                0: { fill: '#EF4444', text: '#FFFFFF' },
+                1: { fill: '#F97316', text: '#090D16' },
+                2: { fill: '#EAB308', text: '#090D16' },
+                3: { fill: '#22C55E', text: '#090D16' },
+                4: { fill: '#06B6D4', text: '#090D16' }
+            };
+            const bfsSvg = document.getElementById('maze-bfs-svg');
+            let bfsHtml = '';
+            MAZE_EDGES.forEach(([u, v]) => {
+                const nu = MAZE_NODES.find(n => n.id === u);
+                const nv = MAZE_NODES.find(n => n.id === v);
+                const bothColored = (state.bfsLevels[u] !== undefined && state.bfsLevels[v] !== undefined);
+                bfsHtml += `<line x1="${nu.x}" y1="${nu.y}" x2="${nv.x}" y2="${nv.y}" stroke="${bothColored ? '#F59E0B' : '#334155'}" stroke-width="${bothColored ? '3.5' : '2.5'}" />`;
+            });
+            MAZE_NODES.forEach(n => {
+                const lvl = state.bfsLevels[n.id];
+                const colorObj = lvl !== undefined ? levelColors[lvl] : { fill: '#1E293B', text: '#F8FAFC' };
+                bfsHtml += `
+                    <g>
+                        <circle cx="${n.x}" cy="${n.y}" r="22" fill="${colorObj.fill}" stroke="#475569" stroke-width="2.5" />
+                        <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${colorObj.text}" font-family="JetBrains Mono" font-weight="700" font-size="15">${n.id}</text>
+                        ${lvl !== undefined ? `<text x="${n.x + 25}" y="${n.y - 12}" fill="#94A3B8" font-family="JetBrains Mono" font-size="10">L${lvl}</text>` : ''}
+                    </g>
+                `;
+            });
+            bfsSvg.innerHTML = bfsHtml;
+
+            document.getElementById('maze-bfs-queue').innerHTML = state.bfsQueue.length > 0
+                ? `<div class="flex flex-wrap items-center justify-center gap-1.5">${state.bfsQueue.map(id => `
+                    <span class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">${id}</span>
+                  `).join('')}</div>`
+                : `<span class="text-xs font-mono text-slate-500">佇列已清空</span>`;
+        }
+
+        function stepMaze(delta) {
+            const next = mazeStepIdx + delta;
+            if (next >= 0 && next < MAZE_STEPS.length) {
+                mazeStepIdx = next;
+                renderMazeWorkspace();
+            } else if (next >= MAZE_STEPS.length && mazeTimer) {
+                toggleMazePlay();
+            }
+        }
+
+        function resetMaze() {
+            if (mazeTimer) toggleMazePlay();
+            mazeStepIdx = 0;
+            renderMazeWorkspace();
+        }
+
+        function toggleMazePlay() {
+            const icon = document.getElementById('maze-play-icon');
+            const text = document.getElementById('maze-play-text');
+            if (mazeTimer) {
+                clearInterval(mazeTimer);
+                mazeTimer = null;
+                icon.className = 'fa-solid fa-play';
+                text.textContent = '同步自動播放';
+            } else {
+                if (mazeStepIdx >= MAZE_STEPS.length - 1) mazeStepIdx = 0;
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = '暫停';
+                mazeTimer = setInterval(() => stepMaze(1), 1000);
+            }
+        }
+
+        // =========================================================================
+        // 7. 頂部四大模組 Tab 切換與鍵盤事件綁定
+        // =========================================================================
+        function switchModule(mod) {
+            stopPlay();
+            if (mazeTimer) toggleMazePlay();
+            currentModule = mod;
+
+            ['dfs', 'bfs', 'repr', 'maze'].forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                if (!btn) return;
+                if (id === mod) {
+                    btn.className = 'module-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow';
+                } else {
+                    btn.className = 'module-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800';
+                }
+            });
+
+            const dbgWs = document.getElementById('DebuggerWorkspace');
+            const reprWs = document.getElementById('ReprWorkspace');
+            const mazeWs = document.getElementById('MazeWorkspace');
+
+            dbgWs.classList.add('hidden');
+            reprWs.classList.add('hidden');
+            mazeWs.classList.add('hidden');
+
+            if (mod === 'dfs' || mod === 'bfs') {
+                dbgWs.classList.remove('hidden');
+                initDebugger(mod);
+            } else if (mod === 'repr') {
+                reprWs.classList.remove('hidden');
+                reprWs.classList.add('flex');
+                renderReprWorkspace();
+            } else if (mod === 'maze') {
+                mazeWs.classList.remove('hidden');
+                mazeWs.classList.add('flex');
+                renderMazeWorkspace();
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (currentModule === 'dfs' || currentModule === 'bfs') {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    nextStep();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    prevStep();
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    togglePlay();
+                }
+            } else if (currentModule === 'maze') {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    stepMaze(1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    stepMaze(-1);
+                }
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initDebugger('dfs');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1847 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DASC 3230 Final Exam Mock 溫習冊</title>
+  <style>
+    :root {
+      --bg: #f3f6f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafb;
+      --border: #dde5e7;
+      --border-strong: #c2cfd3;
+      --ink: #162126;
+      --muted: #56666d;
+      --brand: #0f5c5c;
+      --brand-hover: #0b4747;
+      --brand-soft: #e6f2f2;
+      --brand-ink: #ffffff;
+      --ok-bg: #ecfdf3;
+      --ok-border: #86efac;
+      --ok-ink: #14532d;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-ink: #92400e;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-ink: #991b1b;
+      --hint-bg: #f0f9ff;
+      --hint-border: #bae6fd;
+      --hint-ink: #0c4a6e;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 35, 42, 0.06), 0 1px 2px rgba(15, 35, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    /* Sticky App Shell Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 35, 42, 0.04);
+    }
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+    }
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .app-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brand);
+      letter-spacing: -0.01em;
+    }
+    .app-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Paper Tabs */
+    .paper-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .paper-tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      text-align: center;
+      min-height: 40px;
+    }
+    .paper-tab:hover { color: var(--ink); }
+    .paper-tab.active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+    }
+    .paper-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    /* Toolbar: Part Filters + Bulk Actions */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-group::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 34px;
+      transition: all 0.15s;
+    }
+    .filter-pill:hover { border-color: var(--brand); color: var(--brand); }
+    .filter-pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+    .action-group {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 34px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-ghost:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+    .btn-ghost:focus-visible, .filter-pill:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    /* Main Container */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    /* Paper Info Banner */
+    .paper-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .paper-banner strong { color: var(--ink); }
+    .paper-banner .rule-line { margin-top: 4px; font-size: 12.5px; }
+
+    /* Section Header */
+    .section-heading {
+      margin: 22px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--brand);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brand);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .section-heading span.marks {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Question Card */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--brand);
+      color: var(--brand-ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .q-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .score-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .score-pill.full { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-border); }
+    .score-pill.partial { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+    .score-pill.zero { background: var(--err-bg); color: var(--err-ink); border: 1px solid var(--err-border); }
+
+    .q-stem {
+      font-size: 15px;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .q-stem p { margin: 0 0 8px; }
+    .q-stem p:last-child { margin-bottom: 0; }
+
+    /* Code & Tables inside questions */
+    pre.code-block {
+      background: #182328;
+      color: #edf4f5;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    code.inline {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      background: #edf2f4;
+      color: #0e4747;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table.exam-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 280px;
+    }
+    table.exam-table th, table.exam-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    table.exam-table th {
+      background: var(--surface-subtle);
+      font-weight: 700;
+      color: var(--ink);
+    }
+    table.exam-table tr:last-child td { border-bottom: 0; }
+
+    /* Clean Math & Matrix Styling */
+    .math-block {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin: 8px 0;
+      overflow-x: auto;
+      text-align: center;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 15.5px;
+    }
+    .mat {
+      display: inline-table;
+      vertical-align: middle;
+      border-left: 1.5px solid var(--ink);
+      border-right: 1.5px solid var(--ink);
+      border-radius: 5px;
+      padding: 1px 6px;
+      margin: 0 3px;
+      font-family: "Times New Roman", Georgia, serif;
+    }
+    .mat-row { display: table-row; }
+    .mat-cell { display: table-cell; padding: 1px 6px; text-align: center; }
+
+    /* MC Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .opt-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14.5px;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--brand); background: var(--surface-subtle); }
+    .opt-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .opt-letter {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 1px;
+      background: var(--surface);
+    }
+    .opt-btn.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+    .opt-btn.selected .opt-letter {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    /* Checked states */
+    .opt-btn.state-correct {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+    .opt-btn.state-correct .opt-letter {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+    .opt-btn.state-missed {
+      border: 1.5px dashed #d97706;
+      background: var(--warn-bg);
+    }
+    .opt-btn.state-missed .opt-letter {
+      background: #d97706;
+      border-color: #d97706;
+      color: #fff;
+    }
+    .opt-btn.state-wrong {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+    }
+    .opt-btn.state-wrong .opt-letter {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    /* T/F Options */
+    .tf-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tf-btn {
+      appearance: none;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tf-btn:hover { border-color: var(--brand); background: var(--surface-subtle); }
+    .tf-btn.selected { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+    .tf-btn.state-correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-ink); }
+    .tf-btn.state-wrong { border-color: var(--err-border); background: var(--err-bg); color: var(--err-ink); }
+    .tf-btn.state-missed { border: 1.5px dashed #d97706; background: var(--warn-bg); color: var(--warn-ink); }
+
+    /* Card Action Bar */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      appearance: none;
+      border: 0;
+      background: var(--brand);
+      color: var(--brand-ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); border-color: var(--brand); color: var(--brand); }
+    .btn-primary:focus-visible, .btn-secondary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    /* Solution Box */
+    .solution-box {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .solution-box.hidden { display: none; }
+    .sol-key {
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+    .sol-body { color: var(--ink); }
+    .sol-body p { margin: 0 0 6px; }
+    .sol-body p:last-child { margin-bottom: 0; }
+    .sol-body ul { margin: 4px 0 6px; padding-left: 18px; }
+    .sol-body li { margin-bottom: 4px; }
+    .hint-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      color: var(--hint-ink);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .note-warn {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      font-size: 12.5px;
+    }
+
+    /* Long Question Subparts */
+    .subpart {
+      margin: 10px 0;
+      padding-left: 10px;
+      border-left: 3px solid var(--border);
+    }
+    .subpart-title { font-weight: 700; color: var(--ink); }
+
+    /* Graph SVG container */
+    .diagram-box {
+      text-align: center;
+      margin: 10px 0;
+      padding: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .diagram-box svg { max-width: 100%; height: auto; }
+
+    @media (min-width: 640px) {
+      .header-inner { padding: 14px 20px 12px; }
+      .container { padding: 20px 20px 60px; }
+      .q-card { padding: 20px; }
+      .app-title { font-size: 20px; }
+      .paper-tab { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="title-row">
+        <h1 class="app-title">DASC 3230 Final Mock 溫習冊</h1>
+        <span class="app-sub">官方 Mock ＋ V1 ＋ V2（共 84 題含題解與小抄定位）</span>
+      </div>
+      <div class="paper-tabs" role="tablist" aria-label="選擇模擬卷">
+        <button class="paper-tab active" role="tab" aria-selected="true" data-paper="official">官方 Final Mock</button>
+        <button class="paper-tab" role="tab" aria-selected="false" data-paper="v1">Mock V1 (Paper B)</button>
+        <button class="paper-tab" role="tab" aria-selected="false" data-paper="v2">Mock V2 (Paper C)</button>
+      </div>
+      <div class="toolbar">
+        <div class="filter-group" role="group" aria-label="題型篩選">
+          <button class="filter-pill active" data-part="all">全部 (28)</button>
+          <button class="filter-pill" data-part="A">Part A 多選 (15)</button>
+          <button class="filter-pill" data-part="B">Part B 是非 (10)</button>
+          <button class="filter-pill" data-part="C">Part C 長答 (3)</button>
+        </div>
+        <div class="action-group">
+          <button class="btn-ghost" id="toggleAllBtn" type="button">展開全部題解</button>
+          <button class="btn-ghost" id="resetBtn" type="button">重設作答</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="paperBanner" class="paper-banner"></div>
+    <div id="questionList"></div>
+  </main>
+
+  <script>
+    const M = (rows) => {
+      const inner = rows.map(r =>
+        `<span class="mat-row">${r.map(c => `<span class="mat-cell">${c}</span>`).join('')}</span>`
+      ).join('');
+      return `<span class="mat">${inner}</span>`;
+    };
+
+    const PAPERS = {
+      official: {
+        title: "官方 Final Examination Mock（final_exam.pdf）",
+        desc: "時間 150 分鐘｜總分 100 分｜28 題（Part A 45分 / Part B 20分 / Part C 35分）",
+        rules: "Part A 多選（每題 2 或 3 個正確）：全對 3 分、漏選且無錯選 2 分、錯選或空白 0 分。Part B 是非：對 2 分、錯 0 分。",
+        questions: [
+          {
+            id: 1, part: "A", marks: 3,
+            stem: "A fitted model predicts the strength ŷ (MPa) of a concrete specimen aged <i>t</i> days using ŷ = 8 + 3<i>t</i>. One specimen aged 2 days has an observed strength of 15 MPa. Which statements are correct?",
+            options: {
+              A: "The fitted value for this specimen is 14 MPa.",
+              B: "At <i>t</i> = 0, the fitted value is 0 MPa.",
+              C: "The predicted strength increases by 3 MPa per additional day.",
+              D: "The residual (observed minus predicted) for this specimen is −1 MPa."
+            },
+            answer: ["A", "C"],
+            solution: "8 + 3(2) = 14，斜率為 3，截距為 8（t = 0 時預測為 8 MPa 而非 0），殘差 e = y − ŷ = 15 − 14 = +1 MPa（而非 −1）。",
+            hint: "正面左上 p1 ➔ 🟡 Week 1–2（🔵 e = y − ŷ）"
+          },
+          {
+            id: 2, part: "A", marks: 3,
+            stem: "A concrete dataset contains measurements at several ages for each recipe. A researcher uses cross-validation to choose a model for predicting strength for new recipes. Which practices are appropriate?",
+            options: {
+              A: "Put measurements at different ages from the same recipe in each split's training and validation sets.",
+              B: "Assign recipes to folds so all measurements for a recipe stay together.",
+              C: "Compare the candidate models on the test set to decide which one to select.",
+              D: "Estimate the feature-scaling statistics on the training portion of each fold."
+            },
+            answer: ["B", "D"],
+            solution: "同一配方 (recipe) 的所有測量必須留在同一折 (stay together) 以防群組洩漏；特徵縮放統計量只能在每個訓練折內估計；測試集絕不能用來挑選模型。",
+            hint: "正面左上 p1 ➔ 🟡 Group-level Split（🔴 同一實體留在同一折、絕不重 fit）"
+          },
+          {
+            id: 3, part: "A", marks: 3,
+            stem: "A test set contains 20 images of the digit 5. A classifier predicts digit 5 for 12 of those images and for 3 images of other digits. Treat digit 5 as the positive class. Which statements are correct?",
+            options: {
+              A: "The classifier makes 3 false positive predictions.",
+              B: "The recall for digit 5 is 15/20.",
+              C: "The precision for digit 5 is 12/15.",
+              D: "There are 8 false negatives."
+            },
+            answer: ["A", "C", "D"],
+            solution: "TP = 12，FP = 3，FN = 20 − 12 = 8。Precision = TP/(TP+FP) = 12/15；Recall = TP/(TP+FN) = 12/20（故 B 錯）。",
+            hint: "正面右上 p2 ➔ 🟡 Confusion Matrix（🔵 Precision / Recall 公式）"
+          },
+          {
+            id: 4, part: "A", marks: 3,
+            stem: "A table contains 60 observations and four standardized features. An analyst fits two-component PCA and runs K-means with <i>K</i> = 3 on the four features. Which statements are correct?",
+            options: {
+              A: "The PCA score table has 60 rows and two columns.",
+              B: "K-means returns a vector of class probabilities for each observation.",
+              C: "Retaining two principal components leaves two observations in the PCA score table.",
+              D: "A K-means centroid update takes the mean of the feature vectors assigned to that nonempty cluster."
+            },
+            answer: ["A", "D"],
+            solution: "PCA 降維減少的是欄數（特徵維度）而保留全部 60 筆觀測列（60 × 2）；K-means 輸出離散群標籤而非機率向量，且每個非空群的中心更新為該群特徵向量的均值。",
+            hint: "正面左下 p3 ➔ 🟡 K-means / 主成分分析（🔵 60 列 × 2 欄、🔴 絕非類別機率向量）"
+          },
+          {
+            id: 5, part: "A", marks: 3,
+            stem: "A one-dimensional Gaussian kernel density estimate (KDE) uses a shared positive bandwidth <i>h</i>. Which statements are correct?",
+            options: {
+              A: "The fitted density at a point must be at most 1.",
+              B: "The fitted probability of an interval is the area under the density over that interval.",
+              C: "A smaller <i>h</i> makes each Gaussian kernel narrower.",
+              D: "Each Gaussian density centered at a training observation has total area 1 before averaging."
+            },
+            answer: ["B", "C", "D"],
+            solution: "區間機率是密度曲線下的面積；密度高度可以大於 1（故 A 錯）；h 越小每個高斯核越窄；每個訓練點的高斯核在平均前總面積皆為 1（平均後各佔 1/n）。",
+            hint: "正面右下 p4 ➔ 🟡 Gaussian KDE（🔴 密度高度可大於 1、總面積為 1）"
+          },
+          {
+            id: 6, part: "A", marks: 3,
+            stem: "Each satellite image has two channels, elevation and soil moisture, on the same regular grid. The task is to mark each pixel as flooded or clear. Which statements are correct?",
+            options: {
+              A: "Each grid location has two input values.",
+              B: "Changing the display's color scale changes the stored moisture values.",
+              C: "The two channels make one image count as two observations in the dataset.",
+              D: "The requested flood map needs a class decision at each pixel."
+            },
+            answer: ["A", "D"],
+            solution: "每個網格位置儲存 2 個通道值；改色階只改顯示外觀不改底層數值（B 錯）；2 通道仍只是 1 筆影像觀測（C 錯）；語意分割需對每個像素給出類別決策（D 對）。",
+            hint: "反面左上 p5 ➔ 🟡 NCHW / 4 Grid Tasks（🔴 仍只算 1 筆觀測、改變色階底層數值不變）"
+          },
+          {
+            id: 7, part: "A", marks: 3,
+            stem: "In the PyTorch snippet below, <code class='inline'>x</code> is a float32 tensor with shape <code class='inline'>(5, 1, 12, 12)</code> in batch, channel, height, width order. Here <code class='inline'>nn</code> is the neural network module. Which statements are correct?<pre class='code-block'>layer = nn.Conv2d(1, 6, kernel_size=3, stride=1, padding=1)\nz = layer(x)</pre>",
+            options: {
+              A: "The input batch contains one image.",
+              B: "There are six output feature maps for each image.",
+              C: "There are five examples in the output batch.",
+              D: "Each output feature map has height 10 and width 10."
+            },
+            answer: ["B", "C"],
+            solution: "輸出形狀為 (5, 6, 12, 12)：Batch 大小為 5（A 錯、C 對）；6 個 filters 產生 6 張輸出特徵圖（B 對）；padding=1 配合 k=3, S=1 維持空間大小 ⌊(12+2−3)/1⌋+1 = 12（D 錯）。",
+            hint: "反面左上 p5 ➔ 🟡 Conv2d（🔵 (5, 1, 12, 12) ➔ (5, 6, 12, 12)）"
+          },
+          {
+            id: 8, part: "A", marks: 3,
+            stem: "A directed road graph has three sensors labeled 1, 2, and 3. Its two edges are 1 → 2 and 3 → 2. In its adjacency matrix <i>A</i>, <i>A</i><sub>ij</sub> = 1 if there is an edge from sensor <i>j</i> to sensor <i>i</i>, and <i>A</i><sub>ij</sub> = 0 otherwise. The feature matrix <i>X</i> stores one row per sensor and two measurements per row, speed and occupancy. Which statements are correct?",
+            options: {
+              A: "<i>A</i><sub>12</sub> = 1.",
+              B: "<i>A</i><sub>23</sub> = 1.",
+              C: "<i>X</i> has three rows and two columns.",
+              D: "Road length can be represented as an edge attribute."
+            },
+            answer: ["B", "C", "D"],
+            solution: "Row 收、Col 發：1 → 2 對應 A₂₁ = 1，3 → 2 對應 A₂₃ = 1，而 A₁₂ = 0（A 錯、B 對）。X 為 3 × 2；路長屬於邊屬性（C、D 對）。",
+            hint: "反面右上 p6 ➔ 🟡 看箭頭圖手寫 A（🔴 橫列 Row = 接收者，直行 Col = 發送者）"
+          },
+          {
+            id: 9, part: "A", marks: 3,
+            stem: "A graph node receives two scalar messages, 2 and 4. Another incoming edge then adds a message of value 3. Consider ordinary sum, mean, and maximum aggregation. Which statements are correct?",
+            options: {
+              A: "The sum increases from 6 to 9.",
+              B: "The mean increases when the new message is added.",
+              C: "The maximum with the new message included is 4.",
+              D: "Reversing the order of the three messages changes their sum."
+            },
+            answer: ["A", "C"],
+            solution: "Sum 由 2+4=6 變為 2+4+3=9（A 對）；Mean 原為 3，加入 3 後仍為 (2+4+3)/3 = 3 不變（B 錯）；Max 仍為 4（C 對）；加法具交換律，反轉順序不影響 Sum（D 錯）。",
+            hint: "反面右上 p6 ➔ 🟡 Message Passing（🔴 Sum 增至 9 / Mean 不變 / Max 仍為 4）"
+          },
+          {
+            id: 10, part: "A", marks: 3,
+            stem: "A site records its electricity use for each hour. Usage tends to be higher in the afternoon than overnight. Which statements about forecasting this series are correct?",
+            options: {
+              A: "A lag of 24 hours refers to the same hour on the previous day.",
+              B: "The 24-hour seasonal-naive rule predicts the average of all 24 previous hourly readings.",
+              C: "A peak in the autocorrelation at lag 24 is consistent with a daily cycle.",
+              D: "Strong autocorrelation at lag 24 means that every pair of readings 24 hours apart has equal values."
+            },
+            answer: ["A", "C"],
+            solution: "Lag 24 指前一天同一小時（A 對）；24 小時 seasonal-naive 是直接照抄前一天同小時讀數而非取平均（B 錯）；Lag 24 自相關峰值符合日週期（C 對）；強自相關不代表兩天同小時數值完全相等（D 錯）。",
+            hint: "反面左下 p7 ➔ 🟡 Baselines / ACF（🔴 絕非取前 24 小時平均、強自相關絕不代表數值相等）"
+          },
+          {
+            id: 11, part: "A", marks: 3,
+            stem: "The float32 PyTorch tensor <code class='inline'>x</code> has shape <code class='inline'>(4, 6, 1)</code> and contains four windows of six speed readings from one sensor. Here <code class='inline'>nn</code> is the neural network module. Which statements about the recurrent neural network (RNN) and forecast head are correct?<pre class='code-block'>rnn = nn.RNN(input_size=1, hidden_size=8, batch_first=True)\nhead = nn.Linear(8, 3)\nstates, _ = rnn(x)\npred = head(states[:, -1, :])</pre>",
+            options: {
+              A: "To predict the speed two steps ahead, the code gives the speed predicted one step ahead to the RNN as a new input.",
+              B: "The head uses the hidden state at the last input time of each window.",
+              C: "<code class='inline'>pred</code> has shape <code class='inline'>(4, 3)</code>.",
+              D: "The head returns a three-horizon forecast for each of the six input times."
+            },
+            answer: ["B", "C"],
+            solution: "此為 Direct multi-output RNN：不將預測值回填進 RNN（A 錯）；states[:, -1, :] 只取每個視窗最後一個時間步的隱藏狀態 (4, 8)（B 對、D 錯）；經 Linear(8, 3) 一次輸出 shape (4, 3)（C 對）。",
+            hint: "反面左下 p7 ➔ 🟡 RNN 視窗前向（🔵 (4, 6, 1) ➔ states[:, -1, :] ➔ (4, 3)）"
+          },
+          {
+            id: 12, part: "A", marks: 3,
+            stem: "A language model has a vocabulary of 40 tokens and uses a learned embedding of dimension 6. Which statements are correct?",
+            options: {
+              A: "The token IDs act as indices for looking up embedding vectors.",
+              B: "A higher token ID gives larger values in all six embedding coordinates.",
+              C: "The embedding lookup table contains one row per token.",
+              D: "A five-token prefix becomes a sequence of five vectors of length 6."
+            },
+            answer: ["A", "C", "D"],
+            solution: "Token ID 只是查表索引（A 對），ID 大小與嵌入數值無關（B 錯）；查表矩陣為 40 × 6，每個 token 一列（C 對）；5 個 token 前綴對應 5 × 6 向量序列（D 對）。",
+            hint: "反面右下 p8 ➔ 🟡 Week 12: 詞元嵌入（🔵 E ∈ ℝ^(V×D)、🔴 Token ID 越大絕不代表數值越大）"
+          },
+          {
+            id: 13, part: "A", marks: 3,
+            stem: "A language model processes a five-token input with causal self-attention. The representation at query position 3 is used to predict the token at position 4. Which statements are correct?",
+            options: {
+              A: "The key at position 2 is permitted for query 3.",
+              B: "The key at position 4 receives zero attention weight for query 3.",
+              C: "The attention output at query 3 is a weighted combination of value vectors.",
+              D: "All permitted keys receive equal weights regardless of their scores."
+            },
+            answer: ["A", "B", "C"],
+            solution: "因果遮罩下 Query 3 只允許位置 1–3（A 對），未來位置 4 權重為 0（B 對）；輸出是 Value 向量的加權組合（C 對）；權重由 query-key 分數經 softmax 決定，並非一律等權（D 錯）。",
+            hint: "反面右下 p8 ➔ 🟡 Causal Self-Attention（🔴 未來位置 j > t 設為 -∞、絕非一律等權重）"
+          },
+          {
+            id: 14, part: "A", marks: 3,
+            stem: "A Gaussian KDE uses two training temperatures, 40 and 60 degrees Celsius. The KDE averages two Gaussian densities, one centered at each temperature, both with standard deviation <i>h</i> > 0. Which statements about sampling from this KDE are correct?",
+            options: {
+              A: "Choose one of the two Gaussians, each with probability 1/2. Then draw a temperature from the one chosen.",
+              B: "Every generated temperature must be one of the two training temperatures.",
+              C: "If the Gaussian centered at 60 is chosen, draw an independent standard normal <i>Z</i> and return 60 + <i>hZ</i>.",
+              D: "To generate a batch, make a fresh choice of Gaussian and a fresh draw from it for each sample."
+            },
+            answer: ["A", "C", "D"],
+            solution: "從 KDE 抽樣為先均勻隨機選一個中心（各 1/2），再從該中心對應的 N(x_J, h²) 抽連續值 x_J + hZ（A、C 對），每筆樣本獨立重選重抽（D 對）；生成值為連續實數而非只能是 40 或 60（B 錯）。",
+            hint: "反面右下 p8 ➔ 🟡 Sampling from a KDE（🔵 X_new = x_J + hZ、🔴 生成值為連續實數）"
+          },
+          {
+            id: 15, part: "A", marks: 3,
+            stem: "A fitted image generator takes a digit class <i>c</i> and a random input <i>Z</i>. The generator's parameters are fixed. Which statements are correct?",
+            options: {
+              A: "Every new draw of <i>Z</i> at a fixed digit class must produce identical pixels.",
+              B: "With <i>c</i> = 8 fixed, new draws of <i>Z</i> can vary the appearance of the digit.",
+              C: "Each generated image requires fitting the generator to new training data.",
+              D: "With <i>Z</i> fixed, changing <i>c</i> from 8 to 3 changes the requested digit."
+            },
+            answer: ["B", "D"],
+            solution: "參數已固定，不需每次重新訓練（C 錯）；固定 c 重抽 Z 會改變同數字的外觀筆跡（B 對、A 錯）；固定 Z 改條件 c 會切換成新請求的數字（D 對）。",
+            hint: "反面右下 p8 ➔ 🟡 Conditional Image Generator（🔴 固定 c 重抽 Z ➔ 外觀改變、固定 Z 改 c ➔ 換主體）"
+          },
+          // Part B
+          {
+            id: 16, part: "B", marks: 2,
+            stem: "A weather station recorded morning rain on 20 days. Five of those days also had afternoon rain. If one of the 20 days with morning rain is chosen uniformly at random, the probability that it also had afternoon rain is 5/20.",
+            answer: "T",
+            solution: "在已知早上下雨的 20 天中，有 5 天下午也下雨，條件機率即為 5/20。",
+            hint: "正面左上 p1 ➔ 🟡 Week 1–2（條件機率 P(午|早) = 5/20）"
+          },
+          {
+            id: 17, part: "B", marks: 2,
+            stem: "In a Gaussian kernel regression smoother, a training point whose distance from the query exceeds the bandwidth has weight exactly zero.",
+            answer: "F",
+            solution: "高斯核 K_σ(x_*, x_j) = exp(−‖x_* − x_j‖² / 2σ²) 在任何有限距離下皆嚴格大於 0，權重絕不會剛好等於 0。",
+            hint: "正面左上 p1 ➔ 🟡 Gaussian Kernel Smoother（🔴 權重絕不為零）"
+          },
+          {
+            id: 18, part: "B", marks: 2,
+            stem: "A fully connected network without activation functions can produce a curved prediction function of a single input <i>x</i>.",
+            answer: "F",
+            solution: "沒有非線性啟動函數時，多層線性變換會坍縮成單一仿射函數 ax + b，圖形只能是一條直線。",
+            hint: "正面右上 p2 ➔ 🟡 Activation Functions（🔴 無非線性啟動函數...只能畫直線）"
+          },
+          {
+            id: 19, part: "B", marks: 2,
+            stem: "The negative log-density score from a KDE fitted to normal readings is the estimated probability of an anomaly.",
+            answer: "F",
+            solution: "負對數密度分數只衡量在正常參考分佈下的稀有程度（且數值可小於 0 或大於 1），不是異常的機率（異常機率還取決於異常分佈與盛行率）。",
+            hint: "正面右下 p4 ➔ 🟡 Anomaly Detection（🔴 絕非異常／故障機率）"
+          },
+          {
+            id: 20, part: "B", marks: 2,
+            stem: "A convolutional filter uses the same learned weights at every location where it is applied.",
+            answer: "T",
+            solution: "卷積的核心機制即為空間權重共享（Weight Sharing），同一個濾波器在每個滑動視窗重用相同的權重。",
+            hint: "反面左上 p5 ➔ 🟡 卷積手算（權重共享 Weight Sharing）"
+          },
+          {
+            id: 21, part: "B", marks: 2,
+            stem: "A graph neural network uses graph convolution layers to combine readings from three road sensors. Each layer sends messages along the directed edges <i>A</i> → <i>B</i> and <i>B</i> → <i>C</i>. After two layers, the original reading at <i>A</i> can influence the features at <i>C</i>.",
+            answer: "T",
+            solution: "第一層 A 將訊息傳給 B，第二層 B 再將包含 A 資訊的特徵傳給 C，故兩層後 A 可影響 C。",
+            hint: "反面右上 p6 ➔ 🟡 Message Passing（🔴 經 2 層後 A 可影響 C）"
+          },
+          {
+            id: 22, part: "B", marks: 2,
+            stem: "A station records one reading at the start of each hour. It issues forecasts at 10:00 and 11:00 on the same day. Each forecast uses the reading at its issue time and the readings one and two hours earlier. The two input windows share exactly two readings.",
+            answer: "T",
+            solution: "10:00 視窗包含 {08:00, 09:00, 10:00}，11:00 視窗包含 {09:00, 10:00, 11:00}，兩者恰好共享 09:00 與 10:00 兩筆讀數。",
+            hint: "反面左下 p7 ➔ 🟡 Week 11: 時間序列（輸入視窗共享 2 筆讀數）"
+          },
+          {
+            id: 23, part: "B", marks: 2,
+            stem: "The code below constructs the input and target sequences for next-token prediction in a language model.<pre class='code-block'>ids = [0, 7, 9, 1]  # 0: start, 1: end\ninputs = ids[:-1]\ntargets = ids[1:]</pre>The last token in <code class='inline'>inputs</code> is paired with target ID 7.",
+            answer: "F",
+            solution: "inputs = [0, 7, 9]，targets = [7, 9, 1]。inputs 最後一個 token 是 9，與其配對的目標是 1（而非 7）。",
+            hint: "反面右下 p8 ➔ 🟡 Shifted Targets（🔵 inputs = ids[:-1], targets = ids[1:]）"
+          },
+          {
+            id: 24, part: "B", marks: 2,
+            stem: "An RNN language model reads a sentence one token at a time. At each position, a readout layer maps the current hidden state to one score per token in a fixed vocabulary. The model needs a separate readout layer with its own weights at each position.",
+            answer: "F",
+            solution: "RNN 語言模型在所有時間位置共用同一個線性讀出層（Shared Readout Layer），不需要為每個位置設獨立權重。",
+            hint: "反面右下 p8 ➔ 🟡 Shifted Targets（🔴 同一個共享讀出層，絕不需要獨立權重）"
+          },
+          {
+            id: 25, part: "B", marks: 2,
+            stem: "A held-out sample of motor temperatures is split evenly between two ranges, one near 40 and one near 60 degrees Celsius. In large generated batches, Model A places half its readings in each range. Model B places 90% near 40 and 10% near 60. Model A matches the frequencies of the two ranges in the held-out sample more closely.",
+            answer: "T",
+            solution: "Model A 的 50/50 比例完全符合參考集的 50/50 分佈，比 Model B 的 90/10 更貼合。",
+            hint: "反面右下 p8 ➔ 🟡 Week 13: 生成式模型（Repeated Draws 評估）"
+          },
+          // Part C
+          {
+            id: 26, part: "C", marks: 12,
+            title: "Screening motor temperatures",
+            stem: `<p>A motor has two common operating temperatures, near 40°C and 60°C. An engineer uses a Gaussian KDE fitted to normal motor readings to flag unusual temperatures for investigation.</p>
+            <div class="subpart"><span class="subpart-title">(a) [3 marks]</span> The table shows the mean held-out log density from cross-validation within the reference sample. Choose a bandwidth for the KDE. Give the rule you use and the table value that supports your choice.
+            <div class="table-wrap"><table class="exam-table"><thead><tr><th>Bandwidth (°C)</th><th>Mean held-out log density</th></tr></thead><tbody><tr><td>0.5</td><td>−2.7</td></tr><tr><td>1.5</td><td>−2.1</td></tr><tr><td>6.0</td><td>−3.0</td></tr></tbody></table></div></div>
+            <div class="subpart"><span class="subpart-title">(b) [6 marks]</span> The fitted KDE gives the test densities below. Calculate each anomaly score <i>s</i> = −ln f̂(<i>x</i>) and report it to two decimal places. The threshold is 3.0, set using separate normal calibration readings. Use the threshold and the scores to decide whether to flag each reading. Enter Yes or No in the last column.
+            <div class="table-wrap"><table class="exam-table"><thead><tr><th>Reading</th><th>Temperature (°C)</th><th>f̂(<i>x</i>)</th><th>Score <i>s</i></th><th>Flag?</th></tr></thead><tbody><tr><td>A</td><td>41</td><td>0.12</td><td></td><td></td></tr><tr><td>B</td><td>50</td><td>0.01</td><td></td><td></td></tr><tr><td>C</td><td>61</td><td>0.08</td><td></td><td></td></tr></tbody></table></div></div>
+            <div class="subpart"><span class="subpart-title">(c) [3 marks]</span> A separate labelled test set has 80 temperature readings from normal operation and 20 from periods with confirmed faults. The detector flags 6 of the normal readings and 15 of the fault readings. Calculate the test false-alarm rate (false positive rate, FPR) as a percentage. Show your calculation.</div>`,
+            solution: `<ul>
+              <li><strong>(a) [3 分]</strong> 選擇 <strong>h = 1.5°C</strong>。規則：選擇「平均未見對數密度最大 (largest mean held-out log density)」的頻寬；其數值為 <strong>−2.1</strong>（大於 −2.7 與 −3.0）。</li>
+              <li><strong>(b) [6 分]</strong> 警報規則為嚴格大於閾值 s &gt; 3.0：
+                <ul>
+                  <li>Reading A：s = −ln(0.12) ≈ <strong>2.12</strong> ➔ <strong>No</strong></li>
+                  <li>Reading B：s = −ln(0.01) ≈ <strong>4.61</strong> ➔ <strong>Yes</strong></li>
+                  <li>Reading C：s = −ln(0.08) ≈ <strong>2.53</strong> ➔ <strong>No</strong></li>
+                </ul>
+              </li>
+              <li><strong>(c) [3 分]</strong> 正常樣本共 80 筆，其中 6 筆誤報（FP = 6），故 FPR = 6 / 80 = 0.075 = <strong>7.5%</strong>。</li>
+            </ul>`,
+            hint: "正面右下 p4 ➔ 🟡 Bandwidth CV / Anomaly Detection / FPR 百分比（🔴 Maximize Mean Held-out Log Density、🔵 FPR = 6/80 = 7.5%）"
+          },
+          {
+            id: 27, part: "C", marks: 12,
+            title: "Local features on grids and graphs",
+            stem: `<p><strong>Grid.</strong> Use the input grid <i>X</i> and filter <i>K</i> below:</p>
+            <div class="math-block"><i>X</i> = ${M([[1,2,5],[1,3,4]])}, &nbsp;&nbsp; <i>K</i> = ${M([[-1,1],[-1,1]])}</div>
+            <p>Slide the filter from left to right with stride 1 and padding 0. At each position, multiply matching entries and add the four products.</p>
+            <div class="subpart"><span class="subpart-title">(a) [4 marks]</span> Calculate the two feature-map values, from left to right. Show your working for both windows.</div>
+            <div class="subpart"><span class="subpart-title">(b) [2 marks]</span> Treat the two feature-map values from part (a) as one 1 × 2 pooling window. Calculate the output of max pooling and the output of average pooling for this window.</div>
+            <p style="margin-top:12px;"><strong>Graph.</strong> The directed edges between four sensors are: <i>A</i> → <i>B</i>, <i>A</i> → <i>C</i>, <i>A</i> → <i>D</i>, and <i>B</i> → <i>C</i>. The scalar readings are <i>x</i><sub>A</sub> = 6, <i>x</i><sub>B</sub> = 4, <i>x</i><sub>C</sub> = 1, and <i>x</i><sub>D</sub> = 2. A sender divides its reading equally among its outgoing edges.</p>
+            <div class="diagram-box">
+              <svg viewBox="0 0 320 120" width="300" height="112" aria-label="Directed graph A to B, C, D and B to C">
+                <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#162126"/></marker></defs>
+                <line x1="62" y1="54" x2="144" y2="26" stroke="#162126" stroke-width="1.6" marker-end="url(#arr)"/>
+                <line x1="64" y1="60" x2="254" y2="60" stroke="#162126" stroke-width="1.6" marker-end="url(#arr)"/>
+                <line x1="62" y1="66" x2="144" y2="94" stroke="#162126" stroke-width="1.6" marker-end="url(#arr)"/>
+                <line x1="176" y1="26" x2="256" y2="54" stroke="#162126" stroke-width="1.6" marker-end="url(#arr)"/>
+                <circle cx="48" cy="60" r="15" fill="#fff" stroke="#0f5c5c" stroke-width="1.8"/><text x="48" y="65" text-anchor="middle" font-size="14" font-weight="700">A</text>
+                <circle cx="160" cy="22" r="15" fill="#fff" stroke="#0f5c5c" stroke-width="1.8"/><text x="160" y="27" text-anchor="middle" font-size="14" font-weight="700">B</text>
+                <circle cx="272" cy="60" r="15" fill="#fff" stroke="#0f5c5c" stroke-width="1.8"/><text x="272" y="65" text-anchor="middle" font-size="14" font-weight="700">C</text>
+                <circle cx="160" cy="98" r="15" fill="#fff" stroke="#0f5c5c" stroke-width="1.8"/><text x="160" y="103" text-anchor="middle" font-size="14" font-weight="700">D</text>
+              </svg>
+            </div>
+            <div class="subpart"><span class="subpart-title">(c) [3 marks]</span> Calculate the two incoming messages to <i>C</i> and their sum <i>m</i><sub>C</sub>.</div>
+            <div class="subpart"><span class="subpart-title">(d) [3 marks]</span> Calculate the updated feature <i>h</i><sub>C</sub> = max(0, 2<i>x</i><sub>C</sub> + <i>m</i><sub>C</sub>). State which term inside 2<i>x</i><sub>C</sub> + <i>m</i><sub>C</sub> represents sensor <i>C</i>'s own reading.</div>`,
+            solution: `<ul>
+              <li><strong>(a) [4 分]</strong> 左視窗：(−1)(1) + (1)(2) + (−1)(1) + (1)(3) = <strong>3</strong>；右視窗：(−1)(2) + (1)(5) + (−1)(3) + (1)(4) = <strong>4</strong>。特徵圖為 <strong>(3, 4)</strong>。</li>
+              <li><strong>(b) [2 分]</strong> Max pooling = max(3, 4) = <strong>4</strong>；Average pooling = (3 + 4)/2 = <strong>3.5</strong>。</li>
+              <li><strong>(c) [3 分]</strong> A 有 3 條出邊，傳給 C 的訊息為 6/3 = <strong>2</strong>；B 有 1 條出邊，傳給 C 的訊息為 4/1 = <strong>4</strong>。總和 m<sub>C</sub> = 2 + 4 = <strong>6</strong>。</li>
+              <li><strong>(d) [3 分]</strong> h<sub>C</sub> = max(0, 2·1 + 6) = <strong>8</strong>。其中 <strong>2x<sub>C</sub></strong> 代表感測器 C 自身的讀數。</li>
+            </ul>`,
+            hint: "(a)(b) 反面左上 p5 ➔ 🟡 卷積手算 / Pooling；(c)(d) 反面右上 p6 ➔ 🟡 Message Passing（🔴 必除以發送者度數）"
+          },
+          {
+            id: 28, part: "C", marks: 11,
+            title: "Forecasting water levels at three horizons",
+            stem: `<p>A gauge records one water level per hour. At each forecast origin, a model uses the three hourly readings up to and including the origin to predict the next three hourly readings. Here are four observed levels:</p>
+            <div class="table-wrap"><table class="exam-table"><thead><tr><th>Time</th><th>12:00</th><th>13:00</th><th>14:00</th><th>15:00</th></tr></thead><tbody><tr><td>Water level (m)</td><td>2.1</td><td>2.2</td><td>2.5</td><td>2.4</td></tr></tbody></table></div>
+            <div class="subpart"><span class="subpart-title">(a) [4 marks]</span> For the forecast issued at 14:00, list the three input observations (times and values) and the three target times.</div>
+            <div class="subpart"><span class="subpart-title">(b) [4 marks]</span> The training interval ends just before 16:00. The validation interval starts at 16:00 and includes the rest of the day. A window belongs to a split when all three target times are in that split's interval. Discard windows that cross the boundary. For each of the origins 14:00 and 15:00, state what happens to its window and explain using the target times.</div>
+            <div class="subpart"><span class="subpart-title">(c) [3 marks]</span> The persistence baseline uses the latest water-level reading available when the forecast is issued as its prediction for each of the next three hours. The table gives test RMSE (metres) on the same held-out forecast windows. At which horizons does the direct RNN improve on persistence? Give the percentage RMSE reduction relative to persistence at the longest of those horizons.
+            <div class="table-wrap"><table class="exam-table"><thead><tr><th>Method</th><th>1 hour</th><th>2 hours</th><th>3 hours</th></tr></thead><tbody><tr><td>Persistence</td><td>0.12</td><td>0.26</td><td>0.42</td></tr><tr><td>Direct RNN</td><td>0.16</td><td>0.20</td><td>0.30</td></tr></tbody></table></div></div>`,
+            solution: `<ul>
+              <li><strong>(a) [4 分]</strong> 輸入觀測：<strong>12:00 (2.1 m)、13:00 (2.2 m)、14:00 (2.5 m)</strong>。目標時間：<strong>15:00、16:00、17:00</strong>。</li>
+              <li><strong>(b) [4 分]</strong>
+                <ul>
+                  <li><strong>14:00 原點：丟棄 (Discard)</strong>，因為其目標時間為 15:00、16:00、17:00，跨越了訓練與驗證邊界。</li>
+                  <li><strong>15:00 原點：歸入 Validation</strong>，因為其所有目標時間（16:00、17:00、18:00）皆落在驗證區間內。</li>
+                </ul>
+              </li>
+              <li><strong>(c) [3 分]</strong> Direct RNN 在 <strong>2 小時與 3 小時</strong>視界表現優於 Persistence。在最長的 3 小時視界，相對 Persistence 的 RMSE 降幅為 (0.42 − 0.30) / 0.42 ≈ <strong>28.6%</strong>。</li>
+            </ul>`,
+            hint: "反面左下 p7 ➔ 🟡 Chronological Split（🔴 跨界視窗必須丟棄、🔵 降幅 = (0.42−0.30)/0.42 ≈ 28.6%）"
+          }
+        ]
+      },
+
+      v1: {
+        title: "Mock Version 1（Mock Paper B）",
+        desc: "時間 150 分鐘｜總分 100 分｜28 題（避開原卷重複角度，覆蓋 Weeks 2–13 核心考點）",
+        rules: "Part A 多選（每題 2 或 3 個正確）：全對 3 分、漏選且無錯選 2 分、錯選或空白 0 分。Part B 是非：對 2 分、錯 0 分。",
+        questions: [
+          {
+            id: 1, part: "A", marks: 3,
+            stem: "Consider ridge and lasso regression fitted to standardized numerical features with penalty parameter <i>λ</i> &gt; 0. Assume the intercept <i>β</i><sub>0</sub> is not penalized. Which statements are correct?",
+            options: {
+              A: "Increasing <i>λ</i> shrinks the fitted feature coefficients toward zero.",
+              B: "Ridge regression uses an <i>L</i><sub>1</sub> penalty and commonly sets some feature coefficients to exactly zero.",
+              C: "Lasso regression can perform feature selection by setting some feature coefficients to exactly zero.",
+              D: "If two features are measured in vastly different units, standardizing them inside the training fold makes the penalty act more comparably across coefficients."
+            },
+            answer: ["A", "C", "D"],
+            solution: "A、C、D 正確；B 錯（Ridge 使用 L₂ 懲罰，平滑壓縮係數但不會產生精確 0，Lasso 的 L₁ 才會）。",
+            hint: "正面左上 p1 ➔ 🟡 Ridge vs Lasso（掃 🔴 精確 0）"
+          },
+          {
+            id: 2, part: "A", marks: 3,
+            stem: "A training set consists of <i>n</i> = 5 distinct input points. A researcher compares a Gaussian kernel smoother and a learned Gaussian kernel expansion using the same positive bandwidth <i>σ</i>. Which statements are correct?",
+            options: {
+              A: "The training Gram matrix <i>G</i> has shape 5 × 5 and all its diagonal entries equal 1.",
+              B: "In the learned kernel expansion f̂(<i>x</i>) = ∑<sub>j=1..5</sub> <i>β</i><sub>j</sub> <i>K</i><sub>σ</sub>(<i>x</i>, <i>x</i><sub>j</sub>), the learned coefficients <i>β</i><sub>j</sub> can be negative.",
+              C: "For any query point <i>x</i><sub>*</sub>, the Gaussian kernel smoother can output a prediction larger than max<sub>i</sub> <i>y</i><sub>i</sub>.",
+              D: "For <i>m</i> new query points, the query-to-training similarity matrix <i>K</i> has shape <i>m</i> × 5."
+            },
+            answer: ["A", "B", "D"],
+            solution: "G 為 5 × 5 且對角線 e⁰ = 1；展開式係數 βⱼ 可正可負；查詢矩陣 K 為 m × 5。C 錯（Smoother 為凸組合，預測必鎖死在 [min yᵢ, max yᵢ] 內）。",
+            hint: "正面左上 p1 ➔ 🟡 Gaussian Kernel Smoother（掃 🔵 K vs G、🔴 必死鎖於 [min yᵢ, max yᵢ]）"
+          },
+          {
+            id: 3, part: "A", marks: 3,
+            stem: "A binary neural classifier outputs a sigmoid probability <i>p</i> ∈ (0, 1) for class 1 and is trained using mean binary cross-entropy loss over mini-batches. Which statements are correct?",
+            options: {
+              A: "For a single observation with true label <i>y</i> = 1, the binary cross-entropy loss is −ln(<i>p</i>).",
+              B: "If a dataset has 100 training rows and batch size is 25, one epoch performs 4 parameter updates.",
+              C: "In PyTorch, calling <code class='inline'>loss.backward()</code> directly updates the model weights without needing <code class='inline'>optimizer.step()</code>.",
+              D: "If training loss keeps decreasing while validation loss reaches a minimum at epoch 12 and then rises, early stopping restores the epoch-12 checkpoint."
+            },
+            answer: ["A", "B", "D"],
+            solution: "y = 1 時 BCE 為 −ln(p)；100/25 = 4 次更新；Early stopping 還原最佳驗證權重（epoch 12）。C 錯（backward() 只計算梯度，不更新參數）。",
+            hint: "正面右上 p2 ➔ 🟡 Mini-Batches（掃 🔵 ⌈n/b⌉、🔴 loss.backward() 不更新參數）"
+          },
+          {
+            id: 4, part: "A", marks: 3,
+            stem: "An analyst runs K-means with <i>K</i> = 3 using K-means++ initialization and evaluates the resulting clusters with the silhouette score. Which statements are correct?",
+            options: {
+              A: "In K-means++ initialization, remaining points farther from the already chosen centers have a higher probability of being selected as the next center.",
+              B: "Because K-means inertia cannot increase as <i>K</i> grows, the value of <i>K</i> with the smallest inertia is always the best choice.",
+              C: "A negative silhouette score <i>s</i>(<i>i</i>) &lt; 0 indicates that point <i>i</i> is closer on average to another cluster than to the other points in its own cluster.",
+              D: "Running K-means with multiple random starts guarantees finding the global minimum of inertia."
+            },
+            answer: ["A", "C"],
+            solution: "K-means++ 按 Dᵢ²/∑Dⱼ² 抽樣，越遠機率越高；s(i) < 0 代表離別群更近。B 錯（Inertia 隨 K 遞減至 0）；D 錯（多起點降低風險但不保證全域最佳）。",
+            hint: "正面左下 p3 ➔ 🟡 K-means / Silhouette Score（掃 🔴 絕不能只挑最小 Inertia）"
+          },
+          {
+            id: 5, part: "A", marks: 3,
+            stem: "A standardized data matrix <i>U</i> ∈ ℝ<sup>50×5</sup> is analyzed with PCA, retaining <i>q</i> = 2 principal components with loading matrix <i>W</i><sub>2</sub> ∈ ℝ<sup>5×2</sup> and score matrix <i>Z</i> = <i>U W</i><sub>2</sub>. Which statements are correct?",
+            options: {
+              A: "Replacing the first loading vector <b>w</b><sub>1</sub> with −<b>w</b><sub>1</sub> flips the sign of all PC1 scores but leaves the reconstructed data unchanged.",
+              B: "Two observations that overlap at the exact same point in a 2D PCA plot must have identical values in all 5 original features.",
+              C: "The first two principal components are perpendicular (orthogonal) unit vectors ordered from largest to smallest explained variance.",
+              D: "If the explained variance ratios are (0.45, 0.30, 0.15, 0.06, 0.04), a 2D plot retains 75% of the total variance."
+            },
+            answer: ["A", "C", "D"],
+            solution: "翻轉 w₁ 符號不改重建 (−z₁)(−w₁)；主成分互相正交且按變異數降序；0.45 + 0.30 = 75%。B 錯（2D 重疊點在丟棄的 PC3–PC5 仍可能相差極大）。",
+            hint: "正面左下 p3 ➔ 🟡 Week 7: 主成分分析（掃 🔴 正負號任意性...重建座標完全不變）"
+          },
+          {
+            id: 6, part: "A", marks: 3,
+            stem: "An engineer fits a 1D Gaussian KDE f̂<sub>h</sub>(<i>x</i>) to normal sensor readings to build an anomaly detector with score <i>s</i>(<i>x</i>) = −ln f̂<sub>h</sub>(<i>x</i>). Which statements are correct?",
+            options: {
+              A: "A larger bandwidth <i>h</i> makes each Gaussian kernel wider and produces a smoother estimated density.",
+              B: "A higher anomaly score <i>s</i>(<i>x</i>) corresponds to a higher estimated reference density f̂<sub>h</sub>(<i>x</i>).",
+              C: "Bandwidth <i>h</i> can be selected by maximizing the mean held-out log density in cross-validation.",
+              D: "Setting the anomaly threshold using separate normal calibration readings helps control the false-alarm rate without peeking at the test set."
+            },
+            answer: ["A", "C", "D"],
+            solution: "h 越大曲線越平滑；用 CV 最大化未見折平均對數密度選 h；用獨立正常校正集定閾值控 FPR。B 錯（s(x) = −ln f̂(x) 越大代表密度越低）。",
+            hint: "正面右下 p4 ➔ 🟡 Gaussian KDE / Bandwidth CV（掃 🔵 s(x)、🔴 Maximize Mean Held-out Log Density）"
+          },
+          {
+            id: 7, part: "A", marks: 3,
+            stem: "In PyTorch, an input batch <code class='inline'>x</code> has shape <code class='inline'>(4, 3, 10, 10)</code> in <code class='inline'>(N, C, H, W)</code> order. Consider the convolutional layer below:<pre class='code-block'>conv = nn.Conv2d(in_channels=3, out_channels=8, kernel_size=3, stride=2, padding=1)\nz = conv(x)</pre>Which statements are correct?",
+            options: {
+              A: "<code class='inline'>z</code> has shape <code class='inline'>(4, 8, 5, 5)</code>.",
+              B: "The layer has 224 trainable parameters (including one bias per output channel).",
+              C: "Changing the input batch size from 4 to 16 multiplies the number of trainable parameters by 4.",
+              D: "Each of the 8 filters spans all 3 input channels."
+            },
+            answer: ["A", "B", "D"],
+            solution: "⌊(10+2−3)/2⌋ + 1 = 5 ➔ (4, 8, 5, 5)；參數量 (3 × 3 × 3 + 1) × 8 = 224；每個 filter 跨全部 3 通道。C 錯（改 batch size N 不改參數量）。",
+            hint: "反面左上 p5 ➔ 🟡 Output Shape / Conv2d（掃 🔵 形狀與參數量、🔴 改變 N 不改變參數量）"
+          },
+          {
+            id: 8, part: "A", marks: 3,
+            stem: "A 3-class image CNN outputs raw class scores (logits) of shape <code class='inline'>(12, 3)</code> for a batch of 12 images. Which statements are correct?",
+            options: {
+              A: "<code class='inline'>nn.CrossEntropyLoss()</code> expects raw logits as input because it applies log-softmax internally.",
+              B: "Applying <code class='inline'>torch.softmax(logits, dim=1)</code> before passing the output into <code class='inline'>nn.CrossEntropyLoss()</code> is the recommended practice.",
+              C: "Global average pooling transforms a feature map of shape <code class='inline'>(12, 16, 8, 8)</code> into <code class='inline'>(12, 16, 1, 1)</code> without adding any trainable parameters.",
+              D: "Taking <code class='inline'>logits.argmax(dim=1)</code> gives the same predicted class labels as taking <code class='inline'>probs.argmax(dim=1)</code> after softmax."
+            },
+            answer: ["A", "C", "D"],
+            solution: "CrossEntropyLoss 吃 raw logits；GAP 壓成 (12, 16, 1, 1) 且 0 參數；softmax 嚴格遞增保序故 argmax 相同。B 錯（嚴禁先套 softmax）。",
+            hint: "正面右上 p2 🔴 CrossEntropyLoss 嚴禁先轉機率 ＋ 反面左上 p5 🟡 Pooling"
+          },
+          {
+            id: 9, part: "A", marks: 3,
+            stem: "Consider a Graph Neural Network (GNN) applied to a road network with node feature matrix <i>X</i> ∈ ℝ<sup>n×d</sup> and adjacency matrix <i>A</i> ∈ ℝ<sup>n×n</sup>. Which statements are correct?",
+            options: {
+              A: "Permutation equivariance means that if node rows are reordered by <i>X'</i> = <i>PX</i> and <i>A'</i> = <i>PAP</i><sup>⊤</sup>, the node-level output predictions reorder as <i>Z'</i> = <i>PZ</i>.",
+              B: "In EdgeConv, the constructed edge feature for a directed edge <i>j</i> → <i>i</i> is [<i>h</i><sub>i</sub>, <i>h</i><sub>j</sub> − <i>h</i><sub>i</sub>]<sup>⊤</sup>, which has dimension 2<i>d</i><sub>in</sub>.",
+              C: "Keeping the original numeric adjacency matrix <i>A</i> after reordering the rows of <i>X</i> still preserves the exact same graph connectivity.",
+              D: "Within a single graph layer, all nodes share the same learned weight matrices."
+            },
+            answer: ["A", "B", "D"],
+            solution: "排列等變性 X' = PX, A' = PAPᵀ ⇒ Z' = PZ；EdgeConv 拼接維度 2d_in；同層全節點共享權重。C 錯（重排 X 後 A 必須同步變換 PAPᵀ，否則會接錯邊）。",
+            hint: "反面右上 p6 ➔ 🟡 Permutation Equivariance / EdgeConv（掃 🔵 A' = PAPᵀ、e_{i←j}）"
+          },
+          {
+            id: 10, part: "A", marks: 3,
+            stem: "An hourly air-quality series has <i>n</i> = 100 consecutive readings <i>y</i><sub>1</sub>, …, <i>y</i><sub>100</sub>. A model predicts <i>y</i><sub>t</sub> using lag columns <code class='inline'>[1, 2, 24]</code> counted backward from the target, plus an external wind measurement <i>u</i> recorded at the forecast origin. Which statements are correct?",
+            options: {
+              A: "The first complete usable target is <i>y</i><sub>25</sub>.",
+              B: "Using all 100 readings, the lagged feature matrix <i>X</i> has 76 rows.",
+              C: "To issue a forecast for <i>y</i><sub>101</sub> at origin <i>t</i> = 100, the wind measurement <i>u</i><sub>101</sub> is allowed as an input.",
+              D: "The naive forecast for <i>y</i><sub>101</sub> issued at origin <i>t</i> = 100 is <i>y</i><sub>100</sub>."
+            },
+            answer: ["A", "B", "D"],
+            solution: "最大 lag 為 24，首筆完整目標為 y₂₅，共 100 − 24 = 76 列；Naive 為 y₁₀₀。C 錯（原點 t = 100 不可用未來風速 u₁₀₁，否則資料洩漏）。",
+            hint: "反面左下 p7 ➔ 🟡 Lagged Features / Baselines（掃 🔵 共得 n−24 列、🔴 只能放入 u₂₄）"
+          },
+          {
+            id: 11, part: "A", marks: 3,
+            stem: "A researcher analyzes temporal dependence in a time series and plans a validation strategy for forecasting. Which statements are correct?",
+            options: {
+              A: "Randomly shuffling lagged rows breaks their temporal dependence and turns them into independent observations.",
+              B: "Positive autocorrelation at small lags reduces the effective sample size <i>N</i><sub>eff</sub> for estimating the mean of a stable adjusted process.",
+              C: "In expanding-window (walk-forward) validation, each fold trains on earlier timestamps and validates on a later block.",
+              D: "In a chronological split, a validation window's input history may include earlier training-period readings that were observed before its forecast origin."
+            },
+            answer: ["B", "C", "D"],
+            solution: "正自相關壓低 N_eff；Walk-forward 舊訓新驗；驗證視窗的輸入歷史可回溯至原點前的訓練期（只有目標區塊不可跨界）。A 錯（隨機洗牌不會讓時序變獨立）。",
+            hint: "反面左下 p7 ➔ 🟡 ESS / Chronological Split（掃 🔵 N_eff、🔴 隨機洗牌完全不會讓樣本變獨立）"
+          },
+          {
+            id: 12, part: "A", marks: 3,
+            stem: "A language model uses causal self-attention on a 6-token sequence. Which statements are correct?",
+            options: {
+              A: "To create next-token training pairs from <code class='inline'>ids = [0, 5, 8, 3, 1]</code>, setting <code class='inline'>inputs = ids[:-1]</code> and <code class='inline'>targets = ids[1:]</code> pairs input <code class='inline'>3</code> with target <code class='inline'>1</code>.",
+              B: "At query position 4, causal masking prevents the query from attending to keys at positions 5 and 6.",
+              C: "Causal self-attention assigns equal weight to every permitted past position regardless of query-key similarity.",
+              D: "The attention output at a position is a weighted sum of the value vectors at the permitted positions."
+            },
+            answer: ["A", "B", "D"],
+            solution: "inputs = [0, 5, 8, 3] 對 targets = [5, 8, 3, 1]，故 3 配 1；位置 4 遮蔽未來 5、6；輸出為允許位置 Value 的加權和。C 錯（權重由 QKᵀ 分數決定，絕非等權）。",
+            hint: "反面右下 p8 ➔ 🟡 Shifted Targets / Causal Self-Attention（掃 🔴 未來位置 j > t 設為 −∞、絕非一律等權重）"
+          },
+          {
+            id: 13, part: "A", marks: 3,
+            stem: "Consider an RNN language model with vocabulary size <i>V</i> = 50 and hidden size <i>H</i> = 16. Which statements are correct?",
+            options: {
+              A: "At each token position, a shared linear readout layer can map the 16-dimensional hidden state to 50 vocabulary logits.",
+              B: "After applying softmax to the vocabulary logits, the next token can be generated by sampling directly from the resulting probability mass function (PMF).",
+              C: "Keeping the input prefix fixed and sampling again from the output PMF can produce a different next token.",
+              D: "Every token position in a sentence requires its own separate embedding lookup table."
+            },
+            answer: ["A", "B", "C"],
+            solution: "各位置共享同一個線性讀出層（16 → 50）；Softmax 後依 PMF 隨機抽樣，同前綴重抽可得不同詞。D 錯（全序列共享同一張 Embedding 表）。",
+            hint: "反面右下 p8 ➔ 🟡 Week 12: 詞元嵌入（掃 🔴 同一個共享讀出層，絕不需要獨立權重）"
+          },
+          {
+            id: 14, part: "A", marks: 3,
+            stem: "A random source <i>Z</i> ~ <i>N</i>(0, 1) is transformed by a deterministic function to generate samples <i>X</i>. Which statements are correct?",
+            options: {
+              A: "The affine map <i>X</i> = 1.6<i>Z</i> + 2 produces a Gaussian distribution with mean 2 and standard deviation 1.6.",
+              B: "A nonlinear map such as <i>X</i> = <i>Z</i><sup>3</sup> − 3<i>Z</i> can produce a non-Gaussian output distribution with peaks near its flat turning points.",
+              C: "A neural network with fixed weights cannot transform standard Gaussian inputs into an asymmetric output distribution.",
+              D: "Repeated draws from a well-fitted generator <i>G</i><sub>θ</sub>(<i>Z</i>) should reproduce the patterns and frequencies of the target population."
+            },
+            answer: ["A", "B", "D"],
+            solution: "1.6Z + 2 ~ N(2, 1.6²)；三次函數在平坦轉折點 z = ±1 附近於 x = ±2 聚集機率峰；生成器應重現母體分佈與頻率。C 錯（非線性神經網路可輕易產生偏態／非對稱分佈）。",
+            hint: "反面右下 p8 ➔ 🟡 Week 13: 生成式模型"
+          },
+          {
+            id: 15, part: "A", marks: 3,
+            stem: "Consider conditional image generation using either a class-specific PCA digit generator or a text-to-image diffusion model. Which statements are correct?",
+            options: {
+              A: "In the PCA digit generator x̃ = <i>μ</i><sub>c</sub> + ∑<sub>k=1..12</sub> <i>s</i><sub>c,k</sub> <i>Z</i><sub>k</sub> <i>v</i><sub>c,k</sub>, setting <i>Z</i><sub>1</sub> = … = <i>Z</i><sub>12</sub> = 0 produces the class mean image <i>μ</i><sub>c</sub>.",
+              B: "In a diffusion model, generation starts from random noise and iteratively removes noise while using the text prompt condition.",
+              C: "Holding the text prompt <i>c</i> fixed and changing the random seed <i>Z</i> must produce pixel-for-pixel identical images.",
+              D: "Holding the random input <i>Z</i> fixed and changing the prompt <i>c</i> requests a different subject or condition."
+            },
+            answer: ["A", "B", "D"],
+            solution: "Z = 0 輸出類別均值 μ_c；Diffusion 由雜訊依提示詞逐步去噪；固定 Z 換 c 換主體。C 錯（固定 c 換 Z 外觀細節會改變）。",
+            hint: "反面右下 p8 ➔ 🟡 Conditional Image Generator（掃 🔴 固定 c 重抽 Z ➔ 外觀改變）"
+          },
+          // Part B
+          {
+            id: 16, part: "B", marks: 2,
+            stem: "The regression model ŷ = <i>β</i><sub>0</sub> + <i>β</i><sub>1</sub> sin(2π<i>x</i>) is linear in the unknown parameters (<i>β</i><sub>0</sub>, <i>β</i><sub>1</sub>).",
+            answer: "T",
+            solution: "對未知參數 (β₀, β₁) 仍是線性組合（特徵非線性不影響線性模型定義）。",
+            hint: "正面左上 p1 ➔ 🟡 Week 1–2（特徵函數：對未知參數 β 線性）"
+          },
+          {
+            id: 17, part: "B", marks: 2,
+            stem: "Fitting <code class='inline'>StandardScaler</code> on the entire dataset before splitting into training, validation, and test sets causes data leakage.",
+            answer: "T",
+            solution: "切分前全體 fit 會讓驗證/測試集統計量洩漏進訓練過程。",
+            hint: "正面左上 p1 ➔ 🟡 Week 3（🔴 絕不重 fit / 切分前嚴禁全體標準化）"
+          },
+          {
+            id: 18, part: "B", marks: 2,
+            stem: "The Universal Approximation Theorem guarantees that gradient descent will find a one-hidden-layer neural network with low test error on finite noisy data.",
+            answer: "F",
+            solution: "UAT 只保證函數逼近的存在性，絕不保證梯度下降能找到或測試誤差低。",
+            hint: "正面右上 p2 ➔ 🟡 UAT（🔴 UAT...絕不保證）"
+          },
+          {
+            id: 19, part: "B", marks: 2,
+            stem: "Centering each feature by subtracting its column mean (without dividing by its standard deviation) changes the pairwise Euclidean distances between observations.",
+            answer: "F",
+            solution: "純中心化只是整體平移座標，兩點相減時均值互消，完全不改變任何歐氏距離。",
+            hint: "正面左下 p3 ➔ 🔴 純中心化...不改變任何距離"
+          },
+          {
+            id: 20, part: "B", marks: 2,
+            stem: "For a 1D Gaussian KDE, increasing the bandwidth <i>h</i> generally makes the estimated density curve smoother.",
+            answer: "T",
+            solution: "較大的頻寬 h 會拉寬每個高斯核，使密度曲線更平滑。",
+            hint: "正面右下 p4 ➔ 🟡 Gaussian KDE"
+          },
+          {
+            id: 21, part: "B", marks: 2,
+            stem: "Adding a <code class='inline'>MaxPool2d(kernel_size=2, stride=2)</code> layer to a CNN increases the number of trainable parameters in the network.",
+            answer: "F",
+            solution: "MaxPool2d 僅取局部最大值，新增可訓練參數量為 0。",
+            hint: "反面左上 p5 ➔ 🟡 Pooling（🔴 參數量全部為 0）"
+          },
+          {
+            id: 22, part: "B", marks: 2,
+            stem: "In a graph neural network with two message-passing layers, a node's updated representation can be influenced by input features of nodes up to two hops away.",
+            answer: "T",
+            solution: "每一層訊息傳遞擴展 1 hop，兩層可聚合最多 2 hops 外的節點特徵。",
+            hint: "反面右上 p6 ➔ 🟡 Message Passing（🔴 經 2 層後 A 可影響 C）"
+          },
+          {
+            id: 23, part: "B", marks: 2,
+            stem: "In recursive multi-step forecasting from a fixed origin <i>t</i>, the two-step-ahead forecast ŷ<sub>t+2|t</sub> uses the predicted value ŷ<sub>t+1|t</sub> as an input rather than the actual <i>y</i><sub>t+1</sub>.",
+            answer: "T",
+            solution: "遞迴多步預測在原點 t 尚未觀測到 y_{t+1}，因此將前一步預測值 ŷ_{t+1|t} 回填作為輸入。",
+            hint: "反面左下 p7 ➔ 🟡 Week 11: 時間序列（遞迴 vs Direct）"
+          },
+          {
+            id: 24, part: "B", marks: 2,
+            stem: "In a language model's embedding lookup table, a larger token ID means the token is mathematically larger or more important than a token with a smaller ID.",
+            answer: "F",
+            solution: "Token ID 只是離散索引編號，無數值大小或重要性含義。",
+            hint: "反面右下 p8 ➔ 🔴 Token ID 越大絕不代表嵌入數值越大"
+          },
+          {
+            id: 25, part: "B", marks: 2,
+            stem: "To sample from a Gaussian KDE with two equal-weight kernels centered at 40°C and 60°C, drawing one value from each kernel and averaging the pair produces the same bimodal distribution as choosing one kernel uniformly at random and drawing from it.",
+            answer: "F",
+            solution: "兩核各抽一點取平均會產生集中在 50°C 的單峰分佈，而非 40°C / 60°C 的雙峰混合分佈。",
+            hint: "反面右下 p8 ➔ 🟡 Sampling from a KDE（🔵 X_new = x_J + hZ）"
+          },
+          // Part C
+          {
+            id: 26, part: "C", marks: 12,
+            title: "Clustering and Principal Component Analysis",
+            stem: `<div class="subpart"><span class="subpart-title">(a) [4 marks]</span> Consider 1D data <i>x</i> = {0, 2, 6, 10} with <i>K</i> = 2 clusters and initial centroids <i>μ</i><sub>1</sub><sup>(0)</sup> = 0 and <i>μ</i><sub>2</sub><sup>(0)</sup> = 4. Assign any distance tie to Cluster 1.
+            <br>1. Assign all four observations to the initial centroids.
+            <br>2. Compute the updated centroids <i>μ</i><sub>1</sub><sup>(1)</sup> and <i>μ</i><sub>2</sub><sup>(1)</sup>.
+            <br>3. Compute the inertia <i>J</i> <strong>after</strong> the centroid update (using the assignments from step 1).</div>
+            <div class="subpart"><span class="subpart-title">(b) [4 marks]</span> In a separate clustering, the ordinary Euclidean distances from point <i>i</i> to other points are:
+            <br>• Other points in <i>i</i>'s own cluster: 2, 6
+            <br>• Points in Cluster A: 5, 7, 9
+            <br>• Points in Cluster B: 3, 5
+            <br>Calculate <i>a</i>(<i>i</i>), <i>b</i>(<i>i</i>), and the silhouette score <i>s</i>(<i>i</i>) for point <i>i</i>. Briefly interpret what the sign of <i>s</i>(<i>i</i>) suggests.</div>
+            <div class="subpart"><span class="subpart-title">(c) [4 marks]</span> A 2D dataset has feature mean x̄ = (2, 1)<sup>⊤</sup> and first principal component loading vector <b>w</b><sub>1</sub> = (3/5, 4/5)<sup>⊤</sup>. For a single observation <b>x</b> = (7, 1)<sup>⊤</sup>:
+            <br>1. Compute the centered vector <b>x</b><sub>c</sub> and its PC1 score <i>z</i><sub>1</sub>.
+            <br>2. Reconstruct x̂ in the original coordinates using only PC1, and compute the squared reconstruction error ‖<b>x</b> − x̂‖<sub>2</sub><sup>2</sup>.</div>`,
+            solution: `<ul>
+              <li><strong>(a) [4 分]</strong>
+                <br>1. 初始分配：x = 0 距 μ₁ = 0 為 0（C₁）；x = 2 距兩中心皆為 2，平手歸 C₁；x = 6 距 μ₂ = 4 為 2（C₂）；x = 10 距 μ₂ = 4 為 6（C₂）。故 <strong>C₁ = {0, 2}，C₂ = {6, 10}</strong>。
+                <br>2. 更新中心：μ₁<sup>(1)</sup> = (0+2)/2 = <strong>1</strong>，μ₂<sup>(1)</sup> = (6+10)/2 = <strong>8</strong>。
+                <br>3. 更新後 Inertia：J = (0−1)² + (2−1)² + (6−8)² + (10−8)² = 1 + 1 + 4 + 4 = <strong>10</strong>。
+              </li>
+              <li><strong>(b) [4 分]</strong>
+                <br>a(i) = (2+6)/2 = <strong>4</strong>；至 Cluster A 平均 (5+7+9)/3 = 7；至 Cluster B 平均 (3+5)/2 = 4 ➔ b(i) = min(7, 4) = <strong>4</strong>。
+                <br>s(i) = (4 − 4) / max(4, 4) = <strong>0</strong>。
+                <br>詮釋：s(i) = 0 表示點 i 恰好位於自身群集與最近鄰群（Cluster B）的邊界上，對兩群的平均距離相同。
+              </li>
+              <li><strong>(c) [4 分]</strong>
+                <br>1. 中心化：<b>x</b><sub>c</sub> = (7−2, 1−1)<sup>⊤</sup> = <strong>(5, 0)<sup>⊤</sup></strong>；PC1 分數 z₁ = (3/5)(5) + (4/5)(0) = <strong>3</strong>。
+                <br>2. 重建：x̂ = (2, 1)<sup>⊤</sup> + 3(0.6, 0.8)<sup>⊤</sup> = <strong>(3.8, 3.4)<sup>⊤</sup></strong>；平方重建誤差 = (7−3.8)² + (1−3.4)² = 10.24 + 5.76 = <strong>16</strong>（亦可用畢氏定理 5² − 3² = 16 驗算）。
+              </li>
+            </ul>`,
+            hint: "正面左下 p3 ➔ 🟡 K-means / Silhouette Score / 主成分分析（掃 🔵 s(i)、x̂、畢氏定理）"
+          },
+          {
+            id: 27, part: "C", marks: 12,
+            title: "Convolutional Layers and EdgeConv on Graphs",
+            stem: `<div class="subpart"><span class="subpart-title">(a) [4 marks]</span> A batch of 2-channel images has shape <code class='inline'>(8, 2, 12, 14)</code> in <code class='inline'>(N, C, H, W)</code> order. It is passed into a 2D convolutional layer with 5 filters, kernel size 3 × 3, stride 2, padding 1, and one bias per filter. Calculate the complete output shape and the total number of trainable parameters. Show your spatial dimension calculations.</div>
+            <div class="subpart"><span class="subpart-title">(b) [2 marks]</span> A single 2 × 2 pre-activation feature map is:
+            <div class="math-block"><i>Z</i> = ${M([[-3,2],[4,-1]])}</div>
+            Apply ReLU(<i>u</i>) = max(0, <i>u</i>) entry by entry to obtain <i>A</i>, then calculate the output of <strong>global average pooling</strong> applied to <i>A</i>.</div>
+            <div class="subpart"><span class="subpart-title">(c) [4 marks]</span> A directed graph has three nodes with scalar features (<i>h</i><sub>0</sub>, <i>h</i><sub>1</sub>, <i>h</i><sub>2</sub>) = (5, 2, 0) and two directed edges: 0 → 1 and 2 → 1. An EdgeConv layer constructs the edge feature for each directed edge <i>j</i> → <i>i</i> as <i>e</i><sub>i←j</sub> = [<i>h</i><sub>i</sub>, <i>h</i><sub>j</sub> − <i>h</i><sub>i</sub>]<sup>⊤</sup>, computes the message using <i>φ</i>(<i>a</i>, <i>b</i>) = ReLU(<i>a</i> + <i>b</i>), and sums incoming messages at the receiving node. Calculate <i>e</i><sub>1←0</sub>, <i>e</i><sub>1←2</sub>, both messages <i>m</i><sub>1←0</sub> and <i>m</i><sub>1←2</sub>, and the updated feature <i>h</i><sub>1</sub><sup>+</sup>.</div>
+            <div class="subpart"><span class="subpart-title">(d) [2 marks]</span> Suppose the node IDs of a graph are reordered by a permutation matrix <i>P</i> so that the feature matrix becomes <i>X'</i> = <i>PX</i>. How must the adjacency matrix <i>A</i> be transformed to represent the same graph, and how does the output <i>Z</i> of a permutation-equivariant GNN change?</div>`,
+            solution: `<ul>
+              <li><strong>(a) [4 分]</strong> H<sub>out</sub> = ⌊(12+2−3)/2⌋ + 1 = 6；W<sub>out</sub> = ⌊(14+2−3)/2⌋ + 1 = 7 ➔ 輸出形狀 <strong>(8, 5, 6, 7)</strong>。參數量 = (2 × 3 × 3 + 1) × 5 = <strong>95</strong>。</li>
+              <li><strong>(b) [2 分]</strong> A = ReLU(Z) = [[0, 2], [4, 0]]；Global Average Pooling = (0 + 2 + 4 + 0) / 4 = <strong>1.5</strong>。</li>
+              <li><strong>(c) [4 分]</strong> e<sub>1←0</sub> = [h₁, h₀ − h₁]<sup>⊤</sup> = <strong>[2, 3]<sup>⊤</sup></strong>；e<sub>1←2</sub> = [h₁, h₂ − h₁]<sup>⊤</sup> = <strong>[2, −2]<sup>⊤</sup></strong>。m<sub>1←0</sub> = ReLU(2+3) = <strong>5</strong>；m<sub>1←2</sub> = ReLU(2−2) = <strong>0</strong>。更新特徵 h₁<sup>+</sup> = 5 + 0 = <strong>5</strong>。</li>
+              <li><strong>(d) [2 分]</strong> 鄰接矩陣必須同步重排行列：<strong>A' = PAP<sup>⊤</sup></strong>；排列等變 GNN 輸出同步重排：<strong>Z' = PZ</strong>。</li>
+            </ul>`,
+            hint: "(a)(b) 反面左上 p5 ➔ 🟡 Output Shape / Pooling；(c)(d) 反面右上 p6 ➔ 🟡 EdgeConv / Permutation Equivariance（🔴 第一項必為接收者 hᵢ）"
+          },
+          {
+            id: 28, part: "C", marks: 11,
+            title: "Time-Series Forecasting and Generative Sampling",
+            stem: `<div class="subpart"><span class="subpart-title">(a) [4 marks]</span> Six consecutive hourly readings have a known seasonal period of <i>s</i> = 3 steps:
+            <div class="table-wrap"><table class="exam-table"><thead><tr><th>Index <i>i</i></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td><i>y</i><sub>i</sub></td><td>10</td><td>12</td><td>15</td><td>11</td><td>14</td><td>18</td></tr></tbody></table></div>
+            Use lag columns <code class='inline'>[1, 2, 3]</code> counted backward from the target.<br>1. Write the first complete training input row and its target, and state the shapes of <i>X</i> and <i>Y</i> using all six readings.<br>2. At forecast origin <i>t</i> = 6, compute the <strong>naive</strong> and <strong>seasonal-naive</strong> forecasts for <i>y</i><sub>7</sub>.</div>
+            <div class="subpart"><span class="subpart-title">(b) [4 marks]</span> A fitted one-step forecasting rule is ŷ<sub>t+1|t</sub> = 4 + 0.5<i>y</i><sub>t</sub>.<br>1. At origin <i>t</i> = 6 (where <i>y</i><sub>6</sub> = 18), compute the two-step <strong>recursive</strong> forecasts ŷ<sub>7|6</sub> and ŷ<sub>8|6</sub>.<br>2. Suppose at time 7 the actual reading <i>y</i><sub>7</sub> = 16 arrives. Compute the <strong>repeated one-step</strong> forecast ŷ<sub>8|7</sub>. Briefly explain why <i>y</i><sub>7</sub> = 16 cannot be used to compute ŷ<sub>8|6</sub>.</div>
+            <div class="subpart"><span class="subpart-title">(c) [3 marks]</span> A 1D Gaussian generator transforms <i>Z</i> ~ <i>N</i>(0, 1) using <i>X</i> = 50 + 8<i>Z</i>.<br>1. If a random draw gives <i>z</i> = −1.5, calculate the generated value <i>x</i>.<br>2. Briefly explain why a single Gaussian generator is poorly suited for generating readings of a motor that operates in two distinct normal modes near 40°C and 60°C.</div>`,
+            solution: `<ul>
+              <li><strong>(a) [4 分]</strong> 1. 首筆完整目標為 y₄ = 11，對應輸入列 [lag1, lag2, lag3] = <strong>[15, 12, 10]</strong>；共 6 − 3 = 3 筆，形狀 <strong>X: (3, 3)</strong>、<strong>Y: (3,)</strong>。2. 原點 t = 6：Naive = y₆ = <strong>18</strong>；Seasonal-naive (s = 3) = y<sub>7−3</sub> = y₄ = <strong>11</strong>。</li>
+              <li><strong>(b) [4 分]</strong> 1. 遞迴預測：ŷ<sub>7|6</sub> = 4 + 0.5(18) = <strong>13</strong>；ŷ<sub>8|6</sub> = 4 + 0.5(13) = <strong>10.5</strong>。2. 重複單步預測：ŷ<sub>8|7</sub> = 4 + 0.5(16) = <strong>12</strong>。不可用於 ŷ<sub>8|6</sub> 的原因：在原點 t = 6 時 y₇ 屬尚未觀測的未來資訊，使用會造成未來資料洩漏。</li>
+              <li><strong>(c) [3 分]</strong> 1. x = 50 + 8(−1.5) = <strong>38</strong>。2. 單一高斯分佈為單峰對稱，會把最大機率密度放在兩工況中間的低密度谷底（50°C 附近），無法捕捉 40°C 與 60°C 的雙峰結構。</li>
+            </ul>`,
+            hint: "(a)(b) 反面左下 p7 ➔ 🟡 Lagged Features / Baselines；(c) 反面右下 p8 ➔ 🟡 Week 13: 生成式模型"
+          }
+        ]
+      },
+
+      v2: {
+        title: "Mock Version 2（Mock Paper C）",
+        desc: "時間 150 分鐘｜總分 100 分｜28 題（避開原卷與 V1 切入點，覆蓋教材其餘高頻核心考點）",
+        rules: "Part A 多選（每題 2 或 3 個正確，註：Q14 經覆核四選項皆正確）：全對 3 分、漏選且無錯選 2 分、錯選或空白 0 分。Part B 是非：對 2 分、錯 0 分。",
+        questions: [
+          {
+            id: 1, part: "A", marks: 3,
+            stem: "A researcher fits a linear regression model with an intercept and inspects the residual-versus-fitted plot. Which statements are correct?",
+            options: {
+              A: "A clear fan-shaped or funnel-shaped spread in the residuals suggests nonconstant variance.",
+              B: "A residual plot showing random scatter around zero proves that every model assumption is satisfied.",
+              C: "If a categorical predictor has 4 groups and the model includes an intercept, using 3 indicator columns (with one reference group) avoids redundant columns.",
+              D: "Adding sinusoidal features sin(2π<i>ωx</i>) and cos(2π<i>ωx</i>) for frequencies <i>ω</i> = 1, 2, 3 along with an intercept creates 7 columns in the design matrix."
+            },
+            answer: ["A", "C", "D"],
+            solution: "漏斗形代表異質變異數；4 類含截距需 3 個虛擬變數防共線；2(3)+1 = 7 欄。B 錯（殘差隨機散佈不能「證明」所有假設皆成立）。",
+            hint: "正面左上 p1 ➔ 🟡 Residual Diagnostics（掃 🔵 2K+1 欄）"
+          },
+          {
+            id: 2, part: "A", marks: 3,
+            stem: "A data scientist builds a Gaussian kernel regression model on <i>n</i> training observations with <i>p</i> features. Which statements are correct?",
+            options: {
+              A: "Computing and storing the full <i>n</i> × <i>n</i> training Gram matrix requires <i>O</i>(<i>n</i><sup>2</sup>) memory.",
+              B: "For very distant queries where raw kernel values underflow to zero, subtracting each row's maximum log-score before exponentiating preserves the exact mathematical normalized weights.",
+              C: "In high-dimensional uniform data, the ratio of nearest-neighbor distance to farthest-neighbor distance <i>d</i><sub>min</sub>/<i>d</i><sub>max</sub> approaches 0 as <i>p</i> increases.",
+              D: "Solving a dense <i>n</i> × <i>n</i> linear system <i>Gβ</i> = <b>y</b> for an exact kernel interpolant scales roughly as <i>O</i>(<i>n</i><sup>3</sup>) in computation."
+            },
+            answer: ["A", "B", "D"],
+            solution: "G 佔 O(n²) 記憶體；減去每列最大對數分數不改變正規化權重；解 Gβ = y 需 O(n³)。C 錯（高維下距離集中，d_min/d_max → 1 而非 0）。",
+            hint: "正面左上 p1 ➔ 🟡 Gaussian Kernel Smoother / Curse of Dimensionality（掃 🔵 O(n²) / O(n³)）"
+          },
+          {
+            id: 3, part: "A", marks: 3,
+            stem: "Consider a building energy model using hinge features <i>H</i>(<i>T</i>) = max(18 − <i>T</i>, 0), <i>C</i>(<i>T</i>) = max(<i>T</i> − 22, 0), and an interaction <i>A</i> · <i>C</i>(<i>T</i>) with floor area <i>A</i>, compared against a deep ReLU neural network. Which statements are correct?",
+            options: {
+              A: "The cooling hinge <i>C</i>(<i>T</i>) = max(<i>T</i> − 22, 0) is a special case of a single ReLU neuron with weight <i>w</i> = 1 and bias <i>b</i> = −22.",
+              B: "In the model ŷ = <i>β</i><sub>0</sub> + <i>β</i><sub>1</sub><i>A</i> + <i>β</i><sub>2</sub><i>C</i>(<i>T</i>) + <i>β</i><sub>3</sub><i>A C</i>(<i>T</i>), the marginal effect of a one-unit increase in <i>C</i>(<i>T</i>) is <i>β</i><sub>2</sub> + <i>β</i><sub>3</sub><i>A</i>.",
+              C: "In gradient descent, moving in the negative-gradient direction −∇<i>L</i>(<i>θ</i>) is guaranteed to decrease the loss for any positive learning rate <i>η</i> &gt; 0.",
+              D: "Composing <i>L</i> hidden layers of ReLU units can create exponentially many piecewise-linear bends compared to a single hidden layer with the same total number of units."
+            },
+            answer: ["A", "B", "D"],
+            solution: "C(T) 即 w = 1, b = −22 的 ReLU；對 C(T) 邊際效應為 β₂ + β₃A；深層 ReLU 折線數可隨層數指數成長（2^L − 1）。C 錯（學習率 η 過大會 overshoot 使 loss 反增）。",
+            hint: "正面右上 p2 ➔ 🟡 Week 5 / Activation Functions（掃 🔵 2^L − 1）"
+          },
+          {
+            id: 4, part: "A", marks: 3,
+            stem: "An analyst compares K-means clustering and PCA on a customer dataset. Which statements are correct?",
+            options: {
+              A: "K-means with <i>K</i> = 2 uses a straight decision boundary between centroids and therefore cannot separate an inner disk from a surrounding concentric ring.",
+              B: "Because K-means updates centroids using the arithmetic mean, extreme outliers can pull a cluster centroid strongly toward them.",
+              C: "PCA performs feature selection by keeping a subset of the original raw columns and deleting the rest.",
+              D: "A small-variance principal component direction can still be the direction that separates two distinct groups in the data."
+            },
+            answer: ["A", "B", "D"],
+            solution: "K-means 邊界為直線無法分同心圓；均值對離群值敏感；低變異 PC 仍可能藏著分群資訊。C 錯（PCA 是線性組合特徵提取，非挑選原始欄位）。",
+            hint: "正面左下 p3 🟡 K-means / 主成分分析 ＋ 正面右下 p4 🔴 PCA 丟棄低變異方向...漏抓"
+          },
+          {
+            id: 5, part: "A", marks: 3,
+            stem: "In <code class='inline'>scikit-learn</code>, an analyst runs the following workflow on a data matrix <code class='inline'>X</code> of shape <code class='inline'>(80, 6)</code>:<pre class='code-block'>scaler = StandardScaler()\nU = scaler.fit_transform(X)\npca = PCA(n_components=3)\nZ = pca.fit_transform(U)</pre>Which statements are correct?",
+            options: {
+              A: "<code class='inline'>Z</code> has shape <code class='inline'>(80, 3)</code>.",
+              B: "<code class='inline'>pca.components_.T</code> has shape <code class='inline'>(6, 3)</code> and contains the loading vectors as columns.",
+              C: "To reconstruct the observations back in the original unstandardized units, one should apply <code class='inline'>scaler.inverse_transform(pca.inverse_transform(Z))</code>.",
+              D: "Running K-means on <code class='inline'>Z</code> and comparing its silhouette score computed in <code class='inline'>Z</code>-space against K-means on <code class='inline'>U</code> computed in <code class='inline'>U</code>-space is a fair apples-to-apples comparison."
+            },
+            answer: ["A", "B", "C"],
+            solution: "Z 為 (80, 3)；pca.components_.T 為 (6, 3)；反標準化需先反 PCA 再反 Scaler。D 錯（不同維度空間的距離不同，比較 Silhouette 必在同一參考空間 U 計算）。",
+            hint: "正面左下 p3 ➔ 🟡 Week 7: 主成分分析（掃 🔵 W = pca.components_.T）"
+          },
+          {
+            id: 6, part: "A", marks: 3,
+            stem: "A 1D Gaussian KDE f̂<sub>h</sub>(<i>x</i>) = (1/<i>nh</i>) ∑<sub>i=1..n</sub> <i>K</i>((<i>x</i> − <i>x</i><sub>i</sub>)/<i>h</i>) is fitted to <i>n</i> = 120 normal motor temperature readings. Which statements are correct?",
+            options: {
+              A: "The total area under the fitted KDE curve ∫<sub>−∞</sub><sup>∞</sup> f̂<sub>h</sub>(<i>x</i>) <i>dx</i> equals 1.",
+              B: "If the bandwidth <i>h</i> is too small, the fitted KDE can become overly spiky and overfit the training sample.",
+              C: "The negative log-density score <i>s</i>(<i>x</i>) = −ln f̂<sub>h</sub>(<i>x</i>) can be negative when f̂<sub>h</sub>(<i>x</i>) &gt; 1.",
+              D: "A low density value f̂<sub>h</sub>(<i>x</i>) directly equals the exact probability that observation <i>x</i> is a confirmed machine fault."
+            },
+            answer: ["A", "B", "C"],
+            solution: "積分總面積恆為 1；h 過小會過擬合變尖刺；當 f̂(x) > 1 時 −ln f̂(x) < 0。D 錯（低密度絕不等於故障機率）。",
+            hint: "正面右下 p4 ➔ 🟡 Gaussian KDE / Anomaly Detection（掃 🔴 密度高度可大於 1、絕非異常／故障機率）"
+          },
+          {
+            id: 7, part: "A", marks: 3,
+            stem: "An image dataset <code class='inline'>A</code> has shape <code class='inline'>(15, 2, 6, 8)</code> in <code class='inline'>(N, C, H, W)</code> order, where the two channels are temperature and pressure. Which statements are correct?",
+            options: {
+              A: "<code class='inline'>A[4, 0, :, :]</code> has shape <code class='inline'>(6, 8)</code>.",
+              B: "Flattening one image produces a vector of length 96, and in channel 0, pixel (2, 3) (zero-based) maps to row-major index 19.",
+              C: "Flattening an image permanently destroys the pixel values so that the original 2D grid cannot be recovered even if the shape is known.",
+              D: "In an object detection task, the number of predicted bounding boxes can vary from image to image (including zero boxes)."
+            },
+            answer: ["A", "B", "D"],
+            solution: "切片形狀 (6, 8)；單圖 2 × 6 × 8 = 96，索引 2 × 8 + 3 = 19；物件偵測框數可為 0 或變動。C 錯（已知形狀與順序下攤平完全可逆）。",
+            hint: "反面左上 p5 ➔ 🟡 NCHW / 4 Grid Tasks（掃 🔵 索引 iW+j、🔴 攤平...完全可逆）"
+          },
+          {
+            id: 8, part: "A", marks: 3,
+            stem: "Consider a 2D convolutional layer applied to an image grid with stride 1 and no padding. Which statements are correct?",
+            options: {
+              A: "Shifting an input pattern by one pixel shifts the corresponding interior responses in the feature map by one pixel (translation equivariance).",
+              B: "Applying <code class='inline'>ReLU</code> after convolution changes the spatial height and width of the feature map.",
+              C: "Using a 3 × 3 filter with 4 output channels on a 3-channel input uses fewer trainable parameters than a dense layer with 4 hidden units on a flattened 3 × 8 × 10 image.",
+              D: "In semantic segmentation with <i>K</i> classes on an <i>H</i> × <i>W</i> image, the model produces a class prediction at every pixel, giving an <i>H</i> × <i>W</i> matrix of pixel labels."
+            },
+            answer: ["A", "C", "D"],
+            solution: "卷積具平移等變性；卷積參數 (3×9+1)×4 = 112 < 全連接 (240+1)×4 = 964；語意分割逐像素輸出 H × W 標籤。B 錯（ReLU 逐元素運算，不改空間尺寸）。",
+            hint: "反面左上 p5 ➔ 🟡 4 Grid Tasks / Conv2d（掃 🔵 參數量公式、🔴 等變性是指特徵圖隨輸入一起移動）"
+          },
+          {
+            id: 9, part: "A", marks: 3,
+            stem: "A traffic network has <i>n</i> = 4 junctions connected by 3 <strong>two-way</strong> roads (no self-loops), and a GNN predicts binary congestion (<code class='inline'>0</code> or <code class='inline'>1</code>) at each junction for a batch of <i>B</i> = 32 snapshots. Which statements are correct?",
+            options: {
+              A: "Representing all 3 two-way roads in <code class='inline'>edge_index</code> requires shape <code class='inline'>(2, 6)</code>.",
+              B: "Under sender-degree normalization <i>M</i><sub>ij</sub> = <i>A</i><sub>ij</sub> / <i>d</i><sub>j</sub>, each sender divides its feature information by its own out-degree <i>d</i><sub>j</sub>, not the receiver's degree.",
+              C: "To compute <code class='inline'>F.cross_entropy</code> on logits of shape <code class='inline'>(32, 4, 2)</code> and targets of shape <code class='inline'>(32, 4)</code>, reshaping them to <code class='inline'>(128, 2)</code> and <code class='inline'>(128,)</code> keeps each junction's class scores paired with its own label.",
+              D: "Mean aggregation always distinguishes the multiset of incoming scalar messages {1, 3} from {1, 1, 3, 3}."
+            },
+            answer: ["A", "B", "C"],
+            solution: "3 條雙向路 = 6 條有向邊 (2, 6)；M_ij = A_ij / d_j 除以發送者度數；展平為 (128, 2) 與 (128,) 一一對應。D 錯（兩組 Mean 皆為 2，無法區分）。",
+            hint: "反面右上 p6 ➔ 🟡 Message Passing（掃 🔵 edge_index (2, E)、🔴 必除以發送者 j）"
+          },
+          {
+            id: 10, part: "A", marks: 3,
+            stem: "A GNN layer uses the fixed-<i>M</i> update rule <i>H</i><sup>+</sup> = ReLU(<i>H W</i><sub>self</sub> + (<i>MH</i>) <i>W</i><sub>nbr</sub> + <b>1</b><i>b</i><sup>⊤</sup>) with input dimension <i>d</i><sub>in</sub> = 3 and output dimension <i>d</i><sub>out</sub> = 16. Which statements are correct?",
+            options: {
+              A: "<i>W</i><sub>self</sub> and <i>W</i><sub>nbr</sub> each have shape <code class='inline'>(3, 16)</code>.",
+              B: "The total number of trainable parameters in this single layer (including the shared bias <i>b</i> of length 16) is 112.",
+              C: "The matrix <i>M</i> is learned via gradient descent during training alongside <i>W</i><sub>self</sub> and <i>W</i><sub>nbr</sub>.",
+              D: "The final linear classification layer of the GNN returns raw logits directly, with no ReLU or softmax applied before <code class='inline'>F.cross_entropy</code>."
+            },
+            answer: ["A", "B", "D"],
+            solution: "權重皆為 (3, 16)；總參數 3×16×2 + 16 = 112；末層直接輸出 raw logits。C 錯（固定 M 由圖結構預先算好，不經梯度下降學習）。",
+            hint: "反面右上 p6 🟡 Message Passing ＋ 正面右上 p2 🔴 CrossEntropyLoss 嚴禁先轉機率"
+          },
+          {
+            id: 11, part: "A", marks: 3,
+            stem: "A researcher builds a joint linear forecasting model v̂<sub>t+1|t</sub> = <b>b</b> + <i>A</i> <b>x</b><sub>t</sub> to predict next-hour PM2.5 and PM10 simultaneously using 3 lags of each series (6 input features total). Which statements are correct?",
+            options: {
+              A: "The coefficient matrix <i>A</i> has shape 2 × 6 and the bias vector <b>b</b> has shape 2 × 1.",
+              B: "A nonzero cross-series coefficient from past PM10 to next-hour PM2.5 proves that PM10 physically causes PM2.5.",
+              C: "In an RNN that processes a window of <i>L</i> time steps, the same recurrent weight matrices <i>W</i><sub>x</sub>, <i>W</i><sub>h</sub> and bias <i>b</i><sub>h</sub> are reused at every time step <i>j</i> = 1, …, <i>L</i>.",
+              D: "Reversing the time order of the inputs in an RNN window generally changes the final hidden state and the forecast."
+            },
+            answer: ["A", "C", "D"],
+            solution: "2 輸出 6 輸入故 A 為 2 × 6、b 為 2 × 1；RNN 全時步共享 W_x, W_h, b_h；反轉時間順序會改最終隱藏狀態。B 錯（預測相關不代表物理因果）。",
+            hint: "反面左下 p7 ➔ 🟡 RNN 視窗前向（掃 🔵 h_t = tanh(W_x v_t + W_h h_{t−1} + b_h)）"
+          },
+          {
+            id: 12, part: "A", marks: 3,
+            stem: "Consider multi-step forecasting evaluation and error diagnostics. Which statements are correct?",
+            options: {
+              A: "In repeated one-step forecasting, the model weights stay fixed while newly observed actual readings are fed in as inputs at each new origin.",
+              B: "A pooled RMSE averaged across horizons 1, 2, and 3 can hide the fact that Model A is better at horizon 1 while Model B is better at horizon 3.",
+              C: "When an RNN is trained on standardized targets, its forecasts should be converted back to original physical units before reporting RMSE in those units.",
+              D: "Weak autocorrelation in the forecast errors at lags 1 and 24 proves that the errors are completely independent."
+            },
+            answer: ["A", "B", "C"],
+            solution: "重複單步固定權重並輸入新觀測值；合併 RMSE 會掩蓋不同步長優劣；報原單位 RMSE 必先反標準化。D 錯（弱線性自相關絕不證明完全獨立）。",
+            hint: "反面左下 p7 ➔ 🟡 ACF / RNN 視窗前向（掃 🔵 反標準化公式、🔴 殘差 ACF 防呆）"
+          },
+          {
+            id: 13, part: "A", marks: 3,
+            stem: "Consider a transformer-style language model with vocabulary size <i>V</i> and embedding dimension <i>d</i>. Which statements are correct?",
+            options: {
+              A: "The embedding lookup table has shape <i>V</i> × <i>d</i>, with one row per token in the vocabulary.",
+              B: "In causal self-attention, a token at position <i>t</i> can attend to keys at positions 1, …, <i>t</i> and cannot attend to future positions <i>t</i> + 1, …, <i>T</i>.",
+              C: "Attention weights for a given query are computed from query-key compatibility scores and sum to 1 over the permitted positions.",
+              D: "Increasing the sequence length changes the number of rows in the vocabulary embedding lookup table."
+            },
+            answer: ["A", "B", "C"],
+            solution: "嵌入表 V × d；因果遮罩只看 1,…,t；注意力權重在允許位置上和為 1。D 錯（序列長度不改變詞彙嵌入表列數 V）。",
+            hint: "反面右下 p8 ➔ 🟡 Week 12: 詞元嵌入 / Causal Self-Attention（掃 🔵 E ∈ ℝ^(V×D)、🔴 未來位置 j > t 設為 −∞）"
+          },
+          {
+            id: 14, part: "A", marks: 3,
+            stem: "A team evaluates two generative models (Model A and Model B) trained on bimodal motor temperatures (50% near 40°C, 50% near 60°C). In a batch of 1,000 generated readings, Model A produces 1,000 readings near 40°C and 0 near 60°C. Model B produces 500 near 40°C and 500 near 60°C. Which statements are correct?",
+            options: {
+              A: "Every individual reading generated by Model A looks plausible on its own, yet Model A fails to capture the full target distribution.",
+              B: "Evaluating a generator requires inspecting the distribution of repeated draws, not just a single generated sample.",
+              C: "Model B matches the reference frequencies of the two operating modes much better than Model A.",
+              D: "A single Gaussian fitted to the 120 bimodal training readings will place too much probability mass in the valley near 50°C."
+            },
+            answer: ["A", "B", "C", "D"],
+            note: "覆核註記：此模擬題四個選項在概念上皆正確（正式考題每題只會有 2 或 3 個正確選項）。",
+            solution: "A/B/C 說明單樣本逼真無法抓出模式崩潰（需看大批次分佈）；D 說明單高斯會把機率質量堆在 50°C 谷底。",
+            hint: "反面右下 p8 ➔ 🟡 Week 13: 生成式模型"
+          },
+          {
+            id: 15, part: "A", marks: 3,
+            stem: "Consider a class-specific PCA handwritten-digit generator x̃ = <i>μ</i><sub>c</sub> + ∑<sub>k=1..12</sub> <i>s</i><sub>c,k</sub> <i>Z</i><sub>k</sub> <i>v</i><sub>c,k</sub> for 28 × 28 grayscale images. Which statements are correct?",
+            options: {
+              A: "Each generated image consists of 784 pixel values that are clipped to [0, 255] and reshaped to 28 × 28.",
+              B: "Here <i>s</i><sub>c,k</sub> is the standard deviation of the projected training scores along principal direction <i>v</i><sub>c,k</sub> for digit class <i>c</i>.",
+              C: "Keeping <i>c</i> = 3 and <i>Z</i><sub>2</sub> = … = <i>Z</i><sub>12</sub> = 0 fixed while varying <i>Z</i><sub>1</sub> from −2 to +2 changes the visual style of the generated digit 3 along its first principal mode of variation.",
+              D: "Generating a new digit image requires re-running PCA on the training set for every single draw of <i>Z</i>."
+            },
+            answer: ["A", "B", "C"],
+            solution: "28×28 = 784 像素裁切至 [0, 255]；s_{c,k} 為投影分數標準差；調 Z₁ 沿第一主方向改風格。D 錯（PCA 只需訓練一次，生成時直接線性組合）。",
+            hint: "反面右下 p8 ➔ 🟡 Conditional Image Generator（掃 🔵 x̃ = μ_c + ∑ s_{c,k} Z_k v_{c,k}）"
+          },
+          // Part B
+          {
+            id: 16, part: "B", marks: 2,
+            stem: "In ordinary least squares, if two columns of the design matrix <i>X</i> are exact copies of each other, the matrix <i>X</i><sup>⊤</sup><i>X</i> is invertible.",
+            answer: "F",
+            solution: "兩欄完全相同導致 X 不滿秩，XᵀX 奇異（不可逆）。",
+            hint: "正面左上 p1 ➔ 🟡 Week 1–2（🔵 (XᵀX)⁻¹）"
+          },
+          {
+            id: 17, part: "B", marks: 2,
+            stem: "A random split into training, validation, and test sets can repair a biased sample that misses an important subpopulation.",
+            answer: "F",
+            solution: "隨機切分無法補回原始樣本裡根本缺失的子群體。",
+            hint: "正面左上 p1 ➔ 🔴 絕無法修復抽樣偏誤"
+          },
+          {
+            id: 18, part: "B", marks: 2,
+            stem: "For a Gaussian kernel smoother, as the bandwidth <i>σ</i> → ∞, all training points receive nearly equal weights and the prediction approaches the training-response mean ȳ.",
+            answer: "T",
+            solution: "σ → ∞ 時所有核值趨近 1，權重趨近 1/n，預測值趨近訓練均值 ȳ。",
+            hint: "正面左上 p1 ➔ 🟡 Gaussian Kernel Smoother（🔵 w_j）"
+          },
+          {
+            id: 19, part: "B", marks: 2,
+            stem: "In K-means, the computational cost of running <i>r</i> random starts for <i>T</i> iterations each on <i>n</i> observations with <i>p</i> features and <i>K</i> clusters scales as <i>O</i>(<i>r n K p T</i>).",
+            answer: "T",
+            solution: "每次迭代算 n 點對 K 中心在 p 維的距離，乘上 r 次起點與 T 輪即 O(rnKpT)。",
+            hint: "正面左下 p3 ➔ 🔵 O(rnKpT)"
+          },
+          {
+            id: 20, part: "B", marks: 2,
+            stem: "Changing the color map or display limits [<i>a</i>, <i>b</i>] when plotting a 2D temperature grid alters the underlying numerical array stored in memory.",
+            answer: "F",
+            solution: "色階與顯示上下限只改變視覺呈現，底層陣列數值完全不變。",
+            hint: "反面左上 p5 ➔ 🔴 改變色階...底層儲存數值完全不變"
+          },
+          {
+            id: 21, part: "B", marks: 2,
+            stem: "In a 2D CNN, a single convolutional filter with <code class='inline'>in_channels=3</code> and <code class='inline'>kernel_size=3</code> has 3 × 3 × 3 = 27 weights (plus 1 bias if enabled) and produces one output feature map.",
+            answer: "T",
+            solution: "單一 2D filter 跨全部 3 通道（3×3×3 = 27 權重 + 1 偏置），加總輸出 1 張特徵圖。",
+            hint: "反面左上 p5 ➔ 🔵 卷積層參數量"
+          },
+          {
+            id: 22, part: "B", marks: 2,
+            stem: "In <code class='inline'>EdgeConv</code>, the constructed edge feature <i>e</i><sub>i←j</sub> = [<i>h</i><sub>i</sub>, <i>h</i><sub>j</sub> − <i>h</i><sub>i</sub>]<sup>⊤</sup> already includes the receiving node's feature <i>h</i><sub>i</sub>, so no separate self-branch is required.",
+            answer: "T",
+            solution: "e_{i←j} 第一項已明確帶入接收節點自身特徵 hᵢ，不需另設 self-branch。",
+            hint: "反面右上 p6 ➔ 🟡 EdgeConv（🔴 第一項必為接收者 hᵢ）"
+          },
+          {
+            id: 23, part: "B", marks: 2,
+            stem: "In a time-series dataset, the number of complete lagged training rows depends on the <strong>largest</strong> lag used, while the number of feature columns depends on <strong>how many</strong> lags are selected.",
+            answer: "T",
+            solution: "可用列數 = n − max(lag)（取決於最大 lag）；欄數取決於選了幾個 lag。",
+            hint: "反面左下 p7 ➔ 🟡 Lagged Features（🔵 共得 n−24 列）"
+          },
+          {
+            id: 24, part: "B", marks: 2,
+            stem: "In a language model, the softmax function maps a vector of raw vocabulary logits to nonnegative probabilities that sum to 1.",
+            answer: "T",
+            solution: "Softmax 輸出皆非負且總和恆為 1，構成合法機率分佈。",
+            hint: "正面右上 p2 ➔ 🔵 p_k = e^(z_k) / ∑ e^(z_r)"
+          },
+          {
+            id: 25, part: "B", marks: 2,
+            stem: "A 16 × 16 grayscale image generator must produce 256 output values whose neighboring pixel intensities vary together coherently.",
+            answer: "T",
+            solution: "16 × 16 = 256 像素必須具備空間連貫性（聯合分佈相依），而非各自獨立雜訊。",
+            hint: "反面右下 p8 ➔ 🟡 Week 13: 生成式模型"
+          },
+          // Part C
+          {
+            id: 26, part: "C", marks: 12,
+            title: "Temporal Dependence and RNN Forecasting",
+            stem: `<div class="subpart"><span class="subpart-title">(a) [4 marks]</span> Consider the four-step time series <i>y</i> = (1, 3, 2, 4).<br>1. Compute the paired Pearson autocorrelation ρ̂<sub>1</sub> at lag <i>k</i> = 1. Show the aligned pairs, their means, and the centered products.<br>2. Explain briefly why the same paired Pearson method cannot produce a defined autocorrelation at lag <i>k</i> = 3.</div>
+            <div class="subpart"><span class="subpart-title">(b) [4 marks]</span> In a separate stable adjusted process with <i>N</i> = 5 readings, the population lag correlations are <i>ρ</i><sub>1</sub> = 0.5, <i>ρ</i><sub>2</sub> = 0.2, and <i>ρ</i><sub>3</sub> = <i>ρ</i><sub>4</sub> = 0. Using <i>D</i><sub>N</sub> = 1 + 2 ∑<sub>k=1..N−1</sub> (1 − <i>k</i>/<i>N</i>)<i>ρ</i><sub>k</sub> and <i>N</i><sub>eff</sub> = <i>N</i> / <i>D</i><sub>N</sub>, calculate <i>D</i><sub>5</sub> and <i>N</i><sub>eff</sub> (round <i>N</i><sub>eff</sub> to two decimal places). Briefly interpret what <i>N</i><sub>eff</sub> means for estimating the process mean.</div>
+            <div class="subpart"><span class="subpart-title">(c) [4 marks]</span> A toy RNN with hidden size <i>H</i> = 1 processes a two-step window of two standardized series using <i>h</i><sub>j</sub> = tanh(<i>W</i><sub>x</sub> <i>v</i><sub>j</sub> + <i>W</i><sub>h</sub> <i>h</i><sub>j−1</sub> + <i>b</i><sub>h</sub>), ẑ = <i>W</i><sub>o</sub> <i>h</i><sub>2</sub> + <i>b</i><sub>o</sub>, where <i>W</i><sub>x</sub> = [1, 0], <i>W</i><sub>h</sub> = 0.5, <i>b</i><sub>h</sub> = 0, <i>h</i><sub>0</sub> = 0, <i>W</i><sub>o</sub> = [1, −1]<sup>⊤</sup>, <i>b</i><sub>o</sub> = [0, 0]<sup>⊤</sup>. The input window (oldest first) is <i>v</i><sub>1</sub> = (1, 0)<sup>⊤</sup>, <i>v</i><sub>2</sub> = (0, 1)<sup>⊤</sup>.<br>1. Compute <i>h</i><sub>1</sub>, <i>h</i><sub>2</sub>, and the standardized forecast ẑ. (Use tanh(1) ≈ 0.7616 and tanh(0.3808) ≈ 0.3634.)<br>2. Convert ẑ back to original units using training target means <i>μ</i> = (30, 50) and scales <i>s</i> = (5, 10) via v̂ = <i>μ</i> + <i>s</i> ⊙ ẑ.</div>`,
+            solution: `<ul>
+              <li><strong>(a) [4 分]</strong> 1. Lag k = 1：a = (1, 3, 2)（ā = 2，中心化 (−1, 1, 0)）；b = (3, 2, 4)（b̄ = 3，中心化 (0, −1, 1)）。分子 = (−1)(0) + (1)(−1) + (0)(1) = −1；分母 = √((1+1+0)(0+1+1)) = 2 ➔ ρ̂₁ = <strong>−0.5</strong>。2. Lag k = 3 時僅剩 1 對 (1, 4)，中心化皆為 0，分母為 0（0/0）故未定義（NaN）。</li>
+              <li><strong>(b) [4 分]</strong> D₅ = 1 + 2[(4/5)(0.5) + (3/5)(0.2)] = 1 + 2(0.4 + 0.12) = <strong>2.04</strong>；N<sub>eff</sub> = 5 / 2.04 ≈ <strong>2.45</strong>。詮釋：因正自相關造成資訊重疊，這 5 筆相依讀數估計平均值的精確度僅相當於約 2.45 筆獨立樣本。</li>
+              <li><strong>(c) [4 分]</strong> 1. h₁ = tanh([1,0](1,0)ᵀ + 0) = tanh(1) ≈ <strong>0.7616</strong>；h₂ = tanh([1,0](0,1)ᵀ + 0.5(0.7616)) = tanh(0.3808) ≈ <strong>0.3634</strong>；ẑ = <strong>(0.3634, −0.3634)<sup>⊤</sup></strong>。2. 反標準化：v̂₁ = 30 + 5(0.3634) = <strong>31.82</strong>；v̂₂ = 50 + 10(−0.3634) = <strong>46.37</strong> ➔ v̂ ≈ <strong>(31.82, 46.37)<sup>⊤</sup></strong>。</li>
+            </ul>`,
+            hint: "反面左下 p7 ➔ 🟡 ACF / ESS / RNN 視窗前向（掃 🔵 N_eff、h_t 與反標準化公式）"
+          },
+          {
+            id: 27, part: "C", marks: 12,
+            title: "Image Grids, Multi-Channel Convolution, and Cross-Entropy",
+            stem: `<div class="subpart"><span class="subpart-title">(a) [3 marks]</span> A single-channel 4 × 5 temperature grid stores the value <i>x</i> = 30°C at zero-based pixel (2, 1).<br>1. Calculate its color-scale position <i>t</i> = (<i>x</i> − <i>a</i>)/(<i>b</i> − <i>a</i>) under display limits [20, 60] and under [20, 100].<br>2. If the 4 × 5 grid is flattened in row-major order, what is the 1D index of pixel (2, 1)?</div>
+            <div class="subpart"><span class="subpart-title">(b) [4 marks]</span> A 2 × 2 input patch has two channels, <i>X</i><sub>1</sub> and <i>X</i><sub>2</sub>. A single convolutional filter has two corresponding 2 × 2 weight slices, <i>F</i><sub>1</sub> and <i>F</i><sub>2</sub>, and one shared bias <i>b</i> = −1:
+            <div class="math-block"><i>X</i><sub>1</sub> = ${M([[1,2],[0,1]])}, &nbsp; <i>F</i><sub>1</sub> = ${M([[1,0],[2,1]])}, &nbsp;&nbsp; <i>X</i><sub>2</sub> = ${M([[0,1],[2,1]])}, &nbsp; <i>F</i><sub>2</sub> = ${M([[1,1],[0,2]])}</div>
+            Calculate the contribution from channel 1, the contribution from channel 2, and the final output value <i>z</i> after adding the bias.</div>
+            <div class="subpart"><span class="subpart-title">(c) [5 marks]</span> For one image in a 3-class CNN classification task, the raw logits are <i>s</i> = (0, ln 2, 0) and the true class label is <i>y</i> = 2 (zero-based classes 0, 1, 2).<br>1. Apply the softmax function to compute the class probability vector <i>p</i> = (<i>p</i><sub>0</sub>, <i>p</i><sub>1</sub>, <i>p</i><sub>2</sub>).<br>2. State the predicted class ŷ and indicate whether the prediction is correct.<br>3. Compute the cross-entropy loss ℓ(<i>s</i>, <i>y</i>) = −ln <i>p</i><sub>y</sub> to three decimal places (use ln 4 ≈ 1.386).</div>`,
+            solution: `<ul>
+              <li><strong>(a) [3 分]</strong> 1. [20, 60] 下 t = (30−20)/40 = <strong>0.25</strong>；[20, 100] 下 t = (30−20)/80 = <strong>0.125</strong>。2. Row-major 1D 索引（W = 5）：2(5) + 1 = <strong>11</strong>。</li>
+              <li><strong>(b) [4 分]</strong> 通道 1 內積 = 1(1) + 2(0) + 0(2) + 1(1) = <strong>2</strong>；通道 2 內積 = 0(1) + 1(1) + 2(0) + 1(2) = <strong>3</strong>；加上偏置 b = −1 得 z = 2 + 3 − 1 = <strong>4</strong>。</li>
+              <li><strong>(c) [5 分]</strong> 1. e<sup>s</sup> = (1, 2, 1)，總和 4 ➔ p = <strong>(0.25, 0.50, 0.25)</strong>。2. 預測類別 ŷ = <strong>1</strong>，與真實 y = 2 不符，<strong>預測錯誤</strong>。3. 交叉熵損失 = −ln(p₂) = −ln(1/4) = ln 4 ≈ <strong>1.386</strong>。</li>
+            </ul>`,
+            hint: "(a)(b) 反面左上 p5 ➔ 🟡 NCHW / 卷積手算（🔵 t=(x−a)/(b−a)、索引 iW+j）；(c) 正面右上 p2 🔵 Softmax 與 Cross-Entropy"
+          },
+          {
+            id: 28, part: "C", marks: 11,
+            title: "High-Dimensional Limits, Graph Aggregation, and Generative Evaluation",
+            stem: `<div class="subpart"><span class="subpart-title">(a) [4 marks]</span> Assume <i>n</i> = 2000 independent uniform training inputs in [0, 1]<sup>p</sup>. A central local box covers 20% (<i>a</i> = 0.2) of each feature's range.<br>1. Compute the expected number of training points inside the box, E[<i>N</i><sub>local</sub>] = <i>n a</i><sup>p</sup>, for <i>p</i> = 2 and for <i>p</i> = 4. (Use 0.2<sup>2</sup> = 0.04 and 0.2<sup>4</sup> = 0.0016.)<br>2. How many training observations <i>n</i> would be needed to achieve an expected count of 10 points inside the box when <i>p</i> = 4?</div>
+            <div class="subpart"><span class="subpart-title">(b) [4 marks]</span> Consider a graph node receiving scalar messages from its neighbors.<br>1. Compute the <strong>Sum</strong>, <strong>Mean</strong>, and <strong>Max</strong> aggregations for the two message multisets <i>S</i><sub>1</sub> = {1, 3} and <i>S</i><sub>2</sub> = {1, 1, 3, 3}.<br>2. Based on your results, state which of these three aggregations can distinguish <i>S</i><sub>1</sub> from <i>S</i><sub>2</sub>, and briefly explain why the other two fail.</div>
+            <div class="subpart"><span class="subpart-title">(c) [3 marks]</span> An engineer compares two generators trained on normal motor temperatures (where a held-out reference set has 50% of readings near 40°C and 50% near 60°C). Generator A produces 100% of its generated readings near 40°C.<br>1. Suppose you draw one single reading from Generator A and get 40.2°C. Why is this single plausible reading insufficient evidence that Generator A is a good model?<br>2. Briefly describe how you would diagnose Generator A's failure using a large generated batch and the held-out reference set.</div>`,
+            solution: `<ul>
+              <li><strong>(a) [4 分]</strong> 1. p = 2：2000 × 0.04 = <strong>80</strong>；p = 4：2000 × 0.0016 = <strong>3.2</strong>。2. p = 4 要達 10 點：n = 10 / 0.0016 = <strong>6250</strong>。</li>
+              <li><strong>(b) [4 分]</strong> 1. S₁ = {1, 3}：<strong>Sum = 4, Mean = 2, Max = 3</strong>；S₂ = {1, 1, 3, 3}：<strong>Sum = 8, Mean = 2, Max = 3</strong>。2. 只有 <strong>Sum</strong> 能區分（4 ≠ 8）。Mean 只保留比例而丟失鄰居數量；Max 只保留最大值而忽略重複次數與較小值。</li>
+              <li><strong>(c) [3 分]</strong> 1. 單一合理讀數（40.2°C）只代表該點本身合理，無法檢驗模型是否發生<strong>模式崩潰（遺漏 60°C 工況）</strong>或比例失真。2. 從 Generator A 抽取大批次樣本（如 1,000 筆），比對其直方圖／KDE 分佈或 40°C 與 60°C 區間佔比與留出參考集的差異，即可發現 60°C 峰值完全缺失（0% vs 50%）。</li>
+            </ul>`,
+            hint: "(a) 正面左上 p1 🟡 Curse of Dimensionality（🔵 na^p）；(b) 反面右上 p6 🔴 Sum/Mean/Max；(c) 反面右下 p8 🟡 Week 13: 生成式模型"
+          }
+        ]
+      }
+    };
+
+    // App State (in memory)
+    const state = {
+      paper: "official",
+      partFilter: "all",
+      allExpanded: false,
+      answers: { official: {}, v1: {}, v2: {} },
+      checked: { official: {}, v1: {}, v2: {} },
+      revealed: { official: {}, v1: {}, v2: {} }
+    };
+
+    const bannerEl = document.getElementById("paperBanner");
+    const listEl = document.getElementById("questionList");
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function gradeMC(selected, correct) {
+      if (!selected || selected.length === 0) return { score: 0, cls: "zero", label: "0/3 分" };
+      const corrSet = new Set(correct);
+      const hasWrong = selected.some(o => !corrSet.has(o));
+      if (hasWrong) return { score: 0, cls: "zero", label: "0/3 分 (含錯選)" };
+      if (selected.length === correct.length) return { score: 3, cls: "full", label: "3/3 分" };
+      return { score: 2, cls: "partial", label: "2/3 分 (漏選)" };
+    }
+
+    function gradeTF(selected, correct) {
+      if (!selected) return { score: 0, cls: "zero", label: "0/2 分" };
+      return selected === correct
+        ? { score: 2, cls: "full", label: "2/2 分" }
+        : { score: 0, cls: "zero", label: "0/2 分" };
+    }
+
+    function render() {
+      const pKey = state.paper;
+      const paper = PAPERS[pKey];
+      const pAns = state.answers[pKey];
+      const pChk = state.checked[pKey];
+      const pRev = state.revealed[pKey];
+
+      bannerEl.innerHTML = `<strong>${paper.title}</strong><div class="rule-line">${paper.desc}</div><div class="rule-line">${paper.rules}</div>`;
+
+      const filtered = paper.questions.filter(q => state.partFilter === "all" || q.part === state.partFilter);
+
+      let html = "";
+      let lastPart = null;
+      const partHeaders = {
+        A: ["Part A. Multiple-Select Questions", "45 marks (每題 3 分)"],
+        B: ["Part B. True or False", "20 marks (每題 2 分)"],
+        C: ["Part C. Long Questions", "35 marks"]
+      };
+
+      for (const q of filtered) {
+        if (q.part !== lastPart) {
+          lastPart = q.part;
+          html += `<h2 class="section-heading"><span>${partHeaders[q.part][0]}</span><span class="marks">${partHeaders[q.part][1]}</span></h2>`;
+        }
+
+        const isChecked = !!pChk[q.id];
+        const isRevealed = state.allExpanded || !!pRev[q.id] || isChecked;
+
+        let scorePill = "";
+        if (isChecked && q.part === "A") {
+          const g = gradeMC(pAns[q.id] || [], q.answer);
+          scorePill = `<span class="score-pill ${g.cls}">${g.label}</span>`;
+        } else if (isChecked && q.part === "B") {
+          const g = gradeTF(pAns[q.id], q.answer);
+          scorePill = `<span class="score-pill ${g.cls}">${g.label}</span>`;
+        }
+
+        const titleHtml = q.title ? `<div style="font-weight:700;margin-bottom:6px;color:var(--brand);">${q.title}</div>` : "";
+
+        let interactiveHtml = "";
+        if (q.part === "A") {
+          const sel = pAns[q.id] || [];
+          const corrSet = new Set(q.answer);
+          interactiveHtml = `<div class="options-list">`;
+          for (const letter of ["A", "B", "C", "D"]) {
+            const isSel = sel.includes(letter);
+            let cls = "opt-btn";
+            if (isChecked) {
+              if (isSel && corrSet.has(letter)) cls += " state-correct";
+              else if (isSel && !corrSet.has(letter)) cls += " state-wrong";
+              else if (!isSel && corrSet.has(letter)) cls += " state-missed";
+            } else if (isSel) {
+              cls += " selected";
+            }
+            interactiveHtml += `<button type="button" class="${cls}" data-action="toggle-mc" data-q="${q.id}" data-opt="${letter}">
+              <span class="opt-letter">${letter}</span>
+              <span>${q.options[letter]}</span>
+            </button>`;
+          }
+          interactiveHtml += `</div>
+          <div class="card-actions">
+            <button type="button" class="btn-primary" data-action="check" data-q="${q.id}">${isChecked ? "已核對" : "核對答案"}</button>
+            <button type="button" class="btn-secondary" data-action="toggle-sol" data-q="${q.id}">${isRevealed ? "隱藏題解" : "直接看題解"}</button>
+          </div>`;
+        } else if (q.part === "B") {
+          const sel = pAns[q.id];
+          interactiveHtml = `<div class="tf-row">`;
+          for (const val of ["T", "F"]) {
+            let cls = "tf-btn";
+            if (isChecked) {
+              if (sel === val && val === q.answer) cls += " state-correct";
+              else if (sel === val && val !== q.answer) cls += " state-wrong";
+              else if (sel !== val && val === q.answer) cls += " state-missed";
+            } else if (sel === val) {
+              cls += " selected";
+            }
+            interactiveHtml += `<button type="button" class="${cls}" data-action="toggle-tf" data-q="${q.id}" data-opt="${val}">${val === "T" ? "T (True)" : "F (False)"}</button>`;
+          }
+          interactiveHtml += `</div>
+          <div class="card-actions">
+            <button type="button" class="btn-primary" data-action="check" data-q="${q.id}">${isChecked ? "已核對" : "核對答案"}</button>
+            <button type="button" class="btn-secondary" data-action="toggle-sol" data-q="${q.id}">${isRevealed ? "隱藏題解" : "直接看題解"}</button>
+          </div>`;
+        } else {
+          interactiveHtml = `<div class="card-actions">
+            <button type="button" class="btn-primary" data-action="toggle-sol" data-q="${q.id}">${isRevealed ? "隱藏詳細題解" : "顯示詳細題解"}</button>
+          </div>`;
+        }
+
+        const keyLine = q.part === "A"
+          ? `<div class="sol-key">正確答案：${q.answer.join(", ")}</div>`
+          : q.part === "B"
+          ? `<div class="sol-key">正確答案：${q.answer === "T" ? "T (True)" : "F (False)"}</div>`
+          : `<div class="sol-key">參考解答與步驟</div>`;
+
+        const noteHtml = q.note ? `<div class="note-warn">${q.note}</div>` : "";
+
+        html += `<article class="q-card" id="q-${q.id}">
+          <div class="q-header">
+            <div class="q-meta">
+              <span class="q-num">Q${q.id}</span>
+              <span class="q-tag">Part ${q.part} · ${q.marks} 分</span>
+            </div>
+            ${scorePill}
+          </div>
+          ${titleHtml}
+          <div class="q-stem">${q.stem}</div>
+          ${interactiveHtml}
+          <div class="solution-box ${isRevealed ? "" : "hidden"}">
+            ${keyLine}
+            <div class="sol-body">${q.solution}</div>
+            ${noteHtml}
+            <div class="hint-box"><strong>🗺️ Cheatsheet 定位：</strong>${q.hint}</div>
+          </div>
+        </article>`;
+      }
+
+      listEl.innerHTML = html;
+      toggleAllBtn.textContent = state.allExpanded ? "收起全部題解" : "展開全部題解";
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".paper-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".paper-tab").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        state.paper = btn.dataset.paper;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.partFilter = btn.dataset.part;
+        render();
+      });
+    });
+
+    toggleAllBtn.addEventListener("click", () => {
+      state.allExpanded = !state.allExpanded;
+      if (!state.allExpanded) {
+        state.revealed[state.paper] = {};
+      }
+      render();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      state.answers[state.paper] = {};
+      state.checked[state.paper] = {};
+      state.revealed[state.paper] = {};
+      state.allExpanded = false;
+      render();
+    });
+
+    listEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const qId = Number(btn.dataset.q);
+      const pKey = state.paper;
+
+      if (action === "toggle-mc") {
+        if (state.checked[pKey][qId]) {
+          delete state.checked[pKey][qId];
+        }
+        const cur = state.answers[pKey][qId] || [];
+        const opt = btn.dataset.opt;
+        state.answers[pKey][qId] = cur.includes(opt)
+          ? cur.filter(x => x !== opt)
+          : [...cur, opt].sort();
+        render();
+      } else if (action === "toggle-tf") {
+        if (state.checked[pKey][qId]) {
+          delete state.checked[pKey][qId];
+        }
+        state.answers[pKey][qId] = btn.dataset.opt;
+        render();
+      } else if (action === "check") {
+        state.checked[pKey][qId] = true;
+        state.revealed[pKey][qId] = true;
+        render();
+      } else if (action === "toggle-sol") {
+        if (state.allExpanded) {
+          // If global expand is on, turn it off and keep others revealed except this one
+          state.allExpanded = false;
+          PAPERS[pKey].questions.forEach(q => {
+            state.revealed[pKey][q.id] = q.id !== qId;
+          });
+        } else {
+          state.revealed[pKey][qId] = !state.revealed[pKey][qId];
+        }
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

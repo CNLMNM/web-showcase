@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手繪曲線即時擬合工具</title>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #dde3ec;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
+  --brand-soft: #eff6ff;
+  --accent: #ea580c;
+  --ok: #059669;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .07);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+  font-size: 14px;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+}
+.header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.title-group h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.title-group p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 20px 28px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  main {
+    grid-template-columns: 300px 1fr;
+    align-items: start;
+  }
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card {
+  padding: 14px 16px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+.card-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+  font-family: var(--mono);
+}
+.coord-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+label.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+input[type="number"] {
+  width: 100%;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+input[type="number"]:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+  background: var(--surface);
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.slider-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.helper {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.basis-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  accent-color: var(--brand);
+  cursor: pointer;
+  margin: 0;
+}
+.check-row code {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .12s, border-color .12s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: #cbd5e1;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.canvas-wrap {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.canvas-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.coord-readout {
+  font-family: var(--mono);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 12px;
+}
+.legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.line-sample {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .stage { height: 340px; }
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.empty-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.empty-hint span {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+}
+.empty-hint.hidden {
+  display: none;
+}
+.result-card {
+  padding: 14px 16px;
+}
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.result-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.metrics {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.metrics strong {
+  color: var(--ink);
+}
+.eq-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  word-break: break-all;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+}
+.eq-placeholder {
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="title-group">
+      <h1>手繪曲線即時擬合工具</h1>
+      <p>直接在坐標畫布上手繪・可調平滑力度・即時多項式擬合</p>
+    </div>
+    <button class="btn" id="btnClear" type="button" disabled>清除畫布</button>
+  </div>
+</header>
+
+<main>
+  <aside class="sidebar">
+    <section class="panel card">
+      <div class="card-head">
+        <span class="card-title">線條平滑力度</span>
+        <span class="card-val" id="smoothVal">4（中等）</span>
+      </div>
+      <input type="range" id="smoothRange" min="0" max="10" value="4">
+      <div class="slider-meta">
+        <span>0 關閉</span>
+        <span>5 適中</span>
+        <span>10 強力</span>
+      </div>
+      <p class="helper">消除滑鼠手抖雜訊，畫完後仍可隨時拖曳調整。</p>
+    </section>
+
+    <section class="panel card">
+      <div class="card-head">
+        <span class="card-title">多項式擬合次數 (n)</span>
+        <span class="card-val" id="degVal">3 次</span>
+      </div>
+      <input type="range" id="degRange" min="1" max="6" value="3">
+      <div class="slider-meta">
+        <span>1 次（直線）</span>
+        <span>3 次</span>
+        <span>6 次</span>
+      </div>
+      <div class="basis-list">
+        <label class="check-row">
+          <input type="checkbox" id="chkTrig">
+          <span>加入三角函數 <code>sin(x), cos(x)</code></span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="chkLog">
+          <span>加入對數函數 <code>ln(x)</code></span>
+        </label>
+      </div>
+      <p class="helper">勾選後將併入線性最小平方法聯合擬合；若含 x ≤ 0，對數項會自動平移為 ln(x + k)。</p>
+    </section>
+
+    <section class="panel card">
+      <div class="card-head">
+        <span class="card-title">坐標軸範圍</span>
+      </div>
+      <div class="coord-grid">
+        <label class="field">X 最小值<input type="number" id="xMin" value="-10" step="any"></label>
+        <label class="field">X 最大值<input type="number" id="xMax" value="10" step="any"></label>
+        <label class="field">Y 最小值<input type="number" id="yMin" value="-10" step="any"></label>
+        <label class="field">Y 最大值<input type="number" id="yMax" value="10" step="any"></label>
+      </div>
+    </section>
+  </aside>
+
+  <section class="workspace">
+    <div class="panel canvas-wrap">
+      <div class="canvas-bar">
+        <span class="coord-readout" id="coordReadout">x: —, y: —</span>
+        <div class="legend">
+          <span class="legend-item"><span class="line-sample" style="background:#cbd5e1"></span>原始手繪</span>
+          <span class="legend-item"><span class="line-sample" style="background:#2563eb"></span>平滑線條</span>
+          <span class="legend-item"><span class="line-sample" style="background:#ea580c"></span>擬合曲線</span>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="canvas"></canvas>
+        <div class="empty-hint" id="emptyHint">
+          <span>按住滑鼠左鍵（或觸控）在網格上直接畫出曲線</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel result-card">
+      <div class="result-head">
+        <h2>即時擬合方程</h2>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="metrics" id="metrics">
+            <span>R²: <strong>—</strong></span>
+            <span>RMSE: <strong>—</strong></span>
+          </div>
+          <button class="btn btn-sm" id="btnCopy" type="button" disabled>複製方程</button>
+        </div>
+      </div>
+      <div class="eq-box" id="eqBox">
+        <span class="eq-placeholder">在上方坐標網格畫出線條，將即時計算並顯示 y = f(x) 方程。</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $('canvas');
+  const ctx = canvas.getContext('2d');
+  const stage = $('stage');
+
+  const state = {
+    w: 0,
+    h: 0,
+    dpr: 1,
+    drawing: false,
+    lastPx: null,
+    rawPts: [],     // [{ x, y }] in math coordinates
+    smoothPts: [],  // [{ x, y }]
+    fit: null,
+    lastFitTime: 0
+  };
+
+  function getRange() {
+    let xMin = parseFloat($('xMin').value);
+    let xMax = parseFloat($('xMax').value);
+    let yMin = parseFloat($('yMin').value);
+    let yMax = parseFloat($('yMax').value);
+    if (!Number.isFinite(xMin)) xMin = -10;
+    if (!Number.isFinite(xMax) || xMax <= xMin) xMax = xMin + 20;
+    if (!Number.isFinite(yMin)) yMin = -10;
+    if (!Number.isFinite(yMax) || yMax <= yMin) yMax = yMin + 20;
+    return { xMin, xMax, yMin, yMax };
+  }
+
+  function mathToPx(x, y, r) {
+    return {
+      px: ((x - r.xMin) / (r.xMax - r.xMin)) * state.w,
+      py: ((r.yMax - y) / (r.yMax - r.yMin)) * state.h
+    };
+  }
+
+  function pxToMath(px, py, r) {
+    return {
+      x: r.xMin + (px / state.w) * (r.xMax - r.xMin),
+      y: r.yMax - (py / state.h) * (r.yMax - r.yMin)
+    };
+  }
+
+  function niceStep(span, targetTicks) {
+    const raw = span / Math.max(2, targetTicks);
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / pow;
+    const step = norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10;
+    return step * pow;
+  }
+
+  function fmtTick(v) {
+    if (Math.abs(v) < 1e-10) return '0';
+    return parseFloat(v.toPrecision(4)).toString();
+  }
+
+  function resizeCanvas() {
+    const rect = stage.getBoundingClientRect();
+    state.w = Math.max(100, rect.width);
+    state.h = Math.max(100, rect.height);
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(state.w * state.dpr);
+    canvas.height = Math.round(state.h * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    render();
+  }
+
+  function smoothPoints(pts, strength) {
+    if (pts.length < 3 || strength <= 0) return pts.slice();
+    const passes = strength * strength; // 1..100 passes of [0.25, 0.5, 0.25]
+    let cur = pts.map(p => ({ x: p.x, y: p.y }));
+    let nxt = cur.map(p => ({ x: p.x, y: p.y }));
+    const n = cur.length;
+    for (let pass = 0; pass < passes; pass++) {
+      nxt[0].x = cur[0].x;
+      nxt[0].y = cur[0].y;
+      nxt[n - 1].x = cur[n - 1].x;
+      nxt[n - 1].y = cur[n - 1].y;
+      for (let i = 1; i < n - 1; i++) {
+        nxt[i].x = 0.25 * cur[i - 1].x + 0.5 * cur[i].x + 0.25 * cur[i + 1].x;
+        nxt[i].y = 0.25 * cur[i - 1].y + 0.5 * cur[i].y + 0.25 * cur[i + 1].y;
+      }
+      const tmp = cur; cur = nxt; nxt = tmp;
+    }
+    return cur;
+  }
+
+  function solveLinear(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let i = 0; i < n; i++) {
+      let piv = i;
+      for (let r = i + 1; r < n; r++) {
+        if (Math.abs(M[r][i]) > Math.abs(M[piv][i])) piv = r;
+      }
+      if (Math.abs(M[piv][i]) < 1e-12) return null;
+      if (piv !== i) [M[i], M[piv]] = [M[piv], M[i]];
+      const div = M[i][i];
+      for (let c = i; c <= n; c++) M[i][c] /= div;
+      for (let r = 0; r < n; r++) {
+        if (r === i) continue;
+        const f = M[r][i];
+        for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  function evalPoly(coeffs, u) {
+    let v = 0;
+    for (let i = coeffs.length - 1; i >= 0; i--) v = v * u + coeffs[i];
+    return v;
+  }
+
+  function unnormalizePoly(c, mu, scale) {
+    const m = c.length;
+    const orig = new Array(m).fill(0);
+    let basis = [1];
+    for (let k = 0; k < m; k++) {
+      for (let j = 0; j < basis.length; j++) orig[j] += c[k] * basis[j];
+      if (k < m - 1) {
+        const next = new Array(basis.length + 1).fill(0);
+        for (let j = 0; j < basis.length; j++) {
+          next[j] -= (basis[j] * mu) / scale;
+          next[j + 1] += basis[j] / scale;
+        }
+        basis = next;
+      }
+    }
+    return orig;
+  }
+
+  function fmtNum(v) {
+    const a = Math.abs(v);
+    if (a === 0) return '0';
+    if (a >= 1e5 || a < 1e-3) return a.toExponential(3);
+    return parseFloat(a.toPrecision(4)).toString();
+  }
+
+  function evalFit(fit, x) {
+    let y = evalPoly(fit.polyNorm, (x - fit.mu) / fit.scale);
+    if (fit.useTrig) y += fit.cSin * Math.sin(x) + fit.cCos * Math.cos(x);
+    if (fit.useLog) y += fit.cLog * Math.log(x + fit.logShift);
+    return y;
+  }
+
+  function formatEquation(a, extras) {
+    const terms = [];
+    const pushTerm = (v, suffix) => {
+      if (Math.abs(v) < 1e-12) return;
+      const sign = v < 0 ? '-' : '+';
+      const mag = fmtNum(v);
+      const term = suffix ? `${mag}*${suffix}` : mag;
+      if (terms.length === 0) terms.push(v < 0 ? `-${term}` : term);
+      else terms.push(`${sign} ${term}`);
+    };
+    for (let p = a.length - 1; p >= 1; p--) {
+      pushTerm(a[p], p === 1 ? 'x' : `x^${p}`);
+    }
+    for (const ex of extras) pushTerm(ex.c, ex.label);
+    if (a.length > 0) pushTerm(a[0], '');
+    return terms.length ? `y = ${terms.join(' ')}` : 'y = 0';
+  }
+
+  function recompute() {
+    const strength = parseInt($('smoothRange').value, 10);
+    state.smoothPts = smoothPoints(state.rawPts, strength);
+    state.fit = null;
+
+    const pts = state.smoothPts;
+    const useTrig = $('chkTrig').checked;
+    const useLog = $('chkLog').checked;
+    const extraCount = (useTrig ? 2 : 0) + (useLog ? 1 : 0);
+
+    if (pts.length >= Math.max(2, 1 + extraCount)) {
+      let xMin = Infinity, xMax = -Infinity;
+      for (const p of pts) {
+        if (p.x < xMin) xMin = p.x;
+        if (p.x > xMax) xMax = p.x;
+      }
+      if (xMax - xMin > 1e-9) {
+        const reqDeg = parseInt($('degRange').value, 10);
+        const deg = Math.min(reqDeg, Math.max(0, pts.length - 1 - extraCount));
+        const polyM = deg + 1;
+        const m = polyM + extraCount;
+        const mu = (xMin + xMax) / 2;
+        const scale = (xMax - xMin) / 2;
+        const logShift = useLog ? (xMin > 1e-6 ? 0 : Math.ceil(1 - xMin)) : 0;
+
+        const A = Array.from({ length: m }, () => new Array(m).fill(0));
+        const b = new Array(m).fill(0);
+        const phi = new Array(m);
+
+        for (const p of pts) {
+          const u = (p.x - mu) / scale;
+          let up = 1;
+          for (let k = 0; k < polyM; k++) {
+            phi[k] = up;
+            up *= u;
+          }
+          let idx = polyM;
+          if (useTrig) {
+            phi[idx++] = Math.sin(p.x);
+            phi[idx++] = Math.cos(p.x);
+          }
+          if (useLog) {
+            phi[idx++] = Math.log(p.x + logShift);
+          }
+          for (let r = 0; r < m; r++) {
+            const pr = phi[r];
+            b[r] += pr * p.y;
+            for (let c = r; c < m; c++) A[r][c] += pr * phi[c];
+          }
+        }
+        for (let r = 0; r < m; r++) {
+          for (let c = 0; c < r; c++) A[r][c] = A[c][r];
+        }
+
+        let coeffs = solveLinear(A, b);
+        if (!coeffs) {
+          const regA = A.map((row, i) => row.map((v, j) => (i === j ? v + 1e-10 : v)));
+          coeffs = solveLinear(regA, b);
+        }
+
+        if (coeffs) {
+          const polyNorm = coeffs.slice(0, polyM);
+          let idx = polyM;
+          const cSin = useTrig ? coeffs[idx++] : 0;
+          const cCos = useTrig ? coeffs[idx++] : 0;
+          const cLog = useLog ? coeffs[idx++] : 0;
+
+          const fitObj = {
+            polyNorm,
+            mu,
+            scale,
+            useTrig,
+            useLog,
+            cSin,
+            cCos,
+            cLog,
+            logShift,
+            xMin,
+            xMax
+          };
+
+          let ySum = 0;
+          for (const p of pts) ySum += p.y;
+          const yMean = ySum / pts.length;
+          let ssTot = 0, ssRes = 0;
+          for (const p of pts) {
+            const pred = evalFit(fitObj, p.x);
+            ssRes += (p.y - pred) ** 2;
+            ssTot += (p.y - yMean) ** 2;
+          }
+          const r2 = ssTot > 1e-12 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+          const rmse = Math.sqrt(ssRes / pts.length);
+          const origCoeffs = unnormalizePoly(polyNorm, mu, scale);
+          const extras = [];
+          if (useTrig) {
+            extras.push({ c: cSin, label: 'sin(x)' });
+            extras.push({ c: cCos, label: 'cos(x)' });
+          }
+          if (useLog) {
+            extras.push({ c: cLog, label: logShift ? `ln(x + ${logShift})` : 'ln(x)' });
+          }
+
+          fitObj.r2 = r2;
+          fitObj.rmse = rmse;
+          fitObj.eqText = formatEquation(origCoeffs, extras);
+          state.fit = fitObj;
+        }
+      }
+    }
+    updateResultUI();
+    render();
+  }
+
+  function updateResultUI() {
+    const hasPts = state.rawPts.length > 0;
+    $('emptyHint').classList.toggle('hidden', hasPts);
+    $('btnClear').disabled = !hasPts;
+
+    const eqBox = $('eqBox');
+    const btnCopy = $('btnCopy');
+    const metrics = $('metrics');
+
+    if (state.fit) {
+      eqBox.textContent = state.fit.eqText;
+      btnCopy.disabled = false;
+      metrics.innerHTML = `<span>R²: <strong>${state.fit.r2.toFixed(4)}</strong></span><span>RMSE: <strong>${fmtNum(state.fit.rmse)}</strong></span>`;
+    } else {
+      eqBox.innerHTML = '<span class="eq-placeholder">在上方坐標網格畫出線條，將即時計算並顯示 y = f(x) 方程。</span>';
+      btnCopy.disabled = true;
+      metrics.innerHTML = '<span>R²: <strong>—</strong></span><span>RMSE: <strong>—</strong></span>';
+    }
+  }
+
+  function drawGrid(r) {
+    const w = state.w, h = state.h;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const xStep = niceStep(r.xMax - r.xMin, Math.floor(w / 75));
+    const yStep = niceStep(r.yMax - r.yMin, Math.floor(h / 55));
+
+    // Grid lines
+    ctx.save();
+    ctx.strokeStyle = '#eef2f6';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const xStart = Math.ceil(r.xMin / xStep) * xStep;
+    for (let x = xStart; x <= r.xMax + xStep * 1e-6; x += xStep) {
+      const px = Math.round(mathToPx(x, 0, r).px) + 0.5;
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+    }
+    const yStart = Math.ceil(r.yMin / yStep) * yStep;
+    for (let y = yStart; y <= r.yMax + yStep * 1e-6; y += yStep) {
+      const py = Math.round(mathToPx(0, y, r).py) + 0.5;
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+    }
+    ctx.stroke();
+
+    // Axes
+    const zero = mathToPx(0, 0, r);
+    const axisY = Math.min(Math.max(zero.py, 16), h - 20);
+    const axisX = Math.min(Math.max(zero.px, 32), w - 16);
+
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (r.yMin <= 0 && r.yMax >= 0) {
+      ctx.moveTo(0, zero.py);
+      ctx.lineTo(w, zero.py);
+    }
+    if (r.xMin <= 0 && r.xMax >= 0) {
+      ctx.moveTo(zero.px, 0);
+      ctx.lineTo(zero.px, h);
+    }
+    ctx.stroke();
+
+    // Tick labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let x = xStart; x <= r.xMax + xStep * 1e-6; x += xStep) {
+      if (Math.abs(x) < xStep * 1e-5 && r.xMin <= 0 && r.xMax >= 0) continue;
+      const px = mathToPx(x, 0, r).px;
+      if (px < 18 || px > w - 18) continue;
+      ctx.fillText(fmtTick(x), px, axisY + 4);
+    }
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let y = yStart; y <= r.yMax + yStep * 1e-6; y += yStep) {
+      if (Math.abs(y) < yStep * 1e-5 && r.yMin <= 0 && r.yMax >= 0) continue;
+      const py = mathToPx(0, y, r).py;
+      if (py < 12 || py > h - 12) continue;
+      ctx.fillText(fmtTick(y), axisX - 6, py);
+    }
+    ctx.restore();
+  }
+
+  function drawPolyline(pts, r, style, width, dash) {
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const p = mathToPx(pts[i].x, pts[i].y, r);
+      if (i === 0) ctx.moveTo(p.px, p.py);
+      else ctx.lineTo(p.px, p.py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    if (!state.w || !state.h) return;
+    const r = getRange();
+    drawGrid(r);
+
+    const strength = parseInt($('smoothRange').value, 10);
+    if (strength > 0 && state.rawPts.length > 1) {
+      drawPolyline(state.rawPts, r, 'rgba(148, 163, 184, 0.55)', 1.5, [4, 4]);
+    }
+    if (state.smoothPts.length > 1) {
+      drawPolyline(state.smoothPts, r, '#2563eb', 2.5);
+    }
+
+    if (state.fit) {
+      const { xMin, xMax } = state.fit;
+      const samples = 220;
+      ctx.save();
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const x = xMin + (xMax - xMin) * (i / samples);
+        const y = evalFit(state.fit, x);
+        const p = mathToPx(x, y, r);
+        if (i === 0) ctx.moveTo(p.px, p.py);
+        else ctx.lineTo(p.px, p.py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      px: Math.max(0, Math.min(state.w, e.clientX - rect.left)),
+      py: Math.max(0, Math.min(state.h, e.clientY - rect.top))
+    };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    canvas.setPointerCapture(e.pointerId);
+    const pos = getPointerPos(e);
+    const pt = pxToMath(pos.px, pos.py, getRange());
+    state.drawing = true;
+    state.lastPx = pos;
+    state.rawPts = [pt];
+    state.smoothPts = [pt];
+    state.fit = null;
+    state.lastFitTime = performance.now();
+    updateResultUI();
+    render();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const pos = getPointerPos(e);
+    const r = getRange();
+    const pt = pxToMath(pos.px, pos.py, r);
+    $('coordReadout').textContent = `x: ${pt.x.toFixed(2)}, y: ${pt.y.toFixed(2)}`;
+
+    if (!state.drawing) return;
+    const dx = pos.px - state.lastPx.px;
+    const dy = pos.py - state.lastPx.py;
+    if (dx * dx + dy * dy < 6) return;
+
+    state.lastPx = pos;
+    state.rawPts.push(pt);
+
+    const now = performance.now();
+    if (now - state.lastFitTime >= 60) {
+      state.lastFitTime = now;
+      recompute();
+    } else {
+      state.smoothPts = smoothPoints(state.rawPts, parseInt($('smoothRange').value, 10));
+      render();
+    }
+  });
+
+  function finishStroke() {
+    if (!state.drawing) return;
+    state.drawing = false;
+    recompute();
+  }
+
+  canvas.addEventListener('pointerup', finishStroke);
+  canvas.addEventListener('pointercancel', finishStroke);
+  canvas.addEventListener('pointerleave', () => {
+    if (!state.drawing) $('coordReadout').textContent = 'x: —, y: —';
+  });
+
+  const smoothLabels = ['關閉', '極輕', '輕微', '偏輕', '中等', '適中', '偏強', '強', '很強', '極強', '最強'];
+  $('smoothRange').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    $('smoothVal').textContent = `${v}（${smoothLabels[v]}）`;
+    if (state.rawPts.length) recompute();
+  });
+
+  $('degRange').addEventListener('input', e => {
+    $('degVal').textContent = `${e.target.value} 次`;
+    if (state.rawPts.length) recompute();
+  });
+
+  ['chkTrig', 'chkLog'].forEach(id => {
+    $(id).addEventListener('change', () => {
+      if (state.rawPts.length) recompute();
+    });
+  });
+
+  ['xMin', 'xMax', 'yMin', 'yMax'].forEach(id => {
+    $(id).addEventListener('input', () => render());
+  });
+
+  $('btnClear').addEventListener('click', () => {
+    state.rawPts = [];
+    state.smoothPts = [];
+    state.fit = null;
+    updateResultUI();
+    render();
+  });
+
+  $('btnCopy').addEventListener('click', () => {
+    if (!state.fit) return;
+    const text = state.fit.eqText;
+    const done = () => {
+      $('btnCopy').textContent = '已複製';
+      setTimeout(() => { $('btnCopy').textContent = '複製方程'; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  });
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); cb(); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resizeCanvas).observe(stage);
+  } else {
+    window.addEventListener('resize', resizeCanvas);
+  }
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>

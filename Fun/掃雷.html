@@ -1,0 +1,2831 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>掃雷</title>
+  <style>
+    :root {
+      --win-face: #c0c0c0;
+      --win-face-pressed: #b2b2b2;
+      --win-light: #ffffff;
+      --win-shadow: #808080;
+      --win-dark: #404040;
+      --win-ink: #000000;
+      --win-muted: #404040;
+      --win-navy: #000080;
+      --win-navy-end: #1084d0;
+      --win-red: #d90000;
+      --win-tip-bg: #ffffe1;
+      --win-tip-warn: #ffe8e8;
+      --led-bg: #000000;
+      --led-red: #ff1a1a;
+      --focus-ring: #000080;
+      --font-sans: "Segoe UI", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, Roboto, "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--win-face);
+      color: var(--win-ink);
+    }
+
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      min-height: 100dvh;
+      height: 100dvh;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* 主容器：電腦端全螢幕顯示經典 Windows 風格掃雷介面 */
+    .game-shell {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      background: var(--win-face);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 遊戲畫面區 */
+    .lcd {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--win-face);
+      color: var(--win-ink);
+      padding: 10px 14px 8px;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-shadow);
+      border-bottom: 2px solid var(--win-shadow);
+    }
+
+    /* 經典 Windows 內凹狀態列 */
+    .lcd-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      background: var(--win-face);
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-shadow);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .lcd-stats-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lcd-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lcd-stat-label {
+      font-size: 12px;
+      color: var(--win-ink);
+      font-weight: 700;
+    }
+
+    /* 經典黑底紅字 LED 計數器 */
+    .led-display {
+      display: inline-block;
+      min-width: 48px;
+      padding: 2px 5px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      background: var(--led-bg);
+      color: var(--led-red);
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-shadow);
+      border-right: 1px solid var(--win-light);
+      border-bottom: 1px solid var(--win-light);
+    }
+
+    .best-display {
+      display: inline-block;
+      min-width: 44px;
+      padding: 2px 6px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: #dcdcdc;
+      color: var(--win-navy);
+      border-top: 1.5px solid var(--win-shadow);
+      border-left: 1.5px solid var(--win-shadow);
+      border-right: 1.5px solid var(--win-light);
+      border-bottom: 1.5px solid var(--win-light);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lcd-actions-desktop {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 經典 Windows 95/XP 3D 凸起按鈕 */
+    .win-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--win-ink);
+      background: var(--win-face);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: inset -1px -1px 0 var(--win-shadow);
+      padding: 4px 10px;
+      cursor: pointer;
+      line-height: 1.25;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .win-btn:hover {
+      background: #cacaca;
+    }
+
+    .win-btn:active,
+    .win-btn[aria-pressed="true"] {
+      background: var(--win-face-pressed);
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      box-shadow: inset 1px 1px 0 var(--win-shadow);
+      color: var(--win-navy);
+    }
+
+    .win-btn:focus-visible {
+      outline: 1px dotted var(--win-ink);
+      outline-offset: -4px;
+    }
+
+    .win-btn-primary {
+      color: var(--win-navy);
+    }
+
+    .win-btn-danger {
+      color: #990000;
+    }
+
+    /* 教學引導說明列（經典 Windows 提示框風格） */
+    .tutorial-bar {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto 10px;
+      padding: 8px 12px;
+      background: var(--win-tip-bg);
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-shadow);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tutorial-bar.hidden {
+      display: none;
+    }
+
+    .tutorial-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tutorial-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tutorial-step-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--win-navy);
+      color: #ffffff;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .tutorial-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--win-ink);
+    }
+
+    .tutorial-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tutorial-bar-actions .win-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    .tutorial-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #1f1f1f;
+    }
+
+    .tutorial-text strong {
+      color: var(--win-navy);
+    }
+
+    .tutorial-feedback {
+      margin: 0;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #990000;
+      background: var(--win-tip-warn);
+      border-left: 3px solid var(--win-red);
+    }
+
+    .tutorial-feedback.is-info {
+      color: #003a8c;
+      background: #e6f4ff;
+      border-left-color: var(--win-navy-end);
+    }
+
+    .tutorial-feedback.hidden {
+      display: none;
+    }
+
+    /* 棋盤區域 */
+    .play-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--win-face);
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      box-sizing: content-box;
+      border-top: 3px solid var(--win-shadow);
+      border-left: 3px solid var(--win-shadow);
+      border-right: 3px solid var(--win-light);
+      border-bottom: 3px solid var(--win-light);
+      image-rendering: pixelated;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* 經典 Windows 對話框風格結算卡（不遮蔽整個棋盤，方便檢視地雷位置） */
+    .result-banner {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      min-width: 220px;
+      max-width: calc(100% - 24px);
+      background: var(--win-face);
+      color: var(--win-ink);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .result-banner.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .win-titlebar {
+      background: linear-gradient(90deg, var(--win-navy) 0%, var(--win-navy-end) 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .result-body {
+      padding: 14px 18px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .overlay-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--win-ink);
+    }
+
+    .overlay-score {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--win-muted);
+      line-height: 1.5;
+    }
+
+    .overlay-hint {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      background: var(--win-face);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+    }
+
+    /* 電腦端操作提示 */
+    .kbd-hint {
+      flex-shrink: 0;
+      margin: 0;
+      padding: 4px 14px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--win-muted);
+      background: var(--win-face);
+    }
+
+    /* 手機端按鍵區：電腦端預設隱藏 */
+    .mobile-controls {
+      display: none;
+      width: 100%;
+      background: var(--win-face);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      padding: 10px 10px 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .soft-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .mode-keys {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .diff-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .mobile-controls .win-btn {
+      padding: 9px 4px;
+      font-size: 12px;
+    }
+
+    .mobile-controls .btn-mode {
+      padding: 11px 8px;
+      font-size: 14px;
+    }
+
+    .mobile-controls .btn-mode[aria-pressed="true"] {
+      background: var(--win-navy);
+      color: #ffffff;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      box-shadow: none;
+    }
+
+    .mobile-controls .btn-diff {
+      padding: 7px 4px;
+      font-size: 12px;
+    }
+
+    /* 經典 Windows 對話框彈窗（自定義棋盤 & 開局新手詢問） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .win-modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--win-face);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    .win-modal-welcome {
+      max-width: 390px;
+    }
+
+    .modal-close-x {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--win-ink);
+      background: var(--win-face);
+      border-top: 1.5px solid var(--win-light);
+      border-left: 1.5px solid var(--win-light);
+      border-right: 1.5px solid var(--win-dark);
+      border-bottom: 1.5px solid var(--win-dark);
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .welcome-hero {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .welcome-icon {
+      flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: var(--win-tip-bg);
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-shadow);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    .welcome-question {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--win-ink);
+    }
+
+    .welcome-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--win-muted);
+    }
+
+    .welcome-list {
+      margin: 0;
+      padding: 8px 10px 8px 26px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--win-ink);
+      background: #dcdcdc;
+      border-top: 1.5px solid var(--win-shadow);
+      border-left: 1.5px solid var(--win-shadow);
+      border-right: 1.5px solid var(--win-light);
+      border-bottom: 1.5px solid var(--win-light);
+    }
+
+    .welcome-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .welcome-actions .win-btn {
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .win-btn-highlight {
+      background: var(--win-navy);
+      color: #ffffff;
+      border-top: 2px solid #4a7bd0;
+      border-left: 2px solid #4a7bd0;
+      border-right: 2px solid #000040;
+      border-bottom: 2px solid #000040;
+      box-shadow: none;
+    }
+
+    .win-btn-highlight:hover {
+      background: #0a24a8;
+    }
+
+    .win-btn-highlight:active {
+      background: #000060;
+      color: #ffffff;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--win-ink);
+    }
+
+    .form-range {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--win-muted);
+      font-family: var(--font-mono);
+    }
+
+    .win-input {
+      width: 100%;
+      padding: 5px 8px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--win-ink);
+      background: #ffffff;
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-shadow);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      outline: none;
+    }
+
+    .win-input:focus {
+      outline: 2px solid var(--win-navy);
+      outline-offset: -2px;
+    }
+
+    .form-error {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--win-red);
+      min-height: 16px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .modal-actions .win-btn {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    /* 手機版（窄螢幕或觸控裝置）：滿版直向佈局，上方螢幕自動撐大、下方按鍵貼底 */
+    @media (max-width: 540px), (hover: none) and (pointer: coarse) {
+      html, body {
+        height: 100%;
+        min-height: 100%;
+        background: #9e9e9e;
+        overflow: hidden;
+      }
+
+      body {
+        align-items: stretch;
+        justify-content: center;
+        height: 100dvh;
+        min-height: 100dvh;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .game-shell {
+        height: 100%;
+        max-width: 440px;
+        align-items: stretch;
+        gap: 8px;
+        background: transparent;
+      }
+
+      .lcd {
+        flex: 1;
+        min-height: 0;
+        padding: 8px;
+      }
+
+      .lcd-header {
+        padding: 5px 8px;
+        margin-bottom: 6px;
+        gap: 6px;
+      }
+
+      .lcd-stats-group {
+        gap: 8px;
+      }
+
+      .led-display {
+        font-size: 16px;
+        min-width: 42px;
+      }
+
+      .lcd-actions-desktop {
+        display: none;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+
+      .tutorial-bar {
+        margin-bottom: 6px;
+        padding: 6px 8px;
+        gap: 4px;
+      }
+
+      .tutorial-title {
+        font-size: 13px;
+      }
+
+      .tutorial-text {
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .mobile-controls {
+        flex-shrink: 0;
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell" aria-label="掃雷遊戲">
+    <!-- 遊戲畫面 -->
+    <section class="lcd" aria-label="遊戲螢幕">
+      <div class="lcd-header">
+        <div class="lcd-stats-group">
+          <div class="lcd-stat">
+            <span class="lcd-stat-label">地雷</span>
+            <span id="minesVal" class="led-display">010</span>
+          </div>
+          <div class="lcd-stat">
+            <span class="lcd-stat-label">時間</span>
+            <span id="timeVal" class="led-display">000</span>
+          </div>
+        </div>
+
+        <div class="lcd-actions-desktop" aria-label="難度與音效設定">
+          <button class="win-btn" type="button" data-diff="tutorial" aria-pressed="false">教學</button>
+          <button class="win-btn" type="button" data-diff="easy" aria-pressed="true">初級</button>
+          <button class="win-btn" type="button" data-diff="medium" aria-pressed="false">中級</button>
+          <button class="win-btn" type="button" data-diff="hard" aria-pressed="false">高級</button>
+          <button class="win-btn" type="button" data-diff="custom" aria-pressed="false">自定義</button>
+          <button id="btnMuteDesktop" class="win-btn" type="button" aria-pressed="false" aria-label="切換靜音">音效：開</button>
+        </div>
+
+        <div class="lcd-stat">
+          <span class="lcd-stat-label">最佳</span>
+          <span id="bestVal" class="best-display">--</span>
+        </div>
+      </div>
+
+      <!-- 互動教學說明列（僅在教學關卡顯示） -->
+      <div id="tutorialBar" class="tutorial-bar hidden" aria-live="polite">
+        <div class="tutorial-bar-top">
+          <div class="tutorial-heading">
+            <span id="tutorialStepTag" class="tutorial-step-tag">步驟 1 / 6</span>
+            <span id="tutorialTitle" class="tutorial-title">翻開第一個安全格</span>
+          </div>
+          <div class="tutorial-bar-actions">
+            <button id="btnTutorialHint" class="win-btn win-btn-primary hidden" type="button">給我提示</button>
+            <button id="btnTutorialSkip" class="win-btn" type="button">跳過教學</button>
+          </div>
+        </div>
+        <p id="tutorialText" class="tutorial-text"></p>
+        <p id="tutorialFeedback" class="tutorial-feedback hidden"></p>
+      </div>
+
+      <div id="playStage" class="play-stage">
+        <canvas id="gameCanvas" width="320" height="320" aria-label="掃雷棋盤"></canvas>
+
+        <div id="resultBanner" class="result-banner hidden" role="status" aria-live="polite">
+          <div class="win-titlebar">
+            <span id="resultTitlebar">掃雷</span>
+          </div>
+          <div class="result-body">
+            <h1 id="overlayTitle" class="overlay-title">掃雷</h1>
+            <p id="overlayScore" class="overlay-score"></p>
+            <p id="overlayHint" class="overlay-hint">點擊再玩一局</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 電腦端提示 -->
+    <p class="kbd-hint">左鍵 翻開 · 右鍵 插旗 · 點擊已翻開數字 快速展開 · R 重來 · M 靜音</p>
+
+    <!-- 手機端按鍵區（僅在手機/觸控裝置顯示） -->
+    <section class="mobile-controls" aria-label="手機按鍵區">
+      <div class="soft-keys">
+        <button id="btnTutorialMobile" class="win-btn" type="button" data-diff="tutorial" aria-pressed="false">教學</button>
+        <button id="btnMuteMobile" class="win-btn" type="button" aria-pressed="false" aria-label="切換靜音">靜音</button>
+        <button id="btnVibrateMobile" class="win-btn" type="button" aria-pressed="false" aria-label="切換震動">取消震動</button>
+        <button id="btnReset" class="win-btn win-btn-danger" type="button">重來</button>
+      </div>
+
+      <div class="mode-keys" role="group" aria-label="操作模式切換">
+        <button id="btnModeReveal" class="win-btn btn-mode" type="button" aria-pressed="true">⛏ 翻開</button>
+        <button id="btnModeFlag" class="win-btn btn-mode" type="button" aria-pressed="false">⚑ 插旗</button>
+      </div>
+
+      <div class="diff-keys" role="group" aria-label="難度選擇">
+        <button class="win-btn btn-diff" type="button" data-diff="easy" aria-pressed="true">初級</button>
+        <button class="win-btn btn-diff" type="button" data-diff="medium" aria-pressed="false">中級</button>
+        <button class="win-btn btn-diff" type="button" data-diff="hard" aria-pressed="false">高級</button>
+        <button class="win-btn btn-diff" type="button" data-diff="custom" aria-pressed="false">自定義</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 開局新手詢問彈窗 -->
+  <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
+    <div class="win-modal win-modal-welcome">
+      <div class="win-titlebar">
+        <span id="welcomeModalTitle">歡迎來到掃雷</span>
+        <button id="btnWelcomeCloseX" class="modal-close-x" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="welcome-hero">
+          <div class="welcome-icon" aria-hidden="true">💣</div>
+          <div>
+            <p class="welcome-question">你之前玩過掃雷、知道怎麼玩嗎？</p>
+            <p class="welcome-desc">如果從來沒接觸過，推薦先玩 1 分鐘的互動教學關卡，手把手帶你上手！</p>
+          </div>
+        </div>
+
+        <ul class="welcome-list">
+          <li>一步步看懂「數字」與周圍 8 格的關係</li>
+          <li>親手練習翻開安全格、插旗標記地雷與快速展開</li>
+          <li>教學關卡踩雷不會失敗，完全沒有壓力</li>
+        </ul>
+
+        <div class="welcome-actions">
+          <button id="btnStartTutorial" class="win-btn win-btn-highlight" type="button">沒玩過 / 想學一下（進入教學關卡）</button>
+          <button id="btnSkipWelcome" class="win-btn" type="button">玩過了，直接開始遊戲</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定義棋盤與雷數對話框 -->
+  <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <form id="customForm" class="win-modal" novalidate>
+      <div class="win-titlebar">
+        <span id="customModalTitle">自定義棋盤</span>
+        <button id="btnCustomCloseX" class="modal-close-x" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <label class="form-row">
+          <span class="form-label">
+            <span>寬度（列數）</span>
+            <span class="form-range">範圍：5 – 30</span>
+          </span>
+          <input id="customColsInput" class="win-input" type="number" min="5" max="30" step="1" value="12" required>
+        </label>
+
+        <label class="form-row">
+          <span class="form-label">
+            <span>高度（行數）</span>
+            <span class="form-range">範圍：5 – 30</span>
+          </span>
+          <input id="customRowsInput" class="win-input" type="number" min="5" max="30" step="1" value="12" required>
+        </label>
+
+        <label class="form-row">
+          <span class="form-label">
+            <span>地雷數量</span>
+            <span id="customMinesRange" class="form-range">範圍：1 – 143</span>
+          </span>
+          <input id="customMinesInput" class="win-input" type="number" min="1" max="143" step="1" value="20" required>
+        </label>
+
+        <p id="customError" class="form-error" role="alert" aria-live="polite"></p>
+
+        <div class="modal-actions">
+          <button class="win-btn win-btn-primary" type="submit">開始遊戲</button>
+          <button id="btnCustomCancel" class="win-btn" type="button">取消</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // 1. 本機存檔模組 (localStorage)
+      // ==========================================
+      const BEST_KEY_PREFIX = 'minigame_minesweeper_best_';
+      const MUTE_STORAGE_KEY = 'minigame_minesweeper_muted';
+      const VIBRATE_STORAGE_KEY = 'minigame_minesweeper_vibrate_off';
+      const CUSTOM_STORAGE_KEY = 'minigame_minesweeper_custom';
+
+      const Storage = {
+        getBestTime(key) {
+          try {
+            const raw = localStorage.getItem(BEST_KEY_PREFIX + key);
+            const parsed = parseInt(raw, 10);
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+          } catch {
+            return null;
+          }
+        },
+        setBestTime(key, seconds) {
+          try {
+            localStorage.setItem(BEST_KEY_PREFIX + key, String(seconds));
+          } catch {
+            // 忽略受限環境寫入例外
+          }
+        },
+        getMuted() {
+          try {
+            return localStorage.getItem(MUTE_STORAGE_KEY) === '1';
+          } catch {
+            return false;
+          }
+        },
+        setMuted(muted) {
+          try {
+            localStorage.setItem(MUTE_STORAGE_KEY, muted ? '1' : '0');
+          } catch {
+            // 忽略受限環境寫入例外
+          }
+        },
+        getVibrateDisabled() {
+          try {
+            return localStorage.getItem(VIBRATE_STORAGE_KEY) === '1';
+          } catch {
+            return false;
+          }
+        },
+        setVibrateDisabled(disabled) {
+          try {
+            localStorage.setItem(VIBRATE_STORAGE_KEY, disabled ? '1' : '0');
+          } catch {
+            // 忽略受限環境寫入例外
+          }
+        },
+        getCustomConfig() {
+          try {
+            const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (
+              parsed &&
+              Number.isInteger(parsed.cols) &&
+              Number.isInteger(parsed.rows) &&
+              Number.isInteger(parsed.mines)
+            ) {
+              return parsed;
+            }
+            return null;
+          } catch {
+            return null;
+          }
+        },
+        setCustomConfig(cfg) {
+          try {
+            localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(cfg));
+          } catch {
+            // 忽略受限環境寫入例外
+          }
+        }
+      };
+
+      // ==========================================
+      // 1.5 電子合成音效模組 (Web Audio API)
+      // ==========================================
+      const Sound = (() => {
+        let ctx = null;
+        let muted = Storage.getMuted();
+
+        function ensureContext() {
+          try {
+            if (!ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              ctx = new AudioCtx();
+            }
+            if (ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+            return ctx;
+          } catch {
+            return null;
+          }
+        }
+
+        function playTone(freq, startOffset, duration, type = 'square', peakGain = 0.08) {
+          if (muted) return;
+          const audio = ensureContext();
+          if (!audio) return;
+          try {
+            const now = audio.currentTime + startOffset;
+            const osc = audio.createOscillator();
+            const gain = audio.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peakGain, now + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(audio.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.01);
+          } catch {
+            // 忽略音效播放例外
+          }
+        }
+
+        return {
+          isMuted() {
+            return muted;
+          },
+          setMuted(nextMuted) {
+            muted = Boolean(nextMuted);
+            Storage.setMuted(muted);
+          },
+          playReveal() {
+            playTone(540, 0, 0.035, 'square', 0.055);
+          },
+          playCascade() {
+            playTone(523.25, 0, 0.045, 'square', 0.07);
+            playTone(698.46, 0.04, 0.06, 'square', 0.07);
+          },
+          playFlag() {
+            playTone(740, 0, 0.04, 'triangle', 0.1);
+          },
+          playNudge() {
+            playTone(260, 0, 0.07, 'triangle', 0.08);
+          },
+          playWin() {
+            playTone(523.25, 0, 0.07, 'square', 0.09);
+            playTone(659.25, 0.07, 0.07, 'square', 0.09);
+            playTone(783.99, 0.14, 0.07, 'square', 0.09);
+            playTone(1046.5, 0.21, 0.18, 'square', 0.1);
+          },
+          playBoom() {
+            playTone(190, 0, 0.11, 'sawtooth', 0.12);
+            playTone(130, 0.08, 0.14, 'sawtooth', 0.11);
+            playTone(82, 0.18, 0.22, 'sawtooth', 0.1);
+          }
+        };
+      })();
+
+      // ==========================================
+      // 2. 遊戲核心設定與經典 Windows 配色
+      // ==========================================
+      const MIN_DIM = 5;
+      const MAX_DIM = 30;
+      const MIN_MINES = 1;
+
+      const DIFFS = {
+        easy:   { desktopCols: 9,  desktopRows: 9,  mobileCols: 9,  mobileRows: 9,  mines: 10 },
+        medium: { desktopCols: 16, desktopRows: 16, mobileCols: 16, mobileRows: 16, mines: 40 },
+        hard:   { desktopCols: 30, desktopRows: 16, mobileCols: 16, mobileRows: 30, mines: 99 }
+      };
+
+      // 精心設計的 6×6 固定教學棋盤（4 顆雷，100% 純邏輯無需猜測）
+      const TUTORIAL_BOARD = {
+        cols: 6,
+        rows: 6,
+        mines: [
+          [0, 5],
+          [4, 1],
+          [4, 5],
+          [5, 3]
+        ]
+      };
+
+      // 經典 Windows 95/XP 掃雷配色
+      const COLORS = {
+        revealedBg: '#c0c0c0',
+        gridLine: '#808080',
+        tileFill: '#c0c0c0',
+        tileLight: '#ffffff',
+        tileDark: '#808080',
+        mineBody: '#000000',
+        mineShine: '#ffffff',
+        explodedBg: '#ff0000',
+        flagRed: '#ff0000',
+        flagPole: '#000000',
+        wrongCross: '#ff0000'
+      };
+
+      // 經典 Windows 掃雷數字 1–8 標準配色
+      const NUMBER_COLORS = [
+        '',
+        '#0000ff', // 1 藍
+        '#008000', // 2 綠
+        '#ff0000', // 3 紅
+        '#000080', // 4 深藍
+        '#800000', // 5 栗紅
+        '#008080', // 6 青
+        '#000000', // 7 黑
+        '#808080'  // 8 灰
+      ];
+
+      const playStage = document.getElementById('playStage');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const minesEl = document.getElementById('minesVal');
+      const timeEl = document.getElementById('timeVal');
+      const bestEl = document.getElementById('bestVal');
+      const resultBanner = document.getElementById('resultBanner');
+      const resultTitlebar = document.getElementById('resultTitlebar');
+      const overlayTitleEl = document.getElementById('overlayTitle');
+      const overlayScoreEl = document.getElementById('overlayScore');
+      const overlayHintEl = document.getElementById('overlayHint');
+
+      // 教學介面元素
+      const tutorialBar = document.getElementById('tutorialBar');
+      const tutorialStepTag = document.getElementById('tutorialStepTag');
+      const tutorialTitleEl = document.getElementById('tutorialTitle');
+      const tutorialTextEl = document.getElementById('tutorialText');
+      const tutorialFeedbackEl = document.getElementById('tutorialFeedback');
+      const btnTutorialHint = document.getElementById('btnTutorialHint');
+      const btnTutorialSkip = document.getElementById('btnTutorialSkip');
+
+      // 開局歡迎彈窗元素
+      const welcomeModal = document.getElementById('welcomeModal');
+      const btnStartTutorial = document.getElementById('btnStartTutorial');
+      const btnSkipWelcome = document.getElementById('btnSkipWelcome');
+      const btnWelcomeCloseX = document.getElementById('btnWelcomeCloseX');
+
+      const btnMuteDesktop = document.getElementById('btnMuteDesktop');
+      const btnMuteMobile = document.getElementById('btnMuteMobile');
+      const btnVibrateMobile = document.getElementById('btnVibrateMobile');
+      const btnReset = document.getElementById('btnReset');
+      const btnModeReveal = document.getElementById('btnModeReveal');
+      const btnModeFlag = document.getElementById('btnModeFlag');
+      const diffButtons = Array.from(document.querySelectorAll('[data-diff]'));
+      const mobileQuery = window.matchMedia('(max-width: 540px), (hover: none) and (pointer: coarse)');
+
+      // 自定義彈窗元素
+      const customModal = document.getElementById('customModal');
+      const customForm = document.getElementById('customForm');
+      const customColsInput = document.getElementById('customColsInput');
+      const customRowsInput = document.getElementById('customRowsInput');
+      const customMinesInput = document.getElementById('customMinesInput');
+      const customMinesRange = document.getElementById('customMinesRange');
+      const customError = document.getElementById('customError');
+      const btnCustomCancel = document.getElementById('btnCustomCancel');
+      const btnCustomCloseX = document.getElementById('btnCustomCloseX');
+
+      let customConfig = sanitizeCustomConfig(Storage.getCustomConfig() || { cols: 12, rows: 12, mines: 20 });
+      let difficulty = 'easy'; // 'tutorial' | 'easy' | 'medium' | 'hard' | 'custom'
+      let cols = 9;
+      let rows = 9;
+      let totalMines = 10;
+      let cellSize = 32;
+      let boardW = cols * cellSize;
+      let boardH = rows * cellSize;
+
+      let state = 'ready'; // 'ready' | 'playing' | 'won' | 'lost'
+      let mobileMode = 'reveal'; // 'reveal' | 'flag'
+      let vibrateDisabled = Storage.getVibrateDisabled();
+
+      // 每個格子: { mine, revealed, flagged, count, exploded }
+      let grid = [];
+      let revealedCount = 0;
+      let flaggedCount = 0;
+      let elapsedSec = 0;
+      let timerId = null;
+
+      // 教學關卡狀態
+      let tutorialStep = 0;
+      let tutorialAnimId = null;
+      let tutorialHintTarget = null; // { target: [r,c], ref: [r,c] | null, action: 'reveal'|'flag' }
+      let tutorialWarnCell = null;   // { r, c, until }
+
+      function isTutorialMode() {
+        return difficulty === 'tutorial';
+      }
+
+      function getTutorialSteps() {
+        const isMobile = mobileQuery.matches;
+        const flagHow = isMobile
+          ? '點下方「⚑ 插旗」再點高亮格（或直接長按該格）'
+          : '對金色高亮格按<strong>滑鼠右鍵</strong>';
+        const clickHow = isMobile ? '點擊' : '左鍵點擊';
+
+        return [
+          {
+            title: '認識目標：翻開第一個安全格',
+            text: `歡迎來到掃雷！目標是翻開所有<strong>安全格</strong>、避開藏在底下的 <strong>4 顆地雷</strong>。開局第一格保證安全，請先${clickHow}<strong>金色閃爍的格子</strong>！`,
+            action: 'reveal',
+            target: [1, 1],
+            ref: null
+          },
+          {
+            title: '看懂數字，並插旗標記地雷',
+            text: `空白格代表周圍沒有雷，會自動展開一大片。<strong>數字代表它周圍 8 格（藍虛線框內）藏了幾顆地雷</strong>。右上角藍框的 <strong>1</strong> 周圍只剩 1 格沒開，那格必定是地雷！請${flagHow}插上紅旗。`,
+            action: 'flag',
+            target: [0, 5],
+            ref: [1, 4]
+          },
+          {
+            title: '再練一次：找出第二顆必定地雷',
+            text: `太棒了！插旗後上方「地雷」計數器會減 1，也能防止誤點。再看藍框內的數字 <strong>1</strong>，它周圍 8 格也只剩 1 格未開，必定是地雷！請對金色高亮格<strong>插旗</strong>。`,
+            action: 'flag',
+            target: [4, 1],
+            ref: [3, 2]
+          },
+          {
+            title: '反向推理：找出必定安全的格子',
+            text: `關鍵技巧來了！看左邊藍框的數字 <strong>1</strong>，它旁邊已經有 <strong>1 支旗子</strong>，代表周圍地雷全找到了，剩下的格子<strong>100% 安全</strong>！請${clickHow}金色高亮格把它翻開。`,
+            action: 'revealOrChord',
+            target: [4, 0],
+            altChord: [3, 0],
+            ref: [3, 0]
+          },
+          {
+            title: '超省力技巧：點數字快速展開',
+            text: `剛翻開的數字 <strong>1</strong> 也已經碰到 1 支旗子了！它下方兩格都是安全的。試著直接${clickHow}<strong>金色框住的數字 1</strong>，就能一口氣把周圍所有安全格同時展開！`,
+            action: 'chord',
+            target: [4, 0],
+            ref: [4, 0]
+          },
+          {
+            title: '實戰演練：靠自己完成最後幾格！',
+            text: `你已經學會全部規則了！試著用剛才的推理翻開剩下的安全格（卡住可點右上角「給我提示」）。教學關卡裡就算不小心點到地雷也不會失敗，放心試試看！`,
+            action: 'free',
+            target: null,
+            ref: null
+          }
+        ];
+      }
+
+      function setTutorialFeedback(msg, isInfo = false) {
+        if (!msg) {
+          tutorialFeedbackEl.textContent = '';
+          tutorialFeedbackEl.classList.add('hidden');
+          tutorialFeedbackEl.classList.remove('is-info');
+        } else {
+          tutorialFeedbackEl.textContent = msg;
+          tutorialFeedbackEl.classList.toggle('is-info', Boolean(isInfo));
+          tutorialFeedbackEl.classList.remove('hidden');
+        }
+        syncBoardDimensions();
+        render();
+      }
+
+      function updateTutorialBarUI() {
+        if (!isTutorialMode()) {
+          tutorialBar.classList.add('hidden');
+          tutorialFeedbackEl.classList.add('hidden');
+          btnTutorialHint.classList.add('hidden');
+          return;
+        }
+        const steps = getTutorialSteps();
+        const current = steps[Math.min(tutorialStep, steps.length - 1)];
+        tutorialBar.classList.remove('hidden');
+        tutorialStepTag.textContent = `步驟 ${tutorialStep + 1} / ${steps.length}`;
+        tutorialTitleEl.textContent = current.title;
+        tutorialTextEl.innerHTML = current.text;
+        btnTutorialHint.classList.toggle('hidden', current.action !== 'free');
+      }
+
+      function stopTutorialAnimation() {
+        if (tutorialAnimId !== null) {
+          cancelAnimationFrame(tutorialAnimId);
+          tutorialAnimId = null;
+        }
+      }
+
+      function startTutorialAnimation() {
+        stopTutorialAnimation();
+        if (!isTutorialMode()) return;
+        const tick = () => {
+          if (!isTutorialMode() || state === 'won' || state === 'lost') {
+            tutorialAnimId = null;
+            return;
+          }
+          render();
+          tutorialAnimId = requestAnimationFrame(tick);
+        };
+        tutorialAnimId = requestAnimationFrame(tick);
+      }
+
+      function computeTutorialFreeHint() {
+        // 依序檢查 6×6 教學棋盤剩餘的明確邏輯步驟
+        if (!grid[0][5].flagged) {
+          return {
+            target: [0, 5],
+            ref: [1, 4],
+            action: 'flag',
+            msg: '提示：右上角藍框的數字 1 周圍只剩角落那一格未開，請先對它插旗標記地雷！'
+          };
+        }
+        if (!grid[4][1].flagged) {
+          return {
+            target: [4, 1],
+            ref: [3, 2],
+            action: 'flag',
+            msg: '提示：藍框的數字 1 周圍只剩左下方那一格未開，請先對它插旗標記地雷！'
+          };
+        }
+        if (!grid[5][2].revealed) {
+          return {
+            target: [5, 2],
+            ref: [5, 1],
+            action: 'reveal',
+            msg: '提示：看下方藍框的數字 1，它已經碰到左上方那支旗子了，所以它右邊的金色格一定是安全格，可以直接翻開！'
+          };
+        }
+        if (!grid[4][5].flagged) {
+          return {
+            target: [4, 5],
+            ref: [3, 4],
+            action: 'flag',
+            msg: '提示：看右側藍框的數字 1，它周圍只剩右下角那一格還沒翻開，那格一定是地雷，請對它插旗！'
+          };
+        }
+        if (!grid[5][3].flagged) {
+          return {
+            target: [5, 3],
+            ref: [4, 2],
+            action: 'flag',
+            msg: '提示：看藍框的數字 2，它左邊已經有 1 支旗子，周圍只剩右下角那 1 格未開，所以那格必定是第 2 顆地雷，請插旗！'
+          };
+        }
+        if (!grid[5][4].revealed || !grid[5][5].revealed) {
+          return {
+            target: !grid[5][4].revealed ? [5, 4] : [5, 5],
+            ref: [4, 4],
+            action: 'reveal',
+            msg: '提示：看藍框的數字 2，它周圍已經插滿 2 支旗子了！剩下的金色格都是安全格，直接翻開（或點數字 2 快速展開）就過關囉！'
+          };
+        }
+        return null;
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function sanitizeCustomConfig(raw) {
+        const c = clamp(Math.round(Number(raw.cols) || 12), MIN_DIM, MAX_DIM);
+        const r = clamp(Math.round(Number(raw.rows) || 12), MIN_DIM, MAX_DIM);
+        const maxM = c * r - 1;
+        const m = clamp(Math.round(Number(raw.mines) || 20), MIN_MINES, maxM);
+        return { cols: c, rows: r, mines: m };
+      }
+
+      function formatLed(value) {
+        const clamped = clamp(value, -99, 999);
+        if (clamped < 0) {
+          return '-' + String(Math.abs(clamped)).padStart(2, '0');
+        }
+        return String(clamped).padStart(3, '0');
+      }
+
+      function vibrate(pattern) {
+        if (vibrateDisabled) return;
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch {
+          // 忽略不支援震動的瀏覽器環境
+        }
+      }
+
+      function getBestStorageKey() {
+        if (difficulty === 'custom') {
+          return `custom_${customConfig.cols}x${customConfig.rows}_${customConfig.mines}`;
+        }
+        return difficulty;
+      }
+
+      function getDiffConfig() {
+        if (difficulty === 'tutorial') {
+          return {
+            cols: TUTORIAL_BOARD.cols,
+            rows: TUTORIAL_BOARD.rows,
+            mines: TUTORIAL_BOARD.mines.length
+          };
+        }
+        if (difficulty === 'custom') {
+          return {
+            cols: customConfig.cols,
+            rows: customConfig.rows,
+            mines: customConfig.mines
+          };
+        }
+        const cfg = DIFFS[difficulty];
+        const isMobile = mobileQuery.matches;
+        return {
+          cols: isMobile ? cfg.mobileCols : cfg.desktopCols,
+          rows: isMobile ? cfg.mobileRows : cfg.desktopRows,
+          mines: cfg.mines
+        };
+      }
+
+      function syncBoardDimensions() {
+        const availW = Math.max(150, playStage.clientWidth - 6);
+        const availH = Math.max(150, playStage.clientHeight - 6);
+        const maxCell = isTutorialMode() ? 68 : 64;
+        cellSize = Math.max(10, Math.min(maxCell, Math.floor(Math.min(availW / cols, availH / rows))));
+        boardW = cols * cellSize;
+        boardH = rows * cellSize;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.style.width = `${boardW}px`;
+        canvas.style.height = `${boardH}px`;
+        canvas.width = Math.round(boardW * dpr);
+        canvas.height = Math.round(boardH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerId = setInterval(() => {
+          if (state !== 'playing') return;
+          elapsedSec += 1;
+          timeEl.textContent = formatLed(elapsedSec);
+        }, 1000);
+      }
+
+      function setupTutorialBoard() {
+        for (const [mr, mc] of TUTORIAL_BOARD.mines) {
+          grid[mr][mc].mine = true;
+        }
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (grid[r][c].mine) continue;
+            let count = 0;
+            forEachNeighbor(r, c, (_nr, _nc, nb) => {
+              if (nb.mine) count += 1;
+            });
+            grid[r][c].count = count;
+          }
+        }
+      }
+
+      function initGame() {
+        stopTimer();
+        stopTutorialAnimation();
+
+        const cfg = getDiffConfig();
+        cols = cfg.cols;
+        rows = cfg.rows;
+        totalMines = clamp(cfg.mines, MIN_MINES, cols * rows - 1);
+
+        grid = Array.from({ length: rows }, () =>
+          Array.from({ length: cols }, () => ({
+            mine: false,
+            revealed: false,
+            flagged: false,
+            count: 0,
+            exploded: false
+          }))
+        );
+
+        revealedCount = 0;
+        flaggedCount = 0;
+        elapsedSec = 0;
+        state = 'ready';
+
+        tutorialStep = 0;
+        tutorialHintTarget = null;
+        tutorialWarnCell = null;
+
+        if (isTutorialMode()) {
+          setupTutorialBoard();
+          mobileMode = 'reveal';
+          updateModeUI();
+        }
+
+        updateTutorialBarUI();
+        tutorialFeedbackEl.textContent = '';
+        tutorialFeedbackEl.classList.add('hidden');
+
+        syncBoardDimensions();
+        updateHUD();
+        resultBanner.classList.add('hidden');
+        render();
+
+        if (isTutorialMode()) {
+          startTutorialAnimation();
+        }
+      }
+
+      function forEachNeighbor(r, c, fn) {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+              fn(nr, nc, grid[nr][nc]);
+            }
+          }
+        }
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      }
+
+      function buildNeighborTable() {
+        const table = new Array(rows * cols);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const list = [];
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr;
+                const nc = c + dc;
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                  list.push(nr * cols + nc);
+                }
+              }
+            }
+            table[r * cols + c] = list;
+          }
+        }
+        return table;
+      }
+
+      // 無猜邏輯求解器：結合單格推導、重疊集合約束消去、連通分量回溯與全局剩餘雷數驗證
+      function evaluateBoardSolvability(mines, counts, neighbors, startIdx) {
+        const totalCells = rows * cols;
+        const totalSafe = totalCells - totalMines;
+        const known = new Uint8Array(totalCells);
+        let revealedSafe = 0;
+        let flaggedTotal = 0;
+
+        const revealStack = [];
+        function markSafe(idx) {
+          if (known[idx] !== 0) return false;
+          known[idx] = 1;
+          revealedSafe += 1;
+          revealStack.push(idx);
+          while (revealStack.length > 0) {
+            const cur = revealStack.pop();
+            if (counts[cur] === 0) {
+              const nbs = neighbors[cur];
+              for (let i = 0; i < nbs.length; i++) {
+                const nb = nbs[i];
+                if (known[nb] === 0) {
+                  known[nb] = 1;
+                  revealedSafe += 1;
+                  revealStack.push(nb);
+                }
+              }
+            }
+          }
+          return true;
+        }
+
+        function markMine(idx) {
+          if (known[idx] !== 0) return false;
+          known[idx] = 2;
+          flaggedTotal += 1;
+          return true;
+        }
+
+        markSafe(startIdx);
+
+        while (revealedSafe < totalSafe) {
+          let progress = false;
+
+          const remGlobalMines = totalMines - flaggedTotal;
+          const remUnknown = totalCells - revealedSafe - flaggedTotal;
+          if (remGlobalMines === 0) {
+            for (let i = 0; i < totalCells; i++) {
+              if (known[i] === 0) markSafe(i);
+            }
+            break;
+          }
+          if (remGlobalMines === remUnknown) {
+            for (let i = 0; i < totalCells; i++) {
+              if (known[i] === 0) markMine(i);
+            }
+            break;
+          }
+
+          const constraints = [];
+          for (let i = 0; i < totalCells; i++) {
+            if (known[i] !== 1 || counts[i] === 0) continue;
+            const nbs = neighbors[i];
+            let fl = 0;
+            const unk = [];
+            for (let j = 0; j < nbs.length; j++) {
+              const nb = nbs[j];
+              if (known[nb] === 2) fl += 1;
+              else if (known[nb] === 0) unk.push(nb);
+            }
+            if (unk.length === 0) continue;
+            const rem = counts[i] - fl;
+            if (rem === 0) {
+              for (let j = 0; j < unk.length; j++) {
+                if (markSafe(unk[j])) progress = true;
+              }
+            } else if (rem === unk.length) {
+              for (let j = 0; j < unk.length; j++) {
+                if (markMine(unk[j])) progress = true;
+              }
+            } else {
+              constraints.push({ cells: unk, rem });
+            }
+          }
+          if (progress) continue;
+          if (constraints.length === 0) break;
+
+          const cLen = constraints.length;
+          for (let i = 0; i < cLen; i++) {
+            const a = constraints[i];
+            for (let j = i + 1; j < cLen; j++) {
+              const b = constraints[j];
+              let hasOverlap = false;
+              for (let x = 0; x < a.cells.length; x++) {
+                if (b.cells.includes(a.cells[x])) {
+                  hasOverlap = true;
+                  break;
+                }
+              }
+              if (!hasOverlap) continue;
+
+              const onlyA = [];
+              for (let x = 0; x < a.cells.length; x++) {
+                if (!b.cells.includes(a.cells[x])) onlyA.push(a.cells[x]);
+              }
+              const onlyB = [];
+              for (let x = 0; x < b.cells.length; x++) {
+                if (!a.cells.includes(b.cells[x])) onlyB.push(b.cells[x]);
+              }
+
+              if (a.rem - b.rem === onlyA.length) {
+                for (let x = 0; x < onlyA.length; x++) {
+                  if (markMine(onlyA[x])) progress = true;
+                }
+                for (let x = 0; x < onlyB.length; x++) {
+                  if (markSafe(onlyB[x])) progress = true;
+                }
+              } else if (b.rem - a.rem === onlyB.length) {
+                for (let x = 0; x < onlyB.length; x++) {
+                  if (markMine(onlyB[x])) progress = true;
+                }
+                for (let x = 0; x < onlyA.length; x++) {
+                  if (markSafe(onlyA[x])) progress = true;
+                }
+              }
+            }
+          }
+          if (progress) continue;
+
+          const cellToConstraints = new Map();
+          for (let ci = 0; ci < cLen; ci++) {
+            const cells = constraints[ci].cells;
+            for (let k = 0; k < cells.length; k++) {
+              const cellIdx = cells[k];
+              let list = cellToConstraints.get(cellIdx);
+              if (!list) {
+                list = [];
+                cellToConstraints.set(cellIdx, list);
+              }
+              list.push(ci);
+            }
+          }
+
+          const visitedCells = new Set();
+          const visitedCons = new Uint8Array(cLen);
+          let allComponentsSolved = true;
+          let minFrontierMinesSum = 0;
+          let maxFrontierMinesSum = 0;
+
+          for (const startCell of cellToConstraints.keys()) {
+            if (visitedCells.has(startCell)) continue;
+            const compCells = [];
+            const compCons = [];
+            const queue = [startCell];
+            visitedCells.add(startCell);
+
+            while (queue.length > 0) {
+              const u = queue.pop();
+              compCells.push(u);
+              const adjCons = cellToConstraints.get(u);
+              for (let aIdx = 0; aIdx < adjCons.length; aIdx++) {
+                const ci = adjCons[aIdx];
+                if (visitedCons[ci]) continue;
+                visitedCons[ci] = 1;
+                compCons.push(constraints[ci]);
+                const cCells = constraints[ci].cells;
+                for (let k = 0; k < cCells.length; k++) {
+                  if (!visitedCells.has(cCells[k])) {
+                    visitedCells.add(cCells[k]);
+                    queue.push(cCells[k]);
+                  }
+                }
+              }
+            }
+
+            if (compCells.length > 18) {
+              allComponentsSolved = false;
+              continue;
+            }
+
+            const nVars = compCells.length;
+            const varIndex = new Map();
+            for (let k = 0; k < nVars; k++) varIndex.set(compCells[k], k);
+
+            const nCons = compCons.length;
+            const conTarget = new Int16Array(nCons);
+            const conAssignedMines = new Int16Array(nCons);
+            const conUnassigned = new Int16Array(nCons);
+            const varCons = Array.from({ length: nVars }, () => []);
+
+            for (let ci = 0; ci < nCons; ci++) {
+              conTarget[ci] = compCons[ci].rem;
+              const cCells = compCons[ci].cells;
+              conUnassigned[ci] = cCells.length;
+              for (let k = 0; k < cCells.length; k++) {
+                varCons[varIndex.get(cCells[k])].push(ci);
+              }
+            }
+
+            const assign = new Uint8Array(nVars);
+            const canBeSafe = new Uint8Array(nVars);
+            const canBeMine = new Uint8Array(nVars);
+            let solutions = 0;
+            let compMin = Infinity;
+            let compMax = -1;
+            let searchNodes = 0;
+            const MAX_SEARCH_NODES = 6000;
+            let aborted = false;
+
+            function dfs(vIdx, minesUsed) {
+              if (aborted) return;
+              searchNodes += 1;
+              if (searchNodes > MAX_SEARCH_NODES) {
+                aborted = true;
+                return;
+              }
+              if (minesUsed > remGlobalMines) return;
+
+              if (vIdx === nVars) {
+                solutions += 1;
+                if (minesUsed < compMin) compMin = minesUsed;
+                if (minesUsed > compMax) compMax = minesUsed;
+                for (let k = 0; k < nVars; k++) {
+                  if (assign[k] === 1) canBeMine[k] = 1;
+                  else canBeSafe[k] = 1;
+                }
+                return;
+              }
+
+              const related = varCons[vIdx];
+              for (let val = 0; val <= 1; val++) {
+                let valid = true;
+                for (let i = 0; i < related.length; i++) {
+                  const ci = related[i];
+                  const nextMines = conAssignedMines[ci] + val;
+                  const nextUnassigned = conUnassigned[ci] - 1;
+                  if (nextMines > conTarget[ci] || nextMines + nextUnassigned < conTarget[ci]) {
+                    valid = false;
+                    break;
+                  }
+                }
+                if (!valid) continue;
+
+                assign[vIdx] = val;
+                for (let i = 0; i < related.length; i++) {
+                  const ci = related[i];
+                  conAssignedMines[ci] += val;
+                  conUnassigned[ci] -= 1;
+                }
+                dfs(vIdx + 1, minesUsed + val);
+                for (let i = 0; i < related.length; i++) {
+                  const ci = related[i];
+                  conAssignedMines[ci] -= val;
+                  conUnassigned[ci] += 1;
+                }
+              }
+            }
+
+            dfs(0, 0);
+
+            if (aborted || solutions === 0) {
+              allComponentsSolved = false;
+              continue;
+            }
+
+            minFrontierMinesSum += compMin;
+            maxFrontierMinesSum += compMax;
+
+            for (let k = 0; k < nVars; k++) {
+              if (canBeSafe[k] && !canBeMine[k]) {
+                if (markSafe(compCells[k])) progress = true;
+              } else if (canBeMine[k] && !canBeSafe[k]) {
+                if (markMine(compCells[k])) progress = true;
+              }
+            }
+          }
+
+          if (!progress && allComponentsSolved) {
+            const outsideCells = [];
+            for (let i = 0; i < totalCells; i++) {
+              if (known[i] === 0 && !cellToConstraints.has(i)) {
+                outsideCells.push(i);
+              }
+            }
+            if (outsideCells.length > 0) {
+              if (remGlobalMines === minFrontierMinesSum) {
+                for (let i = 0; i < outsideCells.length; i++) {
+                  if (markSafe(outsideCells[i])) progress = true;
+                }
+              } else if (remGlobalMines - maxFrontierMinesSum === outsideCells.length) {
+                for (let i = 0; i < outsideCells.length; i++) {
+                  if (markMine(outsideCells[i])) progress = true;
+                }
+              }
+            }
+          }
+
+          if (!progress) break;
+        }
+
+        return {
+          solvable: revealedSafe === totalSafe,
+          solvedSafe: revealedSafe
+        };
+      }
+
+      function placeMines(safeR, safeC) {
+        const totalCells = rows * cols;
+        const startIdx = safeR * cols + safeC;
+        const neighbors = buildNeighborTable();
+
+        const outerBase = [];
+        const neighborBase = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            if (idx === startIdx) continue;
+            if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) {
+              neighborBase.push(idx);
+            } else {
+              outerBase.push(idx);
+            }
+          }
+        }
+
+        const startTime = performance.now();
+        const MAX_ATTEMPTS = 400;
+        const TIME_BUDGET_MS = 280;
+
+        let bestMines = null;
+        let bestCounts = null;
+        let bestSolved = -1;
+
+        for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+          if (attempt > 0 && performance.now() - startTime > TIME_BUDGET_MS) break;
+
+          const outer = outerBase.slice();
+          const near = neighborBase.slice();
+          shuffle(outer);
+          shuffle(near);
+
+          const mines = new Uint8Array(totalCells);
+          let placed = 0;
+          for (let i = 0; i < outer.length && placed < totalMines; i++) {
+            mines[outer[i]] = 1;
+            placed += 1;
+          }
+          for (let i = 0; i < near.length && placed < totalMines; i++) {
+            mines[near[i]] = 1;
+            placed += 1;
+          }
+
+          const counts = new Uint8Array(totalCells);
+          for (let i = 0; i < totalCells; i++) {
+            if (mines[i]) continue;
+            const nbs = neighbors[i];
+            let n = 0;
+            for (let j = 0; j < nbs.length; j++) {
+              if (mines[nbs[j]]) n += 1;
+            }
+            counts[i] = n;
+          }
+
+          const evalRes = evaluateBoardSolvability(mines, counts, neighbors, startIdx);
+          if (evalRes.solvable) {
+            bestMines = mines;
+            bestCounts = counts;
+            break;
+          }
+          if (evalRes.solvedSafe > bestSolved) {
+            bestSolved = evalRes.solvedSafe;
+            bestMines = mines;
+            bestCounts = counts;
+          }
+        }
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            grid[r][c].mine = bestMines[idx] === 1;
+            grid[r][c].count = bestCounts[idx];
+          }
+        }
+      }
+
+      // 教學關卡步驟檢查與防呆引導
+      function checkTutorialActionAllowed(type, r, c) {
+        if (!isTutorialMode()) return true;
+        const steps = getTutorialSteps();
+        const step = steps[tutorialStep];
+        if (!step || step.action === 'free') return true;
+
+        const isMobile = mobileQuery.matches;
+        const [tr, tc] = step.target;
+
+        if (step.action === 'reveal') {
+          if (type === 'reveal' && r === tr && c === tc) return true;
+          Sound.playNudge();
+          setTutorialFeedback(
+            type === 'flag'
+              ? '這格是安全格喔！請直接翻開金色閃爍的那一格，不要插旗。'
+              : '請先點擊金色閃爍框起來的那一格試試看！'
+          );
+          return false;
+        }
+
+        if (step.action === 'flag') {
+          if (type === 'flag' && r === tr && c === tc) return true;
+          Sound.playNudge();
+          if (type === 'reveal' && r === tr && c === tc) {
+            setTutorialFeedback(
+              isMobile
+                ? '小心！這格是地雷喔～請先點下方「⚑ 插旗」再點它，或直接長按這格插旗！'
+                : '小心！這格是地雷喔～請按「滑鼠右鍵」插上紅旗標記，不要左鍵點開。'
+            );
+          } else {
+            setTutorialFeedback('請先對金色閃爍的那一格插旗標記喔！');
+          }
+          return false;
+        }
+
+        if (step.action === 'revealOrChord') {
+          const [ar, ac] = step.altChord;
+          if (type === 'reveal' && ((r === tr && c === tc) || (r === ar && c === ac))) return true;
+          Sound.playNudge();
+          setTutorialFeedback(
+            type === 'flag'
+              ? '這格是安全格喔！請把它翻開（不要插旗）。'
+              : '請點擊金色閃爍的安全格，或點擊藍框中的數字 1 來翻開它！'
+          );
+          return false;
+        }
+
+        if (step.action === 'chord') {
+          // 允許點數字 (4,0) 快速展開，或手動點 (5,0)/(5,1)
+          if (type === 'reveal' && ((r === tr && c === tc) || (r === 5 && (c === 0 || c === 1)))) {
+            return true;
+          }
+          Sound.playNudge();
+          setTutorialFeedback('試試看直接點擊金色框起來的數字 1，就能一口氣翻開它下方的安全格！');
+          return false;
+        }
+
+        return true;
+      }
+
+      function advanceTutorialIfReady() {
+        if (!isTutorialMode()) return;
+        const steps = getTutorialSteps();
+        const step = steps[tutorialStep];
+        if (!step || step.action === 'free') {
+          tutorialHintTarget = null;
+          setTutorialFeedback('');
+          return;
+        }
+
+        let completed = false;
+        if (step.action === 'reveal') {
+          completed = grid[step.target[0]][step.target[1]].revealed;
+        } else if (step.action === 'flag') {
+          completed = grid[step.target[0]][step.target[1]].flagged;
+        } else if (step.action === 'revealOrChord') {
+          completed = grid[step.target[0]][step.target[1]].revealed;
+        } else if (step.action === 'chord') {
+          completed = grid[5][0].revealed && grid[5][1].revealed;
+        }
+
+        if (completed) {
+          tutorialStep += 1;
+          tutorialHintTarget = null;
+          if (tutorialStep === 2 || tutorialStep === 3) {
+            // 手機端在完成插旗後自動切回翻開模式，避免新手忘記切換
+            if (tutorialStep === 3 && mobileQuery.matches && mobileMode === 'flag') {
+              mobileMode = 'reveal';
+              updateModeUI();
+            }
+          }
+          updateTutorialBarUI();
+          setTutorialFeedback('');
+        }
+      }
+
+      function handleTutorialSafeMineWarning(r, c) {
+        tutorialWarnCell = { r, c, until: performance.now() + 900 };
+        Sound.playNudge();
+        vibrate(40);
+        setTutorialFeedback('差一點！這格藏著地雷，教學關卡幫你擋住了～請看周圍的數字，試著對它插旗，或點「給我提示」。');
+      }
+
+      function revealCell(r, c) {
+        if (state === 'won' || state === 'lost') return;
+        if (!checkTutorialActionAllowed('reveal', r, c)) return;
+
+        const cell = grid[r][c];
+        if (cell.flagged) return;
+
+        // 點擊已翻開數字格：若周圍插旗數等於數字則快速展開（Chording）
+        if (cell.revealed) {
+          if (cell.count > 0 && state === 'playing') {
+            let adjFlags = 0;
+            forEachNeighbor(r, c, (_nr, _nc, nb) => {
+              if (nb.flagged) adjFlags += 1;
+            });
+            if (adjFlags === cell.count) {
+              let openedAny = false;
+              let hitMine = false;
+              let hitMinePos = null;
+              forEachNeighbor(r, c, (nr, nc, nb) => {
+                if (!nb.revealed && !nb.flagged) {
+                  if (nb.mine) {
+                    hitMine = true;
+                    hitMinePos = [nr, nc];
+                    if (!isTutorialMode()) {
+                      nb.exploded = true;
+                    }
+                  } else {
+                    openedAny = floodReveal(nr, nc) || openedAny;
+                  }
+                }
+              });
+              if (hitMine) {
+                if (isTutorialMode()) {
+                  handleTutorialSafeMineWarning(hitMinePos[0], hitMinePos[1]);
+                } else {
+                  triggerLoss();
+                }
+              } else if (openedAny) {
+                advanceTutorialIfReady();
+                if (!checkWin()) {
+                  Sound.playCascade();
+                }
+                render();
+              }
+            }
+          }
+          return;
+        }
+
+        if (state === 'ready') {
+          if (!isTutorialMode()) {
+            placeMines(r, c);
+          }
+          state = 'playing';
+          startTimer();
+        }
+
+        if (cell.mine) {
+          if (isTutorialMode()) {
+            handleTutorialSafeMineWarning(r, c);
+            return;
+          }
+          cell.exploded = true;
+          triggerLoss();
+          return;
+        }
+
+        const prevRevealed = revealedCount;
+        floodReveal(r, c);
+        const delta = revealedCount - prevRevealed;
+
+        advanceTutorialIfReady();
+        if (!checkWin()) {
+          if (delta > 1) Sound.playCascade();
+          else Sound.playReveal();
+        }
+        render();
+      }
+
+      function floodReveal(startR, startC) {
+        const stack = [[startR, startC]];
+        let opened = false;
+
+        while (stack.length > 0) {
+          const [r, c] = stack.pop();
+          const cell = grid[r][c];
+          if (cell.revealed || cell.flagged || cell.mine) continue;
+
+          cell.revealed = true;
+          revealedCount += 1;
+          opened = true;
+
+          if (cell.count === 0) {
+            forEachNeighbor(r, c, (nr, nc, nb) => {
+              if (!nb.revealed && !nb.flagged && !nb.mine) {
+                stack.push([nr, nc]);
+              }
+            });
+          }
+        }
+        return opened;
+      }
+
+      function toggleFlag(r, c) {
+        if (state === 'won' || state === 'lost') return;
+        if (!checkTutorialActionAllowed('flag', r, c)) return;
+
+        const cell = grid[r][c];
+        if (cell.revealed) return;
+
+        cell.flagged = !cell.flagged;
+        flaggedCount += cell.flagged ? 1 : -1;
+        Sound.playFlag();
+        vibrate(15);
+        updateHUD();
+        advanceTutorialIfReady();
+        render();
+      }
+
+      function checkWin() {
+        const safeTotal = cols * rows - totalMines;
+        if (revealedCount < safeTotal) return false;
+
+        state = 'won';
+        stopTimer();
+        stopTutorialAnimation();
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (grid[r][c].mine && !grid[r][c].flagged) {
+              grid[r][c].flagged = true;
+              flaggedCount += 1;
+            }
+          }
+        }
+
+        const finalTime = Math.max(1, elapsedSec);
+        elapsedSec = finalTime;
+
+        if (!isTutorialMode()) {
+          const bestKey = getBestStorageKey();
+          const prevBest = Storage.getBestTime(bestKey);
+          if (prevBest === null || finalTime < prevBest) {
+            Storage.setBestTime(bestKey, finalTime);
+          }
+        }
+
+        Sound.playWin();
+        vibrate([30, 30, 50]);
+        updateHUD();
+        showResult(true);
+        render();
+        return true;
+      }
+
+      function triggerLoss() {
+        state = 'lost';
+        stopTimer();
+        Sound.playBoom();
+        vibrate([80, 40, 120]);
+        showResult(false);
+        render();
+      }
+
+      function showResult(won) {
+        if (isTutorialMode() && won) {
+          resultTitlebar.textContent = '教學完成';
+          overlayTitleEl.textContent = '恭喜完成新手教學！';
+          overlayScoreEl.textContent = '你已經學會看數字、插旗與快速展開了，現在就來挑戰正式對局吧！';
+          overlayHintEl.textContent = '點擊開始「初級」正式遊戲';
+          resultBanner.classList.remove('hidden');
+          return;
+        }
+
+        resultTitlebar.textContent = '掃雷';
+        const best = Storage.getBestTime(getBestStorageKey());
+        const bestText = best !== null ? `${best} 秒` : '--';
+        overlayTitleEl.textContent = won ? '掃雷成功！' : '踩到地雷';
+        overlayScoreEl.textContent = won
+          ? `用時：${elapsedSec} 秒　最佳：${bestText}`
+          : `本次用時：${elapsedSec} 秒`;
+        overlayHintEl.textContent = mobileQuery.matches ? '點擊此處或按重來' : '點擊此處或按 R 再玩一局';
+        resultBanner.classList.remove('hidden');
+      }
+
+      // ==========================================
+      // 3. 開局歡迎彈窗 & 自定義棋盤彈窗邏輯
+      // ==========================================
+      function isWelcomeModalOpen() {
+        return !welcomeModal.classList.contains('hidden');
+      }
+
+      function closeWelcomeModal() {
+        welcomeModal.classList.add('hidden');
+      }
+
+      function startTutorialMode() {
+        closeWelcomeModal();
+        difficulty = 'tutorial';
+        updateDiffUI();
+        initGame();
+      }
+
+      function isCustomModalOpen() {
+        return !customModal.classList.contains('hidden');
+      }
+
+      function updateCustomMineBounds() {
+        const cVal = parseInt(customColsInput.value, 10);
+        const rVal = parseInt(customRowsInput.value, 10);
+        const validC = Number.isFinite(cVal) ? clamp(cVal, MIN_DIM, MAX_DIM) : MIN_DIM;
+        const validR = Number.isFinite(rVal) ? clamp(rVal, MIN_DIM, MAX_DIM) : MIN_DIM;
+        const maxMines = validC * validR - 1;
+        customMinesInput.max = String(maxMines);
+        customMinesRange.textContent = `範圍：${MIN_MINES} – ${maxMines}`;
+        return maxMines;
+      }
+
+      function openCustomModal() {
+        customColsInput.value = String(customConfig.cols);
+        customRowsInput.value = String(customConfig.rows);
+        customMinesInput.value = String(customConfig.mines);
+        customError.textContent = '';
+        updateCustomMineBounds();
+        customModal.classList.remove('hidden');
+        customColsInput.focus();
+        customColsInput.select();
+      }
+
+      function closeCustomModal() {
+        customModal.classList.add('hidden');
+        customError.textContent = '';
+      }
+
+      function handleCustomSubmit(e) {
+        e.preventDefault();
+        const c = Number(customColsInput.value);
+        const r = Number(customRowsInput.value);
+        const m = Number(customMinesInput.value);
+
+        if (!Number.isInteger(c) || c < MIN_DIM || c > MAX_DIM) {
+          customError.textContent = `寬度須為 ${MIN_DIM} 到 ${MAX_DIM} 之間的整數。`;
+          customColsInput.focus();
+          return;
+        }
+        if (!Number.isInteger(r) || r < MIN_DIM || r > MAX_DIM) {
+          customError.textContent = `高度須為 ${MIN_DIM} 到 ${MAX_DIM} 之間的整數。`;
+          customRowsInput.focus();
+          return;
+        }
+        const maxMines = c * r - 1;
+        if (!Number.isInteger(m) || m < MIN_MINES || m > maxMines) {
+          customError.textContent = `地雷數須為 ${MIN_MINES} 到 ${maxMines}（格數減一）之間的整數。`;
+          customMinesInput.focus();
+          return;
+        }
+
+        customConfig = { cols: c, rows: r, mines: m };
+        Storage.setCustomConfig(customConfig);
+        difficulty = 'custom';
+        updateDiffUI();
+        closeCustomModal();
+        initGame();
+      }
+
+      // ==========================================
+      // 4. 畫面繪製與介面同步
+      // ==========================================
+      function updateHUD() {
+        minesEl.textContent = formatLed(totalMines - flaggedCount);
+        timeEl.textContent = formatLed(elapsedSec);
+        if (isTutorialMode()) {
+          bestEl.textContent = '教學';
+        } else {
+          const best = Storage.getBestTime(getBestStorageKey());
+          bestEl.textContent = best !== null ? `${best}s` : '--';
+        }
+      }
+
+      function updateMuteUI() {
+        const isMuted = Sound.isMuted();
+        btnMuteDesktop.textContent = isMuted ? '音效：關' : '音效：開';
+        btnMuteDesktop.setAttribute('aria-pressed', String(isMuted));
+        btnMuteMobile.textContent = isMuted ? '取消靜音' : '靜音';
+        btnMuteMobile.setAttribute('aria-pressed', String(isMuted));
+      }
+
+      function toggleMute() {
+        Sound.setMuted(!Sound.isMuted());
+        updateMuteUI();
+      }
+
+      function updateVibrateUI() {
+        btnVibrateMobile.textContent = vibrateDisabled ? '開啟震動' : '取消震動';
+        btnVibrateMobile.setAttribute('aria-pressed', String(vibrateDisabled));
+      }
+
+      function toggleVibrate() {
+        vibrateDisabled = !vibrateDisabled;
+        Storage.setVibrateDisabled(vibrateDisabled);
+        updateVibrateUI();
+      }
+
+      function updateModeUI() {
+        btnModeReveal.setAttribute('aria-pressed', String(mobileMode === 'reveal'));
+        btnModeFlag.setAttribute('aria-pressed', String(mobileMode === 'flag'));
+      }
+
+      function updateDiffUI() {
+        diffButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.diff === difficulty));
+        });
+      }
+
+      function drawFlag(px, py, size) {
+        const cx = px + Math.floor(size * 0.54);
+        const top = py + Math.floor(size * 0.18);
+        const bot = py + Math.floor(size * 0.8);
+        const poleW = Math.max(1.5, Math.floor(size * 0.09));
+
+        ctx.fillStyle = COLORS.flagPole;
+        ctx.fillRect(cx - Math.floor(poleW / 2), top, poleW, bot - top);
+        const baseW = Math.max(6, Math.floor(size * 0.5));
+        const baseH = Math.max(2, Math.floor(size * 0.12));
+        ctx.fillRect(px + Math.floor((size - baseW) / 2), bot - baseH + 1, baseW, baseH);
+
+        ctx.fillStyle = COLORS.flagRed;
+        ctx.beginPath();
+        ctx.moveTo(cx, top);
+        ctx.lineTo(px + Math.floor(size * 0.18), top + Math.floor(size * 0.18));
+        ctx.lineTo(cx, top + Math.floor(size * 0.36));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawMine(px, py, size) {
+        const cx = px + size / 2;
+        const cy = py + size / 2;
+        const radius = Math.max(2.5, size * 0.24);
+        const spike = Math.max(1.5, size * 0.14);
+
+        ctx.fillStyle = COLORS.mineBody;
+        ctx.strokeStyle = COLORS.mineBody;
+        ctx.lineWidth = Math.max(1.2, size * 0.09);
+
+        ctx.beginPath();
+        ctx.moveTo(cx - radius - spike, cy);
+        ctx.lineTo(cx + radius + spike, cy);
+        ctx.moveTo(cx, cy - radius - spike);
+        ctx.lineTo(cx, cy + radius + spike);
+        const diag = (radius + spike * 0.6) * 0.72;
+        ctx.moveTo(cx - diag, cy - diag);
+        ctx.lineTo(cx + diag, cy + diag);
+        ctx.moveTo(cx + diag, cy - diag);
+        ctx.lineTo(cx - diag, cy + diag);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = COLORS.mineShine;
+        const dot = Math.max(1.5, size * 0.1);
+        ctx.fillRect(cx - radius * 0.45, cy - radius * 0.45, dot, dot);
+      }
+
+      function drawWrongFlagCross(px, py, size) {
+        const m = Math.max(2.5, size * 0.2);
+        ctx.strokeStyle = COLORS.wrongCross;
+        ctx.lineWidth = Math.max(1.8, size * 0.1);
+        ctx.beginPath();
+        ctx.moveTo(px + m, py + m);
+        ctx.lineTo(px + size - m, py + size - m);
+        ctx.moveTo(px + size - m, py + m);
+        ctx.lineTo(px + m, py + size - m);
+        ctx.stroke();
+      }
+
+      function drawTutorialOverlay() {
+        if (!isTutorialMode() || state === 'won' || state === 'lost') return;
+
+        const now = performance.now();
+        const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+        const steps = getTutorialSteps();
+        const step = steps[tutorialStep];
+        if (!step) return;
+
+        const refCell = step.action === 'free'
+          ? (tutorialHintTarget ? tutorialHintTarget.ref : null)
+          : step.ref;
+        const targetCell = step.action === 'free'
+          ? (tutorialHintTarget ? tutorialHintTarget.target : null)
+          : step.target;
+
+        // 繪製參考數字的 3×3 範圍虛線藍框（讓新手直覺看懂「周圍 8 格」）
+        if (refCell) {
+          const [rr, rc] = refCell;
+          const r0 = Math.max(0, rr - 1);
+          const c0 = Math.max(0, rc - 1);
+          const r1 = Math.min(rows - 1, rr + 1);
+          const c1 = Math.min(cols - 1, rc + 1);
+
+          const bx = c0 * cellSize + 1.5;
+          const by = r0 * cellSize + 1.5;
+          const bw = (c1 - c0 + 1) * cellSize - 3;
+          const bh = (r1 - r0 + 1) * cellSize - 3;
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 132, 208, 0.12)';
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeStyle = '#0050b3';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 3]);
+          ctx.strokeRect(bx, by, bw, bh);
+          ctx.setLineDash([]);
+
+          // 參考數字格本身的實心藍框
+          ctx.strokeStyle = '#000080';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(rc * cellSize + 2, rr * cellSize + 2, cellSize - 4, cellSize - 4);
+          ctx.restore();
+        }
+
+        // 繪製目標操作格的金色閃爍框
+        if (targetCell) {
+          const [tr, tc] = targetCell;
+          const px = tc * cellSize;
+          const py = tr * cellSize;
+
+          ctx.save();
+          ctx.fillStyle = `rgba(255, 196, 0, ${0.18 + pulse * 0.2})`;
+          ctx.fillRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
+
+          ctx.strokeStyle = `rgba(217, 119, 6, ${0.75 + pulse * 0.25})`;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
+
+          // 若目標格尚未翻開，畫上明確的動作提示標籤（點 / 旗）
+          const actionKind = step.action === 'free'
+            ? (tutorialHintTarget ? tutorialHintTarget.action : 'reveal')
+            : step.action;
+          const badge = actionKind === 'flag' ? '⚑' : '點';
+          if (cellSize >= 26 && (!grid[tr][tc].revealed || actionKind === 'chord')) {
+            const label = actionKind === 'chord' ? '展開' : badge;
+            ctx.fillStyle = '#000080';
+            const tagW = Math.min(cellSize - 6, actionKind === 'chord' ? 30 : 20);
+            const tagH = 15;
+            const tx = px + cellSize - tagW - 3;
+            const ty = py + 3;
+            ctx.fillRect(tx, ty, tagW, tagH);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 10px "Segoe UI", "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, tx + tagW / 2, ty + tagH / 2 + 0.5);
+          }
+          ctx.restore();
+        }
+
+        // 教學自由練習防呆紅框警示
+        if (tutorialWarnCell) {
+          if (now < tutorialWarnCell.until) {
+            const { r, c } = tutorialWarnCell;
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 0, 0, 0.32)';
+            ctx.fillRect(c * cellSize + 1, r * cellSize + 1, cellSize - 2, cellSize - 2);
+            ctx.strokeStyle = '#d90000';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(c * cellSize + 2, r * cellSize + 2, cellSize - 4, cellSize - 4);
+            ctx.restore();
+          } else {
+            tutorialWarnCell = null;
+          }
+        }
+      }
+
+      function render() {
+        ctx.fillStyle = COLORS.revealedBg;
+        ctx.fillRect(0, 0, boardW, boardH);
+
+        const bevel = Math.max(1, Math.min(3, Math.floor(cellSize * 0.11)));
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = grid[r][c];
+            const px = c * cellSize;
+            const py = r * cellSize;
+
+            if (cell.revealed) {
+              ctx.fillStyle = COLORS.revealedBg;
+              ctx.fillRect(px, py, cellSize, cellSize);
+
+              ctx.fillStyle = COLORS.gridLine;
+              ctx.fillRect(px, py, cellSize, 1);
+              ctx.fillRect(px, py, 1, cellSize);
+
+              if (cell.count > 0) {
+                ctx.fillStyle = NUMBER_COLORS[cell.count] || '#000000';
+                ctx.font = `800 ${Math.max(9, Math.floor(cellSize * 0.64))}px "Segoe UI", ui-monospace, Menlo, Consolas, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(cell.count), px + cellSize / 2 + 0.5, py + cellSize / 2 + 1);
+              }
+            } else {
+              if (state === 'lost' && cell.mine) {
+                ctx.fillStyle = cell.exploded ? COLORS.explodedBg : COLORS.revealedBg;
+                ctx.fillRect(px, py, cellSize, cellSize);
+                ctx.fillStyle = COLORS.gridLine;
+                ctx.fillRect(px, py, cellSize, 1);
+                ctx.fillRect(px, py, 1, cellSize);
+                drawMine(px, py, cellSize);
+              } else if (state === 'lost' && cell.flagged && !cell.mine) {
+                ctx.fillStyle = COLORS.revealedBg;
+                ctx.fillRect(px, py, cellSize, cellSize);
+                ctx.fillStyle = COLORS.gridLine;
+                ctx.fillRect(px, py, cellSize, 1);
+                ctx.fillRect(px, py, 1, cellSize);
+                drawMine(px, py, cellSize);
+                drawWrongFlagCross(px, py, cellSize);
+              } else {
+                ctx.fillStyle = COLORS.tileFill;
+                ctx.fillRect(px, py, cellSize, cellSize);
+
+                ctx.fillStyle = COLORS.tileLight;
+                ctx.fillRect(px, py, cellSize, bevel);
+                ctx.fillRect(px, py, bevel, cellSize);
+
+                ctx.fillStyle = COLORS.tileDark;
+                ctx.fillRect(px, py + cellSize - bevel, cellSize, bevel);
+                ctx.fillRect(px + cellSize - bevel, py, bevel, cellSize);
+
+                if (cell.flagged) {
+                  drawFlag(px, py, cellSize);
+                }
+              }
+            }
+          }
+        }
+
+        drawTutorialOverlay();
+      }
+
+      // ==========================================
+      // 5. 輸入綁定（電腦滑鼠鍵盤 + 手機觸控長按/模式切換）
+      // ==========================================
+      function getCellFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const c = Math.floor(x / cellSize);
+        const r = Math.floor(y / cellSize);
+        if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
+        return { r, c };
+      }
+
+      let activePointer = null;
+      let longPressTimer = null;
+
+      function clearLongPress() {
+        if (longPressTimer !== null) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      }
+
+      canvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const hit = getCellFromEvent(e);
+        if (hit) toggleFlag(hit.r, hit.c);
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        const hit = getCellFromEvent(e);
+        if (!hit) return;
+
+        clearLongPress();
+        activePointer = {
+          id: e.pointerId,
+          r: hit.r,
+          c: hit.c,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false,
+          longPressFired: false,
+          isTouch: e.pointerType !== 'mouse'
+        };
+
+        if (activePointer.isTouch && mobileMode === 'reveal') {
+          longPressTimer = setTimeout(() => {
+            if (activePointer && !activePointer.moved) {
+              activePointer.longPressFired = true;
+              toggleFlag(activePointer.r, activePointer.c);
+            }
+          }, 320);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointer || e.pointerId !== activePointer.id) return;
+        const dx = Math.abs(e.clientX - activePointer.startX);
+        const dy = Math.abs(e.clientY - activePointer.startY);
+        if (dx > 10 || dy > 10) {
+          activePointer.moved = true;
+          clearLongPress();
+        }
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        if (!activePointer || e.pointerId !== activePointer.id) return;
+        clearLongPress();
+        const info = activePointer;
+        activePointer = null;
+
+        if (info.moved || info.longPressFired) return;
+        const hit = getCellFromEvent(e);
+        if (!hit || hit.r !== info.r || hit.c !== info.c) return;
+
+        const cell = grid[hit.r][hit.c];
+        if (info.isTouch && mobileMode === 'flag' && !cell.revealed) {
+          toggleFlag(hit.r, hit.c);
+        } else {
+          revealCell(hit.r, hit.c);
+        }
+      });
+
+      canvas.addEventListener('pointercancel', () => {
+        clearLongPress();
+        activePointer = null;
+      });
+
+      resultBanner.addEventListener('click', () => {
+        if (isTutorialMode() && state === 'won') {
+          difficulty = 'easy';
+          updateDiffUI();
+        }
+        initGame();
+      });
+
+      btnStartTutorial.addEventListener('click', startTutorialMode);
+      btnSkipWelcome.addEventListener('click', closeWelcomeModal);
+      btnWelcomeCloseX.addEventListener('click', closeWelcomeModal);
+
+      btnTutorialSkip.addEventListener('click', () => {
+        difficulty = 'easy';
+        updateDiffUI();
+        initGame();
+      });
+
+      btnTutorialHint.addEventListener('click', () => {
+        if (!isTutorialMode()) return;
+        const hint = computeTutorialFreeHint();
+        if (hint) {
+          tutorialHintTarget = { target: hint.target, ref: hint.ref, action: hint.action };
+          setTutorialFeedback(hint.msg, true);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (isWelcomeModalOpen()) {
+          if (e.code === 'Escape') {
+            e.preventDefault();
+            closeWelcomeModal();
+          }
+          return;
+        }
+        if (isCustomModalOpen()) {
+          if (e.code === 'Escape') {
+            e.preventDefault();
+            closeCustomModal();
+          }
+          return;
+        }
+        if (e.code === 'KeyR') {
+          e.preventDefault();
+          initGame();
+        } else if (e.code === 'KeyM') {
+          e.preventDefault();
+          toggleMute();
+        }
+      });
+
+      btnMuteDesktop.addEventListener('click', (e) => {
+        toggleMute();
+        e.currentTarget.blur();
+      });
+      btnMuteMobile.addEventListener('click', (e) => {
+        toggleMute();
+        e.currentTarget.blur();
+      });
+      btnVibrateMobile.addEventListener('click', (e) => {
+        toggleVibrate();
+        e.currentTarget.blur();
+      });
+      btnReset.addEventListener('click', () => initGame());
+
+      btnModeReveal.addEventListener('click', () => {
+        mobileMode = 'reveal';
+        updateModeUI();
+      });
+      btnModeFlag.addEventListener('click', () => {
+        mobileMode = 'flag';
+        updateModeUI();
+      });
+
+      diffButtons.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const nextDiff = btn.dataset.diff;
+          e.currentTarget.blur();
+          if (nextDiff === 'custom') {
+            openCustomModal();
+            return;
+          }
+          if (nextDiff === 'tutorial') {
+            startTutorialMode();
+            return;
+          }
+          if (!DIFFS[nextDiff]) return;
+          difficulty = nextDiff;
+          updateDiffUI();
+          initGame();
+        });
+      });
+
+      customColsInput.addEventListener('input', () => {
+        customError.textContent = '';
+        updateCustomMineBounds();
+      });
+      customRowsInput.addEventListener('input', () => {
+        customError.textContent = '';
+        updateCustomMineBounds();
+      });
+      customMinesInput.addEventListener('input', () => {
+        customError.textContent = '';
+      });
+      customForm.addEventListener('submit', handleCustomSubmit);
+      btnCustomCancel.addEventListener('click', closeCustomModal);
+      btnCustomCloseX.addEventListener('click', closeCustomModal);
+      customModal.addEventListener('click', (e) => {
+        if (e.target === customModal) closeCustomModal();
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const cfg = getDiffConfig();
+          if (isTutorialMode()) {
+            updateTutorialBarUI();
+          }
+          if (state === 'ready' && (cfg.cols !== cols || cfg.rows !== rows)) {
+            initGame();
+          } else {
+            syncBoardDimensions();
+            render();
+          }
+        }, 120);
+      });
+
+      if (mobileQuery.addEventListener) {
+        mobileQuery.addEventListener('change', () => {
+          if (isTutorialMode()) {
+            updateTutorialBarUI();
+          }
+          if (state === 'ready') {
+            initGame();
+          } else {
+            syncBoardDimensions();
+            render();
+          }
+        });
+      }
+
+      updateMuteUI();
+      updateVibrateUI();
+      updateModeUI();
+      updateDiffUI();
+      initGame();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1859 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>手機網頁互動與硬件感測測試中心</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --brand: #0284c7;
+      --brand-hover: #0369a1;
+      --brand-soft: #e0f2fe;
+      --brand-ink: #ffffff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro TC", "PingFang TC", "Microsoft JhengHei", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-4) var(--space-3);
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: var(--space-1) 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      padding: var(--space-3) 0 var(--space-1);
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .tab-btn:focus-visible,
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-4);
+    }
+
+    .env-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-4);
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .env-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .badge-err {
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .badge-neutral {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 768px) {
+      .header-inner {
+        padding: var(--space-4) var(--space-6) var(--space-3);
+      }
+      .container {
+        padding: var(--space-6);
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .card-api {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.12s, transform 0.08s, border-color 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-danger {
+      background: var(--err-bg);
+      border-color: #fca5a5;
+      color: var(--err);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fecaca;
+    }
+
+    .readout {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      font-size: 0.825rem;
+      color: var(--ink);
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: var(--space-2);
+    }
+
+    .kv-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+
+    .kv-label {
+      font-size: 0.72rem;
+      color: var(--subtle);
+      display: block;
+    }
+
+    .kv-val {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .status-line {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .status-line.error {
+      color: var(--err);
+    }
+
+    .status-line.ok {
+      color: var(--ok);
+    }
+
+    /* Interactive surfaces */
+    .touch-pad {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      background: radial-gradient(circle at center, #f8fafc 0%, #eef2f6 100%);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+    }
+
+    .card.touch-expanded {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      border-radius: 0;
+      border: none;
+      padding: var(--space-3) var(--space-4);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .card.touch-expanded .card-desc {
+      display: none;
+    }
+
+    .card.touch-expanded .touch-pad {
+      flex: 1;
+      height: auto;
+      min-height: 0;
+    }
+
+    .diag-box {
+      background: var(--warn-bg);
+      border: 1px solid #fcd34d;
+      color: var(--warn);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-3);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .ios-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.825rem;
+    }
+
+    .ios-switch-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    .stop-all-btn {
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(185, 28, 28, 0.12);
+    }
+
+    .touch-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: var(--subtle);
+      pointer-events: none;
+      text-align: center;
+      padding: var(--space-3);
+    }
+
+    /* Level bubble */
+    .level-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .level-circle {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-subtle);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .level-circle::before,
+    .level-circle::after {
+      content: "";
+      position: absolute;
+      background: var(--border);
+    }
+
+    .level-circle::before {
+      top: 50%;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+    }
+
+    .level-circle::after {
+      left: 50%;
+      top: 10%;
+      bottom: 10%;
+      width: 1px;
+    }
+
+    .level-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--brand);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+      transition: transform 0.05s linear;
+    }
+
+    /* Video & Audio */
+    .media-preview {
+      width: 100%;
+      max-height: 210px;
+      background: #0f172a;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      display: none;
+    }
+
+    .media-preview.active {
+      display: block;
+    }
+
+    .meter-bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      transition: width 0.06s linear;
+    }
+
+    .input-row {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      font: inherit;
+      font-size: 0.875rem;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      width: 100%;
+      font-size: 0.825rem;
+    }
+
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--brand);
+    }
+
+    .file-label {
+      cursor: pointer;
+    }
+
+    .file-label input[type="file"] {
+      display: none;
+    }
+
+    .captured-thumb {
+      max-width: 100%;
+      max-height: 160px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      display: none;
+      margin-top: var(--space-2);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="title-row">
+        <div>
+          <h1>手機網頁互動與硬件感測測試中心</h1>
+          <p class="subtitle">完整實測 HTML5 Web API 可操控之手機觸覺、感測器、鏡頭音訊、螢幕與無線外設能力</p>
+        </div>
+        <button type="button" class="btn btn-danger stop-all-btn" id="stopAllBtn">一鍵停止所有功能</button>
+      </div>
+      <nav class="filter-bar" aria-label="功能分類篩選">
+        <button type="button" class="tab-btn active" data-filter="all">全部模組 (10)</button>
+        <button type="button" class="tab-btn" data-filter="haptics">觸覺與多點觸控</button>
+        <button type="button" class="tab-btn" data-filter="sensors">陀螺儀與定位感測</button>
+        <button type="button" class="tab-btn" data-filter="media">相機、手電筒與語音</button>
+        <button type="button" class="tab-btn" data-filter="system">螢幕、電力與外設</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="env-banner">
+      <div>
+        <strong>目前執行環境檢測：</strong>
+        <span id="envNote">部分敏感硬件（相機、定位、藍牙、常亮鎖）需要 HTTPS 安全連線及獨立瀏覽器分頁授權。</span>
+      </div>
+      <div class="env-pills">
+        <span id="httpsBadge" class="badge badge-neutral">檢測連線中</span>
+        <span id="touchBadge" class="badge badge-neutral">檢測觸控中</span>
+        <span id="frameBadge" class="badge badge-neutral">檢測視窗模式</span>
+      </div>
+    </div>
+
+    <div class="grid" id="cardsGrid">
+      <!-- 1. 震動與觸覺回饋 -->
+      <section class="card" data-cat="haptics">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">1. 震動馬達與節奏控制</h2>
+            <div class="card-api">Vibration API · navigator.vibrate() &amp; iOS Switch Haptics</div>
+          </div>
+          <span id="vibSupport" class="badge badge-neutral">檢測中</span>
+        </div>
+        <p class="card-desc">控制手機線性馬達／轉子馬達產生震動序列（Android 原生支援；iPhone 則可透過下方 iOS 18+ 原生開關觸發 Taptic 觸覺回饋）。</p>
+        <div class="diag-box" id="vibDiag">正在檢測此裝置不震動的可能原因...</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" data-vib="200">明顯震動 (200ms)</button>
+          <button type="button" class="btn" data-vib="180,100,180">雙擊震動</button>
+          <button type="button" class="btn" data-vib="120,120,260,420,120,120,260">心跳節奏</button>
+          <button type="button" class="btn" data-vib="120,80,120,80,120,200,350,80,350,80,350,200,120,80,120,80,120">SOS 信號</button>
+          <button type="button" class="btn" data-vib="1000">長震 (1秒)</button>
+          <button type="button" class="btn btn-danger" id="vibStopBtn">停止</button>
+        </div>
+        <div class="input-row">
+          <input type="text" id="customVibInput" class="text-input" value="250,120,400,120,250" aria-label="自訂震動毫秒序列">
+          <button type="button" class="btn" id="customVibBtn">執行自訂序列</button>
+        </div>
+        <label class="ios-switch-row" for="iosHapticSwitch">
+          <span><strong>iPhone 專屬觸覺測試</strong>（iOS 17.4 / 18+ Safari 點擊切換可觸發 Taptic 微震）</span>
+          <input type="checkbox" id="iosHapticSwitch" switch>
+        </label>
+        <p class="status-line" id="vibStatus">狀態：等待點擊測試</p>
+      </section>
+
+      <!-- 2. 多點觸控、壓力與手勢畫布 -->
+      <section class="card" data-cat="haptics" id="touchCard">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">2. 多點觸控、壓力感應與雙指手勢</h2>
+            <div class="card-api">Touch Events &amp; Pointer Events API</div>
+          </div>
+          <div class="btn-row">
+            <span id="touchSupport" class="badge badge-neutral">檢測中</span>
+            <button type="button" class="btn btn-primary" id="expandTouchBtn">放大觸控範圍</button>
+          </div>
+        </div>
+        <p class="card-desc">即時讀取多根手指座標、觸控接觸面積半徑、按壓力度 (Force/Pressure)、雙指縮放距離與旋轉角度。</p>
+        <div class="touch-pad" id="touchPad">
+          <canvas id="touchCanvas"></canvas>
+          <div class="touch-hint" id="touchHint">請在此區域用單指或多指滑動、按壓、縮放旋轉</div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-item"><span class="kv-label">目前觸控點數</span><span class="kv-val" id="tpCount">0</span></div>
+          <div class="kv-item"><span class="kv-label">壓力 / 接觸半徑</span><span class="kv-val" id="tpForce">0 / 0px</span></div>
+          <div class="kv-item"><span class="kv-label">雙指距離變化</span><span class="kv-val" id="tpPinch">--</span></div>
+          <div class="kv-item"><span class="kv-label">雙指旋轉角度</span><span class="kv-val" id="tpRotate">--</span></div>
+        </div>
+      </section>
+
+      <!-- 3. 陀螺儀、三軸傾斜與電子羅盤 -->
+      <section class="card" data-cat="sensors">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">3. 陀螺儀水平儀與電子羅盤</h2>
+            <div class="card-api">DeviceOrientationEvent</div>
+          </div>
+          <span id="orientSupport" class="badge badge-neutral">檢測中</span>
+        </div>
+        <p class="card-desc">偵測手機空間三軸旋轉角：Alpha 指南針方位 (0–360°)、Beta 前後傾角、Gamma 左右傾角（iOS 13+ 需點擊按鈕授權）。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="startOrientBtn">啟動陀螺儀感測</button>
+          <button type="button" class="btn" id="stopOrientBtn" disabled>停止監聽</button>
+        </div>
+        <div class="level-wrap">
+          <div class="level-circle" aria-label="電子水平儀視覺指示">
+            <div class="level-dot" id="levelDot"></div>
+          </div>
+          <div class="kv-grid" style="flex: 1;">
+            <div class="kv-item"><span class="kv-label">Alpha 方位角</span><span class="kv-val" id="valAlpha">--</span></div>
+            <div class="kv-item"><span class="kv-label">Beta 前後傾</span><span class="kv-val" id="valBeta">--</span></div>
+            <div class="kv-item"><span class="kv-label">Gamma 左右傾</span><span class="kv-val" id="valGamma">--</span></div>
+          </div>
+        </div>
+        <p class="status-line" id="orientStatus">狀態：尚未啟動</p>
+      </section>
+
+      <!-- 4. 加速度計與搖一搖偵測 -->
+      <section class="card" data-cat="sensors">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">4. 三軸加速度計與「搖一搖」手勢</h2>
+            <div class="card-api">DeviceMotionEvent</div>
+          </div>
+          <span id="motionSupport" class="badge badge-neutral">檢測中</span>
+        </div>
+        <p class="card-desc">讀取手機線性加速度 (m/s²) 與重力向量，透過瞬間合成加速度峰值實現「搖晃手機觸發互動」效果。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="startMotionBtn">啟動加速度計</button>
+          <button type="button" class="btn" id="stopMotionBtn" disabled>停止監聽</button>
+          <button type="button" class="btn" id="resetShakeBtn">重置搖晃次數</button>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-item"><span class="kv-label">X / Y / Z 加速度</span><span class="kv-val" id="valAcc">--</span></div>
+          <div class="kv-item"><span class="kv-label">瞬間最大 G 力</span><span class="kv-val" id="valPeakAcc">0.0 m/s²</span></div>
+          <div class="kv-item"><span class="kv-label">搖一搖觸發次數</span><span class="kv-val" id="valShakeCount">0 次</span></div>
+        </div>
+        <p class="status-line" id="motionStatus">狀態：尚未啟動</p>
+      </section>
+
+      <!-- 5. GPS 衛星與網路定位 -->
+      <section class="card" data-cat="sensors">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">5. GPS 定位、海拔與移動速度</h2>
+            <div class="card-api">Geolocation API · navigator.geolocation</div>
+          </div>
+          <span id="geoSupport" class="badge badge-neutral">檢測中</span>
+        </div>
+        <p class="card-desc">存取手機 GPS 晶片與基地台定位，取得經緯度、誤差半徑、海拔高度以及移動時的行進速度與航向。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="geoOnceBtn">單次精準定位</button>
+          <button type="button" class="btn" id="geoWatchBtn">持續追蹤移動</button>
+          <button type="button" class="btn" id="geoStopBtn" disabled>停止追蹤</button>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-item"><span class="kv-label">緯度 / 經度</span><span class="kv-val" id="geoCoord">--</span></div>
+          <div class="kv-item"><span class="kv-label">精準度誤差</span><span class="kv-val" id="geoAcc">--</span></div>
+          <div class="kv-item"><span class="kv-label">海拔高度</span><span class="kv-val" id="geoAlt">--</span></div>
+          <div class="kv-item"><span class="kv-label">速度 / 航向</span><span class="kv-val" id="geoSpeed">--</span></div>
+        </div>
+        <p class="status-line" id="geoStatus">狀態：尚未請求定位權限</p>
+      </section>
+
+      <!-- 6. 前後鏡頭與手機補光燈(手電筒) -->
+      <section class="card" data-cat="media">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">6. 相機鏡頭切換、手電筒補光與原生拍攝</h2>
+            <div class="card-api">MediaDevices.getUserMedia &amp; Torch Constraint</div>
+          </div>
+          <span id="camSupport" class="badge badge-neutral">檢測中</span>
+        </div>
+        <p class="card-desc">開啟前後置鏡頭即時串流、控制後置 LED 閃光燈作為手電筒（支援之 Android 機型），或喚起系統原生相機拍照。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="camStartBtn">開啟後置鏡頭</button>
+          <button type="button" class="btn" id="camFlipBtn" disabled>切換前後鏡</button>
+          <button type="button" class="btn" id="torchBtn" disabled>切換手電筒 LED</button>
+          <button type="button" class="btn btn-danger" id="camStopBtn" disabled>關閉鏡頭</button>
+        </div>
+        <video id="camVideo" class="media-preview" autoplay playsinline muted></video>
+        <div class="input-row">
+          <label class="btn file-label">
+            喚起系統原生相機拍照 (Capture)
+            <input type="file" id="nativeCamInput" accept="image/*" capture="environment">
+          </label>
+          <span id="nativeFileInfo" class="status-line">尚未選取照片</span>
+        </div>
+        <img id="capturedThumb" class="captured-thumb" alt="原生相機拍攝預覽">
+        <p class="status-line" id="camStatus">狀態：鏡頭關閉中</p>
+      </section>
+
+      <!-- 7. 麥克風分貝計、揚聲器頻率合成與語音 -->
+      <section class="card" data-cat="media">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">7. 麥克風收音、揚聲器頻率測試與語音朗讀</h2>
+            <div class="card-api">Web Audio API &amp; Web Speech API</div>
+          </div>
+          <span id="audioSupport" class="badge badge-neutral">檢測中</span>
+        </div>
+        <p class="card-desc">即時分析麥克風環境音量、直接驅動手機喇叭發出指定赫茲聲波（測試低音振膜與高音），以及系統 TTS 語音合成。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="micToggleBtn">啟動麥克風音量計</button>
+          <button type="button" class="btn" id="toneToggleBtn">播放測試聲波</button>
+        </div>
+        <div class="readout">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.78rem;">
+            <span>麥克風即時輸入電平</span>
+            <span id="micLevelText" style="font-family:var(--mono);">0%</span>
+          </div>
+          <div class="meter-bar-track"><div class="meter-bar-fill" id="micMeter"></div></div>
+        </div>
+        <div class="range-wrap">
+          <label for="freqSlider">喇叭頻率：</label>
+          <input type="range" id="freqSlider" min="100" max="2000" step="10" value="440">
+          <span id="freqLabel" style="font-family:var(--mono);min-width:62px;">440 Hz</span>
+        </div>
+        <div class="input-row">
+          <input type="text" id="ttsInput" class="text-input" value="你好，這是手機瀏覽器語音合成互動測試。" aria-label="語音朗讀文字">
+          <button type="button" class="btn" id="ttsSpeakBtn">語音朗讀 (TTS)</button>
+        </div>
+        <p class="status-line" id="audioStatus">狀態：音訊模組待命中</p>
+      </section>
+
+      <!-- 8. 螢幕常亮鎖、全螢幕與顯示器規格 -->
+      <section class="card" data-cat="system">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">8. 螢幕常亮鎖、旋轉方向與面板規格</h2>
+            <div class="card-api">Screen Wake Lock · Fullscreen · Screen Orientation</div>
+          </div>
+          <span id="wakeSupport" class="badge badge-neutral">檢測中</span>
+        </div>
+        <p class="card-desc">防止閱讀或導航時手機螢幕自動變暗休眠 (Wake Lock)、切換沉浸式全螢幕，並檢測面板像素密度與廣色域能力。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="wakeToggleBtn">啟用螢幕常亮鎖</button>
+          <button type="button" class="btn" id="fullscreenBtn">切換全螢幕</button>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-item"><span class="kv-label">邏輯解析度 / DPR</span><span class="kv-val" id="scrRes">--</span></div>
+          <div class="kv-item"><span class="kv-label">螢幕方向角度</span><span class="kv-val" id="scrOrient">--</span></div>
+          <div class="kv-item"><span class="kv-label">P3 廣色域 / HDR</span><span class="kv-val" id="scrColor">--</span></div>
+          <div class="kv-item"><span class="kv-label">系統深淺色主題</span><span class="kv-val" id="scrTheme">--</span></div>
+        </div>
+        <p class="status-line" id="screenStatus">狀態：常亮鎖未啟用</p>
+      </section>
+
+      <!-- 9. 電池狀態、網路品質與運算核心 -->
+      <section class="card" data-cat="system">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">9. 電池電量、網路頻寬與硬件核心資訊</h2>
+            <div class="card-api">Battery Status · Network Information · Navigator</div>
+          </div>
+          <span id="sysSupport" class="badge badge-neutral">即時讀取</span>
+        </div>
+        <p class="card-desc">讀取手機電池百分比與充電狀態、行動網路制式/預估頻寬延遲、CPU 邏輯核心數及裝置記憶體等級。</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="refreshSysBtn">重新整理硬件狀態</button>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-item"><span class="kv-label">電池電量 / 充電</span><span class="kv-val" id="batVal">--</span></div>
+          <div class="kv-item"><span class="kv-label">網路類型 / 延遲</span><span class="kv-val" id="netVal">--</span></div>
+          <div class="kv-item"><span class="kv-label">CPU 邏輯核心數</span><span class="kv-val" id="cpuVal">--</span></div>
+          <div class="kv-item"><span class="kv-label">記憶體 / 環境光</span><span class="kv-val" id="memLightVal">--</span></div>
+        </div>
+        <p class="status-line" id="sysStatus">註：iOS/Firefox 為保護指紋隱私，部分電池與記憶體欄位不對網頁公開。</p>
+      </section>
+
+      <!-- 10. 生物辨識(FaceID/指紋)、藍牙、NFC 與剪貼簿 -->
+      <section class="card" data-cat="system">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">10. 生物辨識、藍牙、NFC 與系統剪貼簿</h2>
+            <div class="card-api">WebAuthn · Web Bluetooth · Web NFC · Clipboard</div>
+          </div>
+          <span id="extSupport" class="badge badge-neutral">多項檢測</span>
+        </div>
+        <p class="card-desc">測試手機平台生物辨識器 (Face ID / Touch ID / 指紋解鎖)、搜尋低功耗藍牙裝置、Android NFC 標籤掃描與剪貼簿讀寫。</p>
+        <div class="kv-grid">
+          <div class="kv-item"><span class="kv-label">生物辨識器 (WebAuthn)</span><span class="kv-val" id="capWebAuthn">檢測中</span></div>
+          <div class="kv-item"><span class="kv-label">Web Bluetooth 藍牙</span><span class="kv-val" id="capBle">檢測中</span></div>
+          <div class="kv-item"><span class="kv-label">Web NFC 讀寫</span><span class="kv-val" id="capNfc">檢測中</span></div>
+          <div class="kv-item"><span class="kv-label">聯絡人選擇器 API</span><span class="kv-val" id="capContacts">檢測中</span></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="bioTestBtn">喚起生物辨識驗證</button>
+          <button type="button" class="btn" id="bleScanBtn">搜尋藍牙外設</button>
+          <button type="button" class="btn" id="nfcScanBtn">啟動 NFC 感應</button>
+          <button type="button" class="btn" id="clipTestBtn">寫入剪貼簿測試</button>
+        </div>
+        <p class="status-line" id="extStatus">狀態：可點擊上方按鈕測試各系統介面喚起效果</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Helper for setting support badges
+      function setBadge(el, mode, text) {
+        el.className = 'badge ' + (
+          mode === 'ok' ? 'badge-ok' :
+          mode === 'warn' ? 'badge-warn' :
+          mode === 'err' ? 'badge-err' : 'badge-neutral'
+        );
+        el.textContent = text;
+      }
+
+      function setStatus(el, text, type) {
+        el.textContent = text;
+        el.className = 'status-line' + (type ? ' ' + type : '');
+      }
+
+      // Category Tab Filter
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const cards = document.querySelectorAll('.card');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tabBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          const filter = btn.getAttribute('data-filter');
+          cards.forEach(function (card) {
+            if (filter === 'all' || card.getAttribute('data-cat') === filter) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+          resizeTouchCanvas();
+        });
+      });
+
+      // Environment Diagnostics
+      const isSecure = window.isSecureContext;
+      const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      let inIframe = false;
+      try {
+        inIframe = window.self !== window.top;
+      } catch (e) {
+        inIframe = true;
+      }
+
+      setBadge(
+        document.getElementById('httpsBadge'),
+        isSecure ? 'ok' : 'warn',
+        isSecure ? '安全環境 (HTTPS)' : '非安全連線'
+      );
+      setBadge(
+        document.getElementById('touchBadge'),
+        hasTouch ? 'ok' : 'neutral',
+        hasTouch ? '觸控螢幕 (' + navigator.maxTouchPoints + ' 點)' : '滑鼠/鍵盤環境'
+      );
+      setBadge(
+        document.getElementById('frameBadge'),
+        inIframe ? 'warn' : 'ok',
+        inIframe ? '內嵌預覽視窗 (部分權限受限)' : '獨立瀏覽器視窗'
+      );
+
+      // ==========================================
+      // 1. Vibration API & Diagnostics
+      // ==========================================
+      const canVibrate = typeof navigator.vibrate === 'function';
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const vibSupport = document.getElementById('vibSupport');
+      const vibStatus = document.getElementById('vibStatus');
+      const vibDiag = document.getElementById('vibDiag');
+      setBadge(vibSupport, canVibrate ? 'ok' : 'warn', canVibrate ? (inIframe ? '內嵌受限' : '支援 API') : (isIOS ? 'iOS 僅支援開關觸覺' : '瀏覽器未開放'));
+
+      if (isIOS) {
+        vibDiag.textContent = '不震動原因：偵測到 iPhone / iPad。Apple 系統未開放網頁 navigator.vibrate()，因此上方按鈕不會震動；請改點下方「iPhone 專屬觸覺測試」開關（需 iOS 17.4 / 18+ Safari 且開啟系統觸覺回饋）。';
+      } else if (!canVibrate) {
+        vibDiag.textContent = '不震動原因：目前瀏覽器（如桌面電腦或部分內建瀏覽器）不支援 Vibration API，請改用 Android 手機 Chrome / Edge 開啟。';
+      } else if (inIframe) {
+        vibDiag.textContent = '不震動原因：您目前在「內嵌預覽視窗 (iframe)」中，Chrome / Android 安全機制會自動攔截內嵌視窗的震動指令！請點擊右上角 Download 下載 HTML 並用手機瀏覽器直接開啟即可震動。';
+      } else {
+        vibDiag.textContent = '環境檢測正常：支援震動 API。若點擊仍無震動，請檢查手機是否開啟「省電模式」、「勿擾／靜音模式」，或於系統設定關閉了「觸控震動強度」。';
+      }
+
+      function triggerVibration(pattern) {
+        if (!canVibrate) {
+          setStatus(vibStatus, isIOS ? 'iPhone 不支援 navigator.vibrate，請點擊上方「iPhone 專屬觸覺測試」開關。' : '此裝置瀏覽器不支援 navigator.vibrate。', 'error');
+          return;
+        }
+        try {
+          const ok = navigator.vibrate(pattern);
+          if (ok) {
+            const iframeHint = inIframe ? '（注意：預覽 iframe 可能會靜默攔截馬達訊號，下載後獨立開啟即可實際震動）' : '（若未感覺震動，請確認未開省電或勿擾模式）';
+            setStatus(vibStatus, '已發送震動指令：[' + (Array.isArray(pattern) ? pattern.join(', ') : pattern) + '] ms ' + iframeHint, inIframe ? '' : 'ok');
+          } else {
+            setStatus(vibStatus, '震動指令被瀏覽器攔截（若在預覽視窗內，請下載 HTML 至手機瀏覽器獨立開啟）。', 'error');
+          }
+        } catch (err) {
+          setStatus(vibStatus, '執行錯誤：' + err.message, 'error');
+        }
+      }
+
+      function stopVibration() {
+        if (canVibrate) {
+          try { navigator.vibrate(0); } catch (e) {}
+        }
+      }
+
+      document.querySelectorAll('[data-vib]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const raw = btn.getAttribute('data-vib').split(',').map(function (n) { return parseInt(n.trim(), 10); });
+          triggerVibration(raw.length === 1 ? raw[0] : raw);
+        });
+      });
+
+      document.getElementById('vibStopBtn').addEventListener('click', function () {
+        stopVibration();
+        setStatus(vibStatus, '已停止震動。', '');
+      });
+
+      document.getElementById('customVibBtn').addEventListener('click', function () {
+        const val = document.getElementById('customVibInput').value;
+        const arr = val.split(',').map(function (s) { return parseInt(s.trim(), 10); }).filter(function (n) { return !isNaN(n) && n >= 0 && n <= 5000; });
+        if (!arr.length) {
+          setStatus(vibStatus, '請輸入有效的毫秒數字（以逗號分隔，例如 250,120,400）。', 'error');
+          return;
+        }
+        triggerVibration(arr);
+      });
+
+      document.getElementById('iosHapticSwitch').addEventListener('change', function () {
+        setStatus(vibStatus, '已切換 iOS 觸覺開關（於 iOS 17.4 / 18+ Safari 且開啟「系統觸覺回饋」時會產生 Taptic 微震）。', 'ok');
+      });
+
+      // ==========================================
+      // 2. Multi-Touch, Force & Gesture Canvas
+      // ==========================================
+      const touchCard = document.getElementById('touchCard');
+      const expandTouchBtn = document.getElementById('expandTouchBtn');
+      const touchPad = document.getElementById('touchPad');
+      const touchCanvas = document.getElementById('touchCanvas');
+      const touchHint = document.getElementById('touchHint');
+      const ctx = touchCanvas.getContext('2d');
+      let touchExpanded = false;
+      setBadge(document.getElementById('touchSupport'), hasTouch ? 'ok' : 'neutral', hasTouch ? '支援多點觸控' : '相容指標模式');
+
+      function setTouchExpanded(expand) {
+        touchExpanded = expand;
+        touchCard.classList.toggle('touch-expanded', expand);
+        document.body.classList.toggle('no-scroll', expand);
+        expandTouchBtn.textContent = expand ? '縮小返回列表' : '放大觸控範圍';
+        expandTouchBtn.className = expand ? 'btn btn-danger' : 'btn btn-primary';
+        requestAnimationFrame(resizeTouchCanvas);
+      }
+
+      expandTouchBtn.addEventListener('click', function () {
+        setTouchExpanded(!touchExpanded);
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && touchExpanded) {
+          setTouchExpanded(false);
+        }
+      });
+
+      function resizeTouchCanvas() {
+        const rect = touchPad.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const dpr = window.devicePixelRatio || 1;
+          touchCanvas.width = rect.width * dpr;
+          touchCanvas.height = rect.height * dpr;
+          touchCanvas.style.width = rect.width + 'px';
+          touchCanvas.style.height = rect.height + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+      window.addEventListener('resize', resizeTouchCanvas);
+      resizeTouchCanvas();
+
+      const palette = ['#0284c7', '#db2777', '#16a34a', '#d97706', '#7c3aed'];
+      let initialPinchDist = null;
+      let initialPinchAngle = null;
+
+      function renderTouches(points) {
+        const rect = touchPad.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        touchHint.style.display = points.length ? 'none' : 'flex';
+        document.getElementById('tpCount').textContent = String(points.length);
+
+        if (points.length === 0) {
+          initialPinchDist = null;
+          initialPinchAngle = null;
+          return;
+        }
+
+        const p0 = points[0];
+        const forceText = (typeof p0.force === 'number' ? p0.force.toFixed(2) : '0.00');
+        const radiusText = (typeof p0.rx === 'number' && p0.rx > 0 ? Math.round(p0.rx) : 14) + 'px';
+        document.getElementById('tpForce').textContent = forceText + ' / ' + radiusText;
+
+        if (points.length >= 2) {
+          const dx = points[1].x - points[0].x;
+          const dy = points[1].y - points[0].y;
+          const dist = Math.hypot(dx, dy);
+          const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+          if (initialPinchDist === null) {
+            initialPinchDist = dist || 1;
+            initialPinchAngle = angle;
+          }
+          const scale = (dist / initialPinchDist).toFixed(2);
+          let rotDiff = angle - initialPinchAngle;
+          if (rotDiff > 180) rotDiff -= 360;
+          if (rotDiff < -180) rotDiff += 360;
+
+          document.getElementById('tpPinch').textContent = scale + 'x (' + Math.round(dist) + 'px)';
+          document.getElementById('tpRotate').textContent = rotDiff.toFixed(1) + '°';
+
+          ctx.beginPath();
+          ctx.moveTo(points[0].x, points[0].y);
+          ctx.lineTo(points[1].x, points[1].y);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        points.forEach(function (pt, idx) {
+          const color = palette[idx % palette.length];
+          const r = Math.max(18, (pt.rx || 18) + (pt.force || 0) * 18);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = color + '33';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = color;
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '12px sans-serif';
+          ctx.fillText('#' + (idx + 1) + ' (' + Math.round(pt.x) + ',' + Math.round(pt.y) + ')', pt.x + r + 6, pt.y + 4);
+        });
+      }
+
+      function handleTouchEvent(e) {
+        e.preventDefault();
+        const rect = touchPad.getBoundingClientRect();
+        const pts = [];
+        for (let i = 0; i < e.touches.length; i++) {
+          const t = e.touches[i];
+          pts.push({
+            x: t.clientX - rect.left,
+            y: t.clientY - rect.top,
+            force: t.force || 0,
+            rx: t.radiusX || 18
+          });
+        }
+        renderTouches(pts);
+      }
+
+      touchPad.addEventListener('touchstart', handleTouchEvent, { passive: false });
+      touchPad.addEventListener('touchmove', handleTouchEvent, { passive: false });
+      touchPad.addEventListener('touchend', handleTouchEvent, { passive: false });
+      touchPad.addEventListener('touchcancel', handleTouchEvent, { passive: false });
+
+      // Mouse fallback for desktop preview testing
+      let mouseDown = false;
+      touchPad.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch') return;
+        mouseDown = true;
+        const rect = touchPad.getBoundingClientRect();
+        renderTouches([{ x: e.clientX - rect.left, y: e.clientY - rect.top, force: e.pressure || 0.5, rx: 18 }]);
+      });
+      touchPad.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch' || !mouseDown) return;
+        const rect = touchPad.getBoundingClientRect();
+        renderTouches([{ x: e.clientX - rect.left, y: e.clientY - rect.top, force: e.pressure || 0.5, rx: 18 }]);
+      });
+      window.addEventListener('pointerup', function (e) {
+        if (e.pointerType === 'touch' || !mouseDown) return;
+        mouseDown = false;
+        renderTouches([]);
+      });
+
+      // ==========================================
+      // 3. DeviceOrientation (Gyroscope & Compass)
+      // ==========================================
+      const hasOrient = 'DeviceOrientationEvent' in window;
+      setBadge(document.getElementById('orientSupport'), hasOrient ? 'ok' : 'err', hasOrient ? '支援 API' : '不支援');
+      const startOrientBtn = document.getElementById('startOrientBtn');
+      const stopOrientBtn = document.getElementById('stopOrientBtn');
+      const orientStatus = document.getElementById('orientStatus');
+      const levelDot = document.getElementById('levelDot');
+      let orientActive = false;
+
+      function onDeviceOrient(e) {
+        if (e.alpha === null && e.beta === null && e.gamma === null) {
+          setStatus(orientStatus, '目前裝置未回報陀螺儀數值（桌面電腦通常無此硬件）。', 'error');
+          return;
+        }
+        const a = e.webkitCompassHeading !== undefined ? e.webkitCompassHeading : (e.alpha || 0);
+        const b = e.beta || 0;
+        const g = e.gamma || 0;
+        document.getElementById('valAlpha').textContent = a.toFixed(1) + '°';
+        document.getElementById('valBeta').textContent = b.toFixed(1) + '°';
+        document.getElementById('valGamma').textContent = g.toFixed(1) + '°';
+
+        const maxTilt = 45;
+        const offsetX = Math.max(-36, Math.min(36, (g / maxTilt) * 36));
+        const offsetY = Math.max(-36, Math.min(36, (b / maxTilt) * 36));
+        levelDot.style.transform = 'translate(calc(-50% + ' + offsetX + 'px), calc(-50% + ' + offsetY + 'px))';
+      }
+
+      function stopOrient() {
+        if (orientActive) {
+          window.removeEventListener('deviceorientation', onDeviceOrient);
+          orientActive = false;
+          startOrientBtn.disabled = false;
+          stopOrientBtn.disabled = true;
+          levelDot.style.transform = 'translate(-50%, -50%)';
+          setStatus(orientStatus, '已停止陀螺儀監聽。', '');
+        }
+      }
+
+      startOrientBtn.addEventListener('click', async function () {
+        if (!hasOrient) {
+          setStatus(orientStatus, '此瀏覽器不支援 DeviceOrientationEvent。', 'error');
+          return;
+        }
+        try {
+          if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            const perm = await DeviceOrientationEvent.requestPermission();
+            if (perm !== 'granted') {
+              setStatus(orientStatus, '使用者拒絕了動作與方向存取權限。', 'error');
+              return;
+            }
+          }
+          window.addEventListener('deviceorientation', onDeviceOrient);
+          orientActive = true;
+          startOrientBtn.disabled = true;
+          stopOrientBtn.disabled = false;
+          setStatus(orientStatus, '監聽中：請傾斜或轉動您的手機觀察水平儀與方位角變化。', 'ok');
+        } catch (err) {
+          setStatus(orientStatus, '無法啟動陀螺儀（需 HTTPS 或獨立視窗）：' + err.message, 'error');
+        }
+      });
+
+      stopOrientBtn.addEventListener('click', stopOrient);
+
+      // ==========================================
+      // 4. DeviceMotion (Accelerometer & Shake)
+      // ==========================================
+      const hasMotion = 'DeviceMotionEvent' in window;
+      setBadge(document.getElementById('motionSupport'), hasMotion ? 'ok' : 'err', hasMotion ? '支援 API' : '不支援');
+      const startMotionBtn = document.getElementById('startMotionBtn');
+      const stopMotionBtn = document.getElementById('stopMotionBtn');
+      const motionStatus = document.getElementById('motionStatus');
+      let motionActive = false;
+      let peakAcc = 0;
+      let shakeCount = 0;
+      let lastShakeTime = 0;
+
+      function onDeviceMotion(e) {
+        const acc = e.acceleration && e.acceleration.x !== null ? e.acceleration : e.accelerationIncludingGravity;
+        if (!acc || (acc.x === null && acc.y === null && acc.z === null)) {
+          setStatus(motionStatus, '裝置未傳回加速度數據（請在實體手機上測試）。', 'error');
+          return;
+        }
+        const x = acc.x || 0;
+        const y = acc.y || 0;
+        const z = acc.z || 0;
+        document.getElementById('valAcc').textContent = x.toFixed(1) + ' / ' + y.toFixed(1) + ' / ' + z.toFixed(1);
+
+        const total = Math.sqrt(x * x + y * y + z * z);
+        if (total > peakAcc) {
+          peakAcc = total;
+          document.getElementById('valPeakAcc').textContent = peakAcc.toFixed(1) + ' m/s²';
+        }
+
+        const now = Date.now();
+        if (total > 22 && now - lastShakeTime > 650) {
+          lastShakeTime = now;
+          shakeCount++;
+          document.getElementById('valShakeCount').textContent = shakeCount + ' 次';
+          if (canVibrate) navigator.vibrate(50);
+          setStatus(motionStatus, '偵測到「搖一搖」手勢！（累計 ' + shakeCount + ' 次）', 'ok');
+        }
+      }
+
+      function stopMotion() {
+        if (motionActive) {
+          window.removeEventListener('devicemotion', onDeviceMotion);
+          motionActive = false;
+          startMotionBtn.disabled = false;
+          stopMotionBtn.disabled = true;
+          setStatus(motionStatus, '已停止加速度計監聽。', '');
+        }
+      }
+
+      startMotionBtn.addEventListener('click', async function () {
+        if (!hasMotion) {
+          setStatus(motionStatus, '此瀏覽器不支援 DeviceMotionEvent。', 'error');
+          return;
+        }
+        try {
+          if (typeof DeviceMotionEvent.requestPermission === 'function') {
+            const perm = await DeviceMotionEvent.requestPermission();
+            if (perm !== 'granted') {
+              setStatus(motionStatus, '動作感測器權限被拒絕。', 'error');
+              return;
+            }
+          }
+          window.addEventListener('devicemotion', onDeviceMotion);
+          motionActive = true;
+          startMotionBtn.disabled = true;
+          stopMotionBtn.disabled = false;
+          setStatus(motionStatus, '加速度計運作中：快速搖晃手機可觸發計數與短震回饋。', 'ok');
+        } catch (err) {
+          setStatus(motionStatus, '啟動失敗：' + err.message, 'error');
+        }
+      });
+
+      stopMotionBtn.addEventListener('click', stopMotion);
+
+      document.getElementById('resetShakeBtn').addEventListener('click', function () {
+        peakAcc = 0;
+        shakeCount = 0;
+        document.getElementById('valPeakAcc').textContent = '0.0 m/s²';
+        document.getElementById('valShakeCount').textContent = '0 次';
+      });
+
+      // ==========================================
+      // 5. Geolocation API
+      // ==========================================
+      const hasGeo = 'geolocation' in navigator;
+      setBadge(document.getElementById('geoSupport'), hasGeo ? 'ok' : 'err', hasGeo ? '支援 API' : '不支援');
+      const geoStatus = document.getElementById('geoStatus');
+      const geoStopBtn = document.getElementById('geoStopBtn');
+      let geoWatchId = null;
+
+      function updateGeoUI(pos) {
+        const c = pos.coords;
+        document.getElementById('geoCoord').textContent = c.latitude.toFixed(5) + ', ' + c.longitude.toFixed(5);
+        document.getElementById('geoAcc').textContent = '±' + Math.round(c.accuracy) + ' m';
+        document.getElementById('geoAlt').textContent = c.altitude !== null ? c.altitude.toFixed(1) + ' m' : '無海拔資料';
+        const spd = c.speed !== null ? (c.speed * 3.6).toFixed(1) + ' km/h' : '0 km/h';
+        const hdg = c.heading !== null && !isNaN(c.heading) ? Math.round(c.heading) + '°' : '--';
+        document.getElementById('geoSpeed').textContent = spd + ' / ' + hdg;
+        setStatus(geoStatus, '已成功更新定位座標（時間：' + new Date(pos.timestamp).toLocaleTimeString() + '）', 'ok');
+      }
+
+      function onGeoErr(err) {
+        setStatus(geoStatus, '定位失敗 (' + err.code + ')：' + err.message + (inIframe ? '（若於預覽視窗受阻，下載後以手機瀏覽器開啟即可授權）' : ''), 'error');
+      }
+
+      document.getElementById('geoOnceBtn').addEventListener('click', function () {
+        if (!hasGeo) return;
+        setStatus(geoStatus, '正在請求手機 GPS 定位...', '');
+        navigator.geolocation.getCurrentPosition(updateGeoUI, onGeoErr, { enableHighAccuracy: true, timeout: 10000 });
+      });
+
+      document.getElementById('geoWatchBtn').addEventListener('click', function () {
+        if (!hasGeo || geoWatchId !== null) return;
+        setStatus(geoStatus, '持續追蹤定位啟動中...', '');
+        geoWatchId = navigator.geolocation.watchPosition(updateGeoUI, onGeoErr, { enableHighAccuracy: true });
+        geoStopBtn.disabled = false;
+      });
+
+      geoStopBtn.addEventListener('click', function () {
+        if (geoWatchId !== null) {
+          navigator.geolocation.clearWatch(geoWatchId);
+          geoWatchId = null;
+          geoStopBtn.disabled = true;
+          setStatus(geoStatus, '已停止持續定位追蹤。', '');
+        }
+      });
+
+      // ==========================================
+      // 6. Camera, Torch & Native Capture
+      // ==========================================
+      const hasCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+      setBadge(document.getElementById('camSupport'), hasCam ? 'ok' : 'warn', hasCam ? '支援串流' : '需 HTTPS');
+      const camVideo = document.getElementById('camVideo');
+      const camStartBtn = document.getElementById('camStartBtn');
+      const camFlipBtn = document.getElementById('camFlipBtn');
+      const torchBtn = document.getElementById('torchBtn');
+      const camStopBtn = document.getElementById('camStopBtn');
+      const camStatus = document.getElementById('camStatus');
+
+      let camStream = null;
+      let facingMode = 'environment';
+      let torchOn = false;
+
+      async function startCamera(mode) {
+        if (!hasCam) {
+          setStatus(camStatus, '目前環境無法存取 mediaDevices（需 HTTPS 或獨立頁面）。', 'error');
+          return;
+        }
+        stopCamera();
+        try {
+          setStatus(camStatus, '正在請求相機權限...', '');
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: mode } },
+            audio: false
+          });
+          camVideo.srcObject = camStream;
+          camVideo.classList.add('active');
+          camFlipBtn.disabled = false;
+          camStopBtn.disabled = false;
+
+          const track = camStream.getVideoTracks()[0];
+          const caps = track.getCapabilities ? track.getCapabilities() : {};
+          torchBtn.disabled = !caps.torch;
+          torchOn = false;
+          setStatus(camStatus, '鏡頭運作中（' + (caps.torch ? '此鏡頭支援 LED 手電筒控制' : '此鏡頭/瀏覽器未開放手電筒控制') + '）', 'ok');
+        } catch (err) {
+          setStatus(camStatus, '無法開啟鏡頭：' + err.message + (inIframe ? '（下載網頁並在手機瀏覽器直接開啟即可使用）' : ''), 'error');
+        }
+      }
+
+      function stopCamera() {
+        if (camStream) {
+          camStream.getTracks().forEach(function (t) { t.stop(); });
+          camStream = null;
+        }
+        camVideo.srcObject = null;
+        camVideo.classList.remove('active');
+        camFlipBtn.disabled = true;
+        torchBtn.disabled = true;
+        camStopBtn.disabled = true;
+        torchOn = false;
+      }
+
+      camStartBtn.addEventListener('click', function () {
+        startCamera(facingMode);
+      });
+
+      camFlipBtn.addEventListener('click', function () {
+        facingMode = facingMode === 'environment' ? 'user' : 'environment';
+        startCamera(facingMode);
+      });
+
+      torchBtn.addEventListener('click', async function () {
+        if (!camStream) return;
+        const track = camStream.getVideoTracks()[0];
+        try {
+          torchOn = !torchOn;
+          await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+          setStatus(camStatus, '手電筒補光燈已' + (torchOn ? '開啟' : '關閉'), 'ok');
+        } catch (err) {
+          torchOn = false;
+          setStatus(camStatus, '切換手電筒失敗：' + err.message, 'error');
+        }
+      });
+
+      camStopBtn.addEventListener('click', function () {
+        stopCamera();
+        setStatus(camStatus, '已關閉相機鏡頭。', '');
+      });
+
+      document.getElementById('nativeCamInput').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        document.getElementById('nativeFileInfo').textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+        const thumb = document.getElementById('capturedThumb');
+        thumb.src = URL.createObjectURL(file);
+        thumb.style.display = 'block';
+      });
+
+      // ==========================================
+      // 7. Microphone Meter, Audio Synth & TTS
+      // ==========================================
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      setBadge(document.getElementById('audioSupport'), AudioCtx ? 'ok' : 'err', AudioCtx ? '支援 Web Audio' : '不支援');
+      const audioStatus = document.getElementById('audioStatus');
+      let audioCtx = null;
+      let micStream = null;
+      let micRaf = null;
+      let oscNode = null;
+      let gainNode = null;
+
+      function ensureAudioCtx() {
+        if (!audioCtx && AudioCtx) {
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      const micToggleBtn = document.getElementById('micToggleBtn');
+      micToggleBtn.addEventListener('click', async function () {
+        if (micStream) {
+          cancelAnimationFrame(micRaf);
+          micStream.getTracks().forEach(function (t) { t.stop(); });
+          micStream = null;
+          document.getElementById('micMeter').style.width = '0%';
+          document.getElementById('micLevelText').textContent = '0%';
+          micToggleBtn.textContent = '啟動麥克風音量計';
+          setStatus(audioStatus, '已關閉麥克風收音。', '');
+          return;
+        }
+        if (!hasCam) {
+          setStatus(audioStatus, '目前環境不支援麥克風存取（需 HTTPS）。', 'error');
+          return;
+        }
+        try {
+          ensureAudioCtx();
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          const source = audioCtx.createMediaStreamSource(micStream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+
+          micToggleBtn.textContent = '停止麥克風收音';
+          setStatus(audioStatus, '麥克風收音中：請對著手機說話或拍手測試音量條。', 'ok');
+
+          function updateMeter() {
+            analyser.getByteFrequencyData(dataArr);
+            let sum = 0;
+            for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
+            const avg = sum / dataArr.length;
+            const pct = Math.min(100, Math.round((avg / 128) * 100));
+            document.getElementById('micMeter').style.width = pct + '%';
+            document.getElementById('micLevelText').textContent = pct + '%';
+            micRaf = requestAnimationFrame(updateMeter);
+          }
+          updateMeter();
+        } catch (err) {
+          setStatus(audioStatus, '無法開啟麥克風：' + err.message, 'error');
+        }
+      });
+
+      const toneToggleBtn = document.getElementById('toneToggleBtn');
+      const freqSlider = document.getElementById('freqSlider');
+      const freqLabel = document.getElementById('freqLabel');
+
+      freqSlider.addEventListener('input', function () {
+        const f = Number(freqSlider.value);
+        freqLabel.textContent = f + ' Hz';
+        if (oscNode && audioCtx) {
+          oscNode.frequency.setValueAtTime(f, audioCtx.currentTime);
+        }
+      });
+
+      toneToggleBtn.addEventListener('click', function () {
+        if (!AudioCtx) return;
+        if (oscNode) {
+          oscNode.stop();
+          oscNode.disconnect();
+          oscNode = null;
+          toneToggleBtn.textContent = '播放測試聲波';
+          setStatus(audioStatus, '已停止聲波輸出。', '');
+          return;
+        }
+        ensureAudioCtx();
+        oscNode = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        oscNode.type = 'sine';
+        oscNode.frequency.setValueAtTime(Number(freqSlider.value), audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        oscNode.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscNode.start();
+        toneToggleBtn.textContent = '停止測試聲波';
+        setStatus(audioStatus, '正在透過揚聲器播放正弦波（請確保手機未切至靜音模式）。', 'ok');
+      });
+
+      document.getElementById('ttsSpeakBtn').addEventListener('click', function () {
+        if (!('speechSynthesis' in window)) {
+          setStatus(audioStatus, '此瀏覽器不支援 SpeechSynthesis 語音合成。', 'error');
+          return;
+        }
+        const text = document.getElementById('ttsInput').value.trim();
+        if (!text) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        window.speechSynthesis.speak(utter);
+        setStatus(audioStatus, '已觸發系統 TTS 語音朗讀。', 'ok');
+      });
+
+      // ==========================================
+      // 8. Screen Wake Lock, Fullscreen & Display
+      // ==========================================
+      const hasWake = 'wakeLock' in navigator;
+      setBadge(document.getElementById('wakeSupport'), hasWake ? 'ok' : 'warn', hasWake ? '支援常亮鎖' : '不支援常亮鎖');
+      const screenStatus = document.getElementById('screenStatus');
+      const wakeToggleBtn = document.getElementById('wakeToggleBtn');
+      let wakeSentinel = null;
+
+      function updateScreenMetrics() {
+        const dpr = window.devicePixelRatio || 1;
+        document.getElementById('scrRes').textContent = window.screen.width + '×' + window.screen.height + ' (@' + dpr.toFixed(1) + 'x)';
+        const orientType = (screen.orientation && screen.orientation.type) ? screen.orientation.type : (window.innerWidth > window.innerHeight ? 'landscape' : 'portrait');
+        const orientAngle = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle + '°' : '';
+        document.getElementById('scrOrient').textContent = orientType + ' ' + orientAngle;
+
+        const p3 = window.matchMedia && window.matchMedia('(color-gamut: p3)').matches;
+        const hdr = window.matchMedia && window.matchMedia('(dynamic-range: high)').matches;
+        document.getElementById('scrColor').textContent = (p3 ? 'P3 廣色域' : 'sRGB') + ' / ' + (hdr ? 'HDR' : 'SDR');
+
+        const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.getElementById('scrTheme').textContent = dark ? '深色模式 (Dark)' : '淺色模式 (Light)';
+      }
+      updateScreenMetrics();
+      window.addEventListener('resize', updateScreenMetrics);
+      if (screen.orientation && screen.orientation.addEventListener) {
+        screen.orientation.addEventListener('change', updateScreenMetrics);
+      }
+
+      wakeToggleBtn.addEventListener('click', async function () {
+        if (!hasWake) {
+          setStatus(screenStatus, '此瀏覽器不支援 Screen Wake Lock API。', 'error');
+          return;
+        }
+        if (wakeSentinel) {
+          await wakeSentinel.release();
+          wakeSentinel = null;
+          wakeToggleBtn.textContent = '啟用螢幕常亮鎖';
+          setStatus(screenStatus, '已釋放常亮鎖，手機將依系統設定休眠。', '');
+          return;
+        }
+        try {
+          wakeSentinel = await navigator.wakeLock.request('screen');
+          wakeToggleBtn.textContent = '解除螢幕常亮鎖';
+          setStatus(screenStatus, '螢幕常亮鎖已啟動：瀏覽此頁期間手機不會自動關閉螢幕。', 'ok');
+          wakeSentinel.addEventListener('release', function () {
+            wakeSentinel = null;
+            wakeToggleBtn.textContent = '啟用螢幕常亮鎖';
+          });
+        } catch (err) {
+          setStatus(screenStatus, '無法啟用常亮鎖：' + err.message, 'error');
+        }
+      });
+
+      document.getElementById('fullscreenBtn').addEventListener('click', async function () {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            setStatus(screenStatus, '已進入全螢幕模式。', 'ok');
+          } else {
+            await document.exitFullscreen();
+            setStatus(screenStatus, '已退出全螢幕模式。', '');
+          }
+        } catch (err) {
+          setStatus(screenStatus, '全螢幕切換受限（iPhone Safari 或預覽框架可能限制全頁全螢幕）：' + err.message, 'error');
+        }
+      });
+
+      // ==========================================
+      // 9. Battery, Network, CPU & Ambient Light
+      // ==========================================
+      let ambientLux = null;
+      if ('AmbientLightSensor' in window) {
+        try {
+          const sensor = new window.AmbientLightSensor();
+          sensor.addEventListener('reading', function () {
+            ambientLux = Math.round(sensor.illuminance) + ' lux';
+            refreshSystemInfo();
+          });
+          sensor.start();
+        } catch (e) {
+          ambientLux = null;
+        }
+      }
+
+      async function refreshSystemInfo() {
+        // Battery
+        if (typeof navigator.getBattery === 'function') {
+          try {
+            const bat = await navigator.getBattery();
+            const pct = Math.round(bat.level * 100) + '%';
+            const chg = bat.charging ? '充電中' : '使用電池';
+            document.getElementById('batVal').textContent = pct + ' (' + chg + ')';
+          } catch (e) {
+            document.getElementById('batVal').textContent = '存取受限';
+          }
+        } else {
+          document.getElementById('batVal').textContent = '系統隱藏 (iOS/Safari)';
+        }
+
+        // Network
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn) {
+          const type = conn.effectiveType ? conn.effectiveType.toUpperCase() : '連線中';
+          const rtt = typeof conn.rtt === 'number' ? conn.rtt + 'ms' : '--';
+          const down = typeof conn.downlink === 'number' ? conn.downlink + 'Mbps' : '';
+          document.getElementById('netVal').textContent = type + ' ' + down + ' (' + rtt + ')';
+        } else {
+          document.getElementById('netVal').textContent = navigator.onLine ? '在線 (隱藏速率)' : '離線';
+        }
+
+        // CPU & Memory
+        const cores = navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' 核心' : '未公開';
+        document.getElementById('cpuVal').textContent = cores;
+        const mem = navigator.deviceMemory ? '≥' + navigator.deviceMemory + ' GB' : '未公開';
+        document.getElementById('memLightVal').textContent = mem + ' / ' + (ambientLux || '無光感API');
+      }
+
+      refreshSystemInfo();
+      document.getElementById('refreshSysBtn').addEventListener('click', refreshSystemInfo);
+
+      // ==========================================
+      // 10. WebAuthn, Bluetooth, NFC, Contacts & Clipboard
+      // ==========================================
+      const extStatus = document.getElementById('extStatus');
+      const hasWebAuthn = !!window.PublicKeyCredential;
+      const hasBle = !!navigator.bluetooth;
+      const hasNfc = 'NDEFReader' in window;
+      const hasContacts = !!('contacts' in navigator && 'ContactsManager' in window);
+
+      document.getElementById('capWebAuthn').textContent = hasWebAuthn ? '支援 API' : '不支援';
+      document.getElementById('capBle').textContent = hasBle ? '支援 (BLE)' : '不支援 (iOS無)';
+      document.getElementById('capNfc').textContent = hasNfc ? '支援 (Android)' : '不支援';
+      document.getElementById('capContacts').textContent = hasContacts ? '支援選擇器' : '不支援';
+
+      if (hasWebAuthn && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+        PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (avail) {
+          document.getElementById('capWebAuthn').textContent = avail ? '具備 FaceID/指紋' : '僅外部金鑰';
+        }).catch(function () {});
+      }
+
+      document.getElementById('bioTestBtn').addEventListener('click', async function () {
+        if (!hasWebAuthn) {
+          setStatus(extStatus, '此瀏覽器不支援 WebAuthn 生物辨識介面。', 'error');
+          return;
+        }
+        try {
+          const challenge = new Uint8Array(32);
+          window.crypto.getRandomValues(challenge);
+          const userId = new Uint8Array(16);
+          window.crypto.getRandomValues(userId);
+
+          await navigator.credentials.create({
+            publicKey: {
+              challenge: challenge,
+              rp: { name: 'Mobile Hardware Lab' },
+              user: { id: userId, name: 'test@example.com', displayName: '手機硬件測試員' },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 30000
+            }
+          });
+          setStatus(extStatus, '生物辨識 (Face ID / 指紋 / 螢幕鎖) 本地驗證通過！', 'ok');
+        } catch (err) {
+          setStatus(extStatus, '生物辨識未完成：' + err.message + (inIframe ? '（WebAuthn 需在獨立安全網域分頁執行）' : ''), 'error');
+        }
+      });
+
+      document.getElementById('bleScanBtn').addEventListener('click', async function () {
+        if (!hasBle) {
+          setStatus(extStatus, '此瀏覽器未實作 Web Bluetooth（Android Chrome 支援，iOS Safari 不支援）。', 'error');
+          return;
+        }
+        try {
+          const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+          setStatus(extStatus, '已選取藍牙裝置：' + (device.name || device.id), 'ok');
+        } catch (err) {
+          setStatus(extStatus, '藍牙搜尋取消或受限：' + err.message, 'error');
+        }
+      });
+
+      let nfcAbortCtrl = null;
+
+      function stopNfc() {
+        if (nfcAbortCtrl) {
+          nfcAbortCtrl.abort();
+          nfcAbortCtrl = null;
+          setStatus(extStatus, '已停止 NFC 感應掃描。', '');
+        }
+      }
+
+      document.getElementById('nfcScanBtn').addEventListener('click', async function () {
+        if (!hasNfc) {
+          setStatus(extStatus, '此瀏覽器不支援 Web NFC（目前僅 Android Chrome 支援讀取 NFC 標籤）。', 'error');
+          return;
+        }
+        stopNfc();
+        try {
+          nfcAbortCtrl = new AbortController();
+          const ndef = new window.NDEFReader();
+          await ndef.scan({ signal: nfcAbortCtrl.signal });
+          setStatus(extStatus, 'NFC 掃描已啟動：請將手機背面靠近 NFC 卡片或標籤...', 'ok');
+          ndef.addEventListener('reading', function (event) {
+            setStatus(extStatus, '成功讀取 NFC 標籤！序號：' + (event.serialNumber || '未知') + '，記錄數：' + event.message.records.length, 'ok');
+            if (canVibrate) navigator.vibrate(80);
+          }, { signal: nfcAbortCtrl.signal });
+        } catch (err) {
+          nfcAbortCtrl = null;
+          setStatus(extStatus, 'NFC 啟動失敗：' + err.message, 'error');
+        }
+      });
+
+      document.getElementById('clipTestBtn').addEventListener('click', async function () {
+        const sample = '手機網頁硬件測試時間戳：' + new Date().toLocaleTimeString();
+        try {
+          await navigator.clipboard.writeText(sample);
+          setStatus(extStatus, '已寫入系統剪貼簿：「' + sample + '」', 'ok');
+        } catch (err) {
+          setStatus(extStatus, '剪貼簿寫入受限：' + err.message, 'error');
+        }
+      });
+
+      // ==========================================
+      // Global Stop All Modules (#stopAllBtn)
+      // ==========================================
+      document.getElementById('stopAllBtn').addEventListener('click', async function () {
+        // 1. Stop Vibration
+        stopVibration();
+        setStatus(vibStatus, '已停止震動。', '');
+
+        // 2. Exit Expanded Touch Area & Clear Canvas
+        if (touchExpanded) {
+          setTouchExpanded(false);
+        }
+        mouseDown = false;
+        renderTouches([]);
+
+        // 3. Stop Gyroscope
+        stopOrient();
+
+        // 4. Stop Accelerometer
+        stopMotion();
+
+        // 5. Stop GPS Watch
+        if (geoWatchId !== null) {
+          navigator.geolocation.clearWatch(geoWatchId);
+          geoWatchId = null;
+          geoStopBtn.disabled = true;
+          setStatus(geoStatus, '已停止持續定位追蹤。', '');
+        }
+
+        // 6. Stop Camera & Torch
+        if (camStream) {
+          stopCamera();
+          setStatus(camStatus, '已關閉相機鏡頭。', '');
+        }
+
+        // 7. Stop Microphone, Speaker Tone & TTS
+        let audioStopped = false;
+        if (micStream) {
+          cancelAnimationFrame(micRaf);
+          micStream.getTracks().forEach(function (t) { t.stop(); });
+          micStream = null;
+          document.getElementById('micMeter').style.width = '0%';
+          document.getElementById('micLevelText').textContent = '0%';
+          micToggleBtn.textContent = '啟動麥克風音量計';
+          audioStopped = true;
+        }
+        if (oscNode) {
+          try { oscNode.stop(); } catch (e) {}
+          oscNode.disconnect();
+          oscNode = null;
+          toneToggleBtn.textContent = '播放測試聲波';
+          audioStopped = true;
+        }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (audioStopped) {
+          setStatus(audioStatus, '已停止所有麥克風、聲波與語音輸出。', '');
+        }
+
+        // 8. Release Wake Lock & Exit Fullscreen
+        if (wakeSentinel) {
+          try { await wakeSentinel.release(); } catch (e) {}
+          wakeSentinel = null;
+          wakeToggleBtn.textContent = '啟用螢幕常亮鎖';
+          setStatus(screenStatus, '已釋放常亮鎖。', '');
+        }
+        if (document.fullscreenElement && document.exitFullscreen) {
+          try { await document.exitFullscreen(); } catch (e) {}
+        }
+
+        // 10. Stop NFC Scan
+        stopNfc();
+      });
+    })();
+  </script>
+</body>
+</html>

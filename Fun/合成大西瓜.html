@@ -1,0 +1,2264 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>歡樂合成大西瓜 — 水果輕鬆合成版</title>
+  <style>
+    :root {
+      --bg-top: #fff8ec;
+      --bg-bottom: #fde3c8;
+      --surface: #ffffff;
+      --surface-warm: #fffdf8;
+      --wood-light: #e2a76f;
+      --wood-mid: #c68348;
+      --wood-dark: #8c5223;
+      --border: #edd5bc;
+      --ink: #3b281c;
+      --muted: #7c5e4b;
+      --brand: #ff5c7c;
+      --brand-dark: #e03e60;
+      --gold: #f59e0b;
+      --gold-bright: #ffd166;
+      --green: #22a06b;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --shadow-card: 0 12px 30px rgba(135, 76, 30, 0.14), 0 3px 8px rgba(135, 76, 30, 0.08);
+      --shadow-soft: 0 4px 12px rgba(135, 76, 30, 0.09);
+      --font: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.9) 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(255, 214, 153, 0.45) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header Scoreboard */
+    .top-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .score-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .score-card {
+      background: linear-gradient(180deg, #fff9e6 0%, #ffefc2 100%);
+      border: 2px solid #f5cb69;
+      border-radius: 16px;
+      padding: 6px 16px;
+      min-width: 164px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+    }
+
+    .score-card.milestone-pop {
+      transform: scale(1.1);
+      border-color: #ff5c7c;
+      background: linear-gradient(180deg, #fff4b8 0%, #ffd86b 100%);
+      box-shadow: 0 0 0 6px rgba(255, 209, 102, 0.45), 0 10px 24px rgba(255, 92, 124, 0.32);
+    }
+
+    .score-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #9e5b0b;
+      letter-spacing: 0.04em;
+    }
+
+    .score-value {
+      font-size: 30px;
+      font-weight: 900;
+      color: #c93b18;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      transform-origin: left center;
+      transition: transform 0.12s cubic-bezier(0.22, 1.4, 0.36, 1), color 0.15s ease;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .score-value.rolling {
+      color: #e63946;
+      animation: scoreBounce 0.26s ease-in-out infinite;
+    }
+
+    .score-value.bump {
+      transform: scale(1.18);
+      color: #e63946;
+    }
+
+    @keyframes scoreBounce {
+      0%, 100% { transform: scale(1.03) translateY(0); }
+      50% { transform: scale(1.11) translateY(-2px); }
+    }
+
+    .best-card {
+      background: #fff7f0;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 6px 14px;
+      min-width: 132px;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .best-card.frozen {
+      background: #f3f0f8;
+      border-color: #c9bce0;
+    }
+
+    .best-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .frozen-tag {
+      display: none;
+      font-size: 11px;
+      background: #7c5cbf;
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .best-card.frozen .frozen-tag {
+      display: inline-block;
+    }
+
+    .best-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .next-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff9f2;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px 4px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    #nextFruitCanvas {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+
+    .btn {
+      font: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid rgba(255, 92, 124, 0.45);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #fff5ea;
+      border-color: #d9b692;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (min-width: 780px) {
+      .workspace {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 18px;
+      }
+    }
+
+    /* Fruit Box Container */
+    .crate-stage {
+      width: min(100%, 444px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .crate-frame {
+      width: 100%;
+      aspect-ratio: 420 / 540;
+      background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 100%);
+      border: 3px solid var(--wood-dark);
+      border-radius: 22px;
+      padding: 10px 10px 12px;
+      box-shadow:
+        0 14px 32px rgba(120, 62, 18, 0.22),
+        inset 0 2px 3px rgba(255, 240, 215, 0.55);
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .crate-inner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #fffdf9 0%, #fff6e6 100%);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 3px 10px rgba(120, 68, 25, 0.14);
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Status Pill inside/above Controls */
+    .mode-banner {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-banner.relax-on {
+      background: #fff6db;
+      border-color: #f5b83d;
+      color: #8c4a03;
+    }
+
+    /* Side / Bottom Gravity & Shake Control Panel */
+    .control-panel {
+      width: min(100%, 444px);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 780px) {
+      .control-panel {
+        width: 310px;
+        flex-shrink: 0;
+      }
+    }
+
+    .panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Toggle Switch */
+    .switch-btn {
+      position: relative;
+      width: 56px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: #dfd1c3;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .switch-btn::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: linear-gradient(180deg, #ff7894 0%, var(--brand) 100%);
+    }
+
+    .switch-btn[aria-checked="true"]::after {
+      transform: translateX(24px);
+    }
+
+    .switch-btn:focus-visible {
+      outline: 3px solid rgba(255, 92, 124, 0.45);
+      outline-offset: 2px;
+    }
+
+    /* Gravity & Shake Buttons */
+    .shake-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.2s ease;
+    }
+
+    .shake-controls.locked-ui {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .tilt-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-tilt {
+      background: linear-gradient(180deg, #fff5e1 0%, #ffe4b5 100%);
+      border: 2px solid #f0c06d;
+      color: #7a4208;
+      padding: 13px 10px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #d99f43;
+    }
+
+    .btn-tilt:hover {
+      background: linear-gradient(180deg, #ffefc9 0%, #ffd894 100%);
+    }
+
+    .btn-tilt.active-hold,
+    .btn-tilt:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #d99f43;
+      background: #ffd166;
+    }
+
+    .btn-crazy {
+      width: 100%;
+      background: linear-gradient(180deg, #ff7490 0%, #ff476c 100%);
+      border: 2px solid #d42b4d;
+      color: #ffffff;
+      padding: 15px 16px;
+      border-radius: 18px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 5px 0 #b81f3f, 0 8px 18px rgba(255, 71, 108, 0.34);
+    }
+
+    .btn-crazy:hover {
+      background: linear-gradient(180deg, #ff6382 0%, #f0385e 100%);
+    }
+
+    .btn-crazy.active-hold,
+    .btn-crazy:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #b81f3f, 0 3px 8px rgba(255, 71, 108, 0.3);
+    }
+
+    .helper-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      background: #fff9f2;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      line-height: 1.5;
+    }
+
+    /* Fruit Evolution Chart */
+    .evo-card {
+      background: #fffaf3;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .evo-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .evo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .evo-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 44px;
+    }
+
+    .evo-item canvas {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+
+    .evo-item span {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Desktop single-screen fit (zero vertical scrollbar, mobile layout untouched) */
+    @media (min-width: 780px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .app-shell {
+        max-width: 1080px;
+        height: 100dvh;
+        padding: 10px 18px 12px;
+        gap: 10px;
+        overflow: hidden;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 8px 14px;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .score-group {
+        gap: 10px;
+        flex-wrap: nowrap;
+      }
+
+      .score-card {
+        min-width: 142px;
+        padding: 4px 12px;
+      }
+
+      .score-value {
+        font-size: 25px;
+      }
+
+      .best-card {
+        min-width: 120px;
+        padding: 4px 12px;
+      }
+
+      .best-value {
+        font-size: 19px;
+      }
+
+      .top-actions {
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+
+      .next-box {
+        padding: 3px 10px 3px 8px;
+        font-size: 12px;
+      }
+
+      #nextFruitCanvas {
+        width: 28px;
+        height: 28px;
+      }
+
+      .top-actions .btn {
+        padding: 7px 11px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        align-items: stretch;
+        gap: 16px;
+      }
+
+      .crate-stage {
+        width: auto;
+        height: 100%;
+        min-height: 0;
+        gap: 8px;
+        flex: 0 1 auto;
+      }
+
+      .crate-frame {
+        flex: 1;
+        min-height: 0;
+        height: 100%;
+        width: auto;
+        max-width: 100%;
+        aspect-ratio: 420 / 540;
+        padding: 8px 8px 10px;
+      }
+
+      .mode-banner {
+        padding: 7px 12px;
+        font-size: 12.5px;
+        flex-shrink: 0;
+        max-width: 460px;
+      }
+
+      .control-panel {
+        width: 348px;
+        height: 100%;
+        min-height: 0;
+        padding: 14px;
+        gap: 10px;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .shake-controls {
+        gap: 8px;
+      }
+
+      .btn-tilt {
+        padding: 10px 8px;
+        font-size: 15px;
+      }
+
+      .btn-crazy {
+        padding: 12px 14px;
+        font-size: 16px;
+      }
+
+      .helper-note {
+        font-size: 12px;
+        padding: 8px 10px;
+        line-height: 1.42;
+      }
+
+      .evo-card {
+        padding: 10px;
+      }
+
+      .evo-title {
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+
+      .evo-strip {
+        gap: 5px 4px;
+      }
+
+      .evo-item {
+        width: 46px;
+      }
+
+      .evo-item canvas {
+        width: 26px;
+        height: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Scoreboard -->
+    <header class="top-bar">
+      <div class="score-group">
+        <div id="scoreCard" class="score-card" aria-live="polite">
+          <span class="score-label">目前分數</span>
+          <span id="scoreValue" class="score-value">0</span>
+        </div>
+        <div id="bestCard" class="best-card">
+          <span class="best-label">
+            <span>最高紀錄</span>
+            <span class="frozen-tag">已定格</span>
+          </span>
+          <span id="bestValue" class="best-value">0</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="next-box" title="下一顆水果">
+          <span>下一顆</span>
+          <canvas id="nextFruitCanvas" width="68" height="68"></canvas>
+        </div>
+        <button id="bgmBtn" class="btn btn-secondary" type="button">音樂：開</button>
+        <button id="soundBtn" class="btn btn-secondary" type="button">音效：開</button>
+        <button id="vibrateBtn" class="btn btn-secondary" type="button">震動：開</button>
+        <button id="restartBtn" class="btn btn-secondary" type="button">重新開始</button>
+      </div>
+    </header>
+
+    <!-- Main Game + Gravity/Shake Controls -->
+    <main class="workspace">
+      <section class="crate-stage" aria-label="水果合成箱">
+        <div id="crateFrame" class="crate-frame">
+          <div class="crate-inner">
+            <canvas id="gameCanvas" aria-label="合成大西瓜遊戲畫布"></canvas>
+          </div>
+        </div>
+        <div id="modeBanner" class="mode-banner" aria-live="polite">
+          左右滑動對準位置，點擊放下水果！兩個相同水果碰在一起就會越合越大
+        </div>
+      </section>
+
+      <aside class="control-panel" aria-label="重力晃動與水果圖鑑">
+        <div class="panel-row">
+          <div>
+            <div class="panel-title">暢玩搖晃模式</div>
+            <div class="panel-sub">開啟後最高紀錄定格，分數照樣狂跳！</div>
+          </div>
+          <button
+            id="relaxSwitch"
+            class="switch-btn"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="切換暢玩搖晃模式"
+          ></button>
+        </div>
+
+        <div id="shakeControls" class="shake-controls locked-ui">
+          <div class="tilt-row">
+            <button id="tiltLeftBtn" class="btn btn-tilt" type="button">⬅ 按住左晃</button>
+            <button id="tiltRightBtn" class="btn btn-tilt" type="button">按住右晃 ➡</button>
+          </div>
+          <button id="crazyShakeBtn" class="btn btn-crazy" type="button">按住瘋狂搖一搖！</button>
+          <button id="sensorPermBtn" class="btn btn-secondary" type="button" style="display:none; width:100%;">開啟手機體感權限</button>
+        </div>
+
+        <div class="helper-note">
+          <strong>零挫敗玩法：</strong>平時挑戰最高紀錄；若水果超過頂部紅色陣亡線，會<strong>自動開啟暢玩搖晃模式</strong>並定格最高紀錄，不會結束遊戲，盡情左右晃或瘋狂搖出滿屏大合成！
+        </div>
+
+        <div class="evo-card">
+          <div class="evo-title">水果進化路線（小 → 特大西瓜）</div>
+          <div id="evoStrip" class="evo-strip"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // Logical Physics Dimensions
+      const W = 420;
+      const H = 540;
+      const DANGER_Y = 96;
+      const SPAWN_Y = 48;
+      const DROP_COOLDOWN_MS = 380;
+      const BEST_KEY = "suika_relax_best_v1";
+
+      // 11 Vibrant, Distinct Non-Circle & Hand-Painted Fruit Tiers
+      const FRUITS = [
+        { name: "櫻桃",   r: 16,  score: 200,    color: "#d90429", light: "#ff6b81", dark: "#8d0801", accent: "#2d936c", style: "cherry" },
+        { name: "楊桃",   r: 23,  score: 500,    color: "#f4c400", light: "#fff275", dark: "#b88600", accent: "#70b700", style: "starfruit" },
+        { name: "草莓",   r: 29,  score: 1200,   color: "#ff3b6b", light: "#ff8fa3", dark: "#b5173b", accent: "#38b000", style: "strawberry" },
+        { name: "葡萄",   r: 35,  score: 2500,   color: "#9d4edd", light: "#d09eff", dark: "#5a189a", accent: "#38b000", style: "grape" },
+        { name: "橘子",   r: 41,  score: 4800,   color: "#ff9f1c", light: "#ffd166", dark: "#c96a00", accent: "#2ec4b6", style: "orange" },
+        { name: "黃金梨", r: 48,  score: 9000,   color: "#c5d82d", light: "#eefc7e", dark: "#7f9600", accent: "#8d5524", style: "pear" },
+        { name: "蘋果",   r: 55,  score: 15000,  color: "#e63946", light: "#ff758f", dark: "#9d0208", accent: "#52b788", style: "apple" },
+        { name: "水蜜桃", r: 64,  score: 24000,  color: "#ff8fab", light: "#ffd6e0", dark: "#d6456b", accent: "#43aa8b", style: "peach" },
+        { name: "鳳梨",   r: 74,  score: 38000,  color: "#ffb703", light: "#ffe680", dark: "#c97a00", accent: "#2d936c", style: "pineapple" },
+        { name: "哈密瓜", r: 86,  score: 65000,  color: "#7ae582", light: "#c7f9cc", dark: "#2b9348", accent: "#ffffff", style: "melon" },
+        { name: "大西瓜", r: 100, score: 120000, color: "#2b9348", light: "#70e000", dark: "#004b23", accent: "#00381a", style: "watermelon" }
+      ];
+
+      // DOM Elements
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const crateFrame = document.getElementById("crateFrame");
+      const scoreCardEl = document.getElementById("scoreCard");
+      const scoreValueEl = document.getElementById("scoreValue");
+      const bestCardEl = document.getElementById("bestCard");
+      const bestValueEl = document.getElementById("bestValue");
+      const nextFruitCanvas = document.getElementById("nextFruitCanvas");
+      const nextCtx = nextFruitCanvas.getContext("2d");
+      const bgmBtn = document.getElementById("bgmBtn");
+      const soundBtn = document.getElementById("soundBtn");
+      const vibrateBtn = document.getElementById("vibrateBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const modeBannerEl = document.getElementById("modeBanner");
+      const relaxSwitch = document.getElementById("relaxSwitch");
+      const shakeControlsEl = document.getElementById("shakeControls");
+      const tiltLeftBtn = document.getElementById("tiltLeftBtn");
+      const tiltRightBtn = document.getElementById("tiltRightBtn");
+      const crazyShakeBtn = document.getElementById("crazyShakeBtn");
+      const sensorPermBtn = document.getElementById("sensorPermBtn");
+      const evoStripEl = document.getElementById("evoStrip");
+
+      // State
+      let bodies = [];
+      let nextBodyId = 1;
+      let particles = [];
+      let rings = [];
+      let popups = [];
+      let confetti = [];
+      let screenFlash = 0;
+
+      let actualScore = 0;
+      let displayedScore = 0;
+      let nextMilestone = 10000;
+      let bestScore = 0;
+      let bestScoreLocked = false;
+      let relaxMode = false;
+      let soundEnabled = true;
+      let bgmEnabled = true;
+      let vibrateEnabled = true;
+      let userInteracted = false;
+
+      let currentTier = 0;
+      let nextTier = 1;
+      let aimX = W / 2;
+      let lastDropTime = 0;
+      let pointerDownInCanvas = false;
+
+      let comboCount = 0;
+      let lastMergeTime = 0;
+      let dangerTimer = 0;
+
+      // Gravity & Shake controls (buttons + physical mobile tilt/shake sensors)
+      let tiltDir = 0;        // -1 left, 0 normal, +1 right
+      let crazyShake = false;
+      let visualShakeX = 0;
+      let visualShakeY = 0;
+      let lastShakeSfxTime = 0;
+      let lastShakeVibTime = 0;
+      let milestonePopTimer = 0;
+
+      // Hybrid mobile sensor state: deviceorientation (gamma tilt) + devicemotion (physical shake)
+      let sensorListening = false;
+      let sensorPermGranted = false;
+      let sensorTiltX = 0;
+      let sensorShakeUntil = 0;
+      let lastAccelG = null;
+
+      function needsIosSensorPermission() {
+        return (
+          (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") ||
+          (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function")
+        );
+      }
+
+      function onDeviceOrientation(e) {
+        if (!relaxMode) return;
+        const gamma = typeof e.gamma === "number" ? e.gamma : null;
+        const beta = typeof e.beta === "number" ? e.beta : null;
+        if (gamma === null && beta === null) return;
+
+        let angle = 0;
+        try {
+          if (screen && screen.orientation && typeof screen.orientation.angle === "number") {
+            angle = screen.orientation.angle;
+          } else if (typeof window.orientation === "number") {
+            angle = window.orientation;
+          }
+        } catch (err) {}
+
+        // Extract left/right tilt angle consistently across portrait & landscape
+        let rawDeg = gamma !== null ? gamma : 0;
+        if (angle === 90 && beta !== null) rawDeg = beta;
+        else if ((angle === -90 || angle === 270) && beta !== null) rawDeg = -beta;
+        else if (angle === 180 && gamma !== null) rawDeg = -gamma;
+
+        // Deadzone (+/- 6 deg) prevents accidental drift when holding phone naturally
+        const deadzone = 6;
+        const maxDeg = 42;
+        let normalized = 0;
+        if (Math.abs(rawDeg) > deadzone) {
+          const sign = rawDeg > 0 ? 1 : -1;
+          normalized = sign * Math.min(1, (Math.abs(rawDeg) - deadzone) / (maxDeg - deadzone));
+        }
+
+        // Smooth low-pass filter for natural rolling feel
+        sensorTiltX = sensorTiltX * 0.72 + normalized * 0.28;
+      }
+
+      function onDeviceMotion(e) {
+        if (!relaxMode) return;
+        const acc = e.acceleration;
+        const accG = e.accelerationIncludingGravity;
+        let shakeEnergy = 0;
+
+        if (acc && typeof acc.x === "number" && typeof acc.y === "number" && typeof acc.z === "number") {
+          shakeEnergy = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
+          if (shakeEnergy > 14.5) {
+            sensorShakeUntil = performance.now() + 450;
+          }
+        } else if (accG && typeof accG.x === "number" && typeof accG.y === "number" && typeof accG.z === "number") {
+          if (lastAccelG) {
+            const dx = accG.x - lastAccelG.x;
+            const dy = accG.y - lastAccelG.y;
+            const dz = accG.z - lastAccelG.z;
+            shakeEnergy = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (shakeEnergy > 13.5) {
+              sensorShakeUntil = performance.now() + 450;
+            }
+          }
+          lastAccelG = { x: accG.x, y: accG.y, z: accG.z };
+        }
+      }
+
+      function startMotionSensors() {
+        if (sensorListening) return;
+        try {
+          window.addEventListener("deviceorientation", onDeviceOrientation, true);
+          window.addEventListener("devicemotion", onDeviceMotion, true);
+          sensorListening = true;
+        } catch (err) {}
+      }
+
+      function requestAndStartSensors(fromUserGesture) {
+        if (!needsIosSensorPermission()) {
+          sensorPermGranted = true;
+          sensorPermBtn.style.display = "none";
+          startMotionSensors();
+          return;
+        }
+
+        if (sensorPermGranted) {
+          sensorPermBtn.style.display = "none";
+          startMotionSensors();
+          return;
+        }
+
+        if (!fromUserGesture) {
+          // iOS requires a direct tap gesture to show the motion permission dialog
+          sensorPermBtn.style.display = "inline-flex";
+          return;
+        }
+
+        try {
+          const reqs = [];
+          if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+            reqs.push(DeviceOrientationEvent.requestPermission());
+          }
+          if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+            reqs.push(DeviceMotionEvent.requestPermission());
+          }
+          Promise.all(reqs).then((results) => {
+            if (results.some((r) => r === "granted")) {
+              sensorPermGranted = true;
+              sensorPermBtn.style.display = "none";
+              startMotionSensors();
+            }
+          }).catch(() => {});
+        } catch (err) {}
+      }
+
+      // Pre-rendered HiDPI Fruit Sprites
+      const fruitSprites = [];
+
+      // Load / Save Best Score & Preferences safely
+      function loadBest() {
+        try {
+          const saved = localStorage.getItem(BEST_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (typeof parsed.best === "number") bestScore = parsed.best;
+            if (typeof parsed.sound === "boolean") soundEnabled = parsed.sound;
+            if (typeof parsed.bgm === "boolean") bgmEnabled = parsed.bgm;
+            if (typeof parsed.vibrate === "boolean") vibrateEnabled = parsed.vibrate;
+          }
+        } catch (err) {
+          // Ignore storage errors in sandboxed preview
+        }
+      }
+
+      function saveBest() {
+        try {
+          localStorage.setItem(BEST_KEY, JSON.stringify({
+            best: bestScore,
+            sound: soundEnabled,
+            bgm: bgmEnabled,
+            vibrate: vibrateEnabled
+          }));
+        } catch (err) {
+          // Best-effort persistence
+        }
+      }
+
+      // Safe Haptic Vibration Helper
+      function triggerVibrate(pattern) {
+        if (!vibrateEnabled) return;
+        try {
+          if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+            navigator.vibrate(pattern);
+          }
+        } catch (err) {}
+      }
+
+      // Cozy Web Audio Context (shared by SFX & BGM)
+      let audioCtx = null;
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, type, dur, vol, delay = 0, freqEnd = null, isBgm = false) {
+        if (!isBgm && !soundEnabled) return;
+        if (isBgm && !bgmEnabled) return;
+        const ac = getAudioContext();
+        if (!ac) return;
+        try {
+          const t0 = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+          if (freqEnd !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + dur);
+          }
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        } catch (err) {}
+      }
+
+      // Cheerful Orchard Marimba BGM Loop
+      const BGM_MELODY = [
+        523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 523.25,
+        440.00, 0, 523.25, 659.25, 587.33, 0, 0, 0,
+        523.25, 0, 659.25, 783.99, 880.00, 0, 783.99, 659.25,
+        587.33, 659.25, 523.25, 0, 523.25, 0, 0, 0
+      ];
+      const BGM_BASS = [
+        261.63, 0, 0, 0, 196.00, 0, 0, 0,
+        220.00, 0, 0, 0, 196.00, 0, 0, 0,
+        174.61, 0, 0, 0, 261.63, 0, 0, 0,
+        196.00, 0, 0, 0, 261.63, 0, 0, 0
+      ];
+      let bgmTimer = null;
+      let bgmStep = 0;
+
+      function startBgmIfAllowed() {
+        if (!bgmEnabled || !userInteracted || bgmTimer) return;
+        getAudioContext();
+        bgmTimer = setInterval(() => {
+          if (!bgmEnabled || document.hidden) return;
+          const mel = BGM_MELODY[bgmStep];
+          const bas = BGM_BASS[bgmStep];
+          if (mel > 0) {
+            playTone(mel, "sine", 0.24, 0.042, 0, null, true);
+            playTone(mel * 2, "triangle", 0.12, 0.014, 0, null, true);
+          }
+          if (bas > 0) {
+            playTone(bas, "triangle", 0.36, 0.036, 0, null, true);
+          }
+          bgmStep = (bgmStep + 1) % BGM_MELODY.length;
+        }, 260);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function markUserInteracted() {
+        if (!userInteracted) {
+          userInteracted = true;
+          startBgmIfAllowed();
+        }
+      }
+
+      const sfx = {
+        drop() {
+          playTone(340, "sine", 0.09, 0.13, 0, 210);
+        },
+        merge(tier, combo) {
+          const scale = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5, 1174.66];
+          const base = scale[Math.min(tier, scale.length - 1)] * (1 + Math.min(combo - 1, 6) * 0.05);
+          playTone(base * 0.72, "sine", 0.09, 0.16, 0, base * 1.15);
+          playTone(base, "triangle", 0.18, 0.15, 0.02, base * 1.02);
+          playTone(base * 1.5, "sine", 0.16, 0.09, 0.04);
+        },
+        milestone() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+          notes.forEach((f, i) => {
+            playTone(f, "sine", 0.26, 0.15, i * 0.055);
+            playTone(f * 1.5, "triangle", 0.18, 0.07, i * 0.055 + 0.02);
+          });
+        },
+        watermelon() {
+          const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+          chord.forEach((f, i) => playTone(f, "sine", 0.36, 0.16, i * 0.055));
+        },
+        shakeTick() {
+          const now = performance.now();
+          if (now - lastShakeSfxTime >= 110) {
+            lastShakeSfxTime = now;
+            playTone(180 + Math.random() * 80, "triangle", 0.05, 0.09, 0, 120);
+          }
+          if (now - lastShakeVibTime >= 135) {
+            lastShakeVibTime = now;
+            triggerVibrate(14);
+          }
+        },
+        relaxOn() {
+          playTone(440, "sine", 0.12, 0.14, 0);
+          playTone(554.37, "sine", 0.12, 0.14, 0.08);
+          playTone(659.25, "sine", 0.22, 0.16, 0.16);
+        },
+        ui() {
+          playTone(520, "sine", 0.05, 0.11, 0, 620);
+        }
+      };
+
+      // Helper to trace distinct, charming non-circle fruit silhouettes!
+      function traceFruitPath(c, style, r) {
+        c.beginPath();
+        if (style === "starfruit") {
+          // Plump, rounded 5-pointed Starfruit (楊桃)
+          const pts = 5;
+          const outerR = r * 1.16;
+          const innerR = r * 0.62;
+          for (let i = 0; i < pts; i++) {
+            const aOuter = (i * 2 * Math.PI) / pts - Math.PI / 2;
+            const aMid1 = aOuter + Math.PI / pts;
+            const aNext = ((i + 1) * 2 * Math.PI) / pts - Math.PI / 2;
+            const ox = Math.cos(aOuter) * outerR;
+            const oy = Math.sin(aOuter) * outerR;
+            const ix = Math.cos(aMid1) * innerR;
+            const iy = Math.sin(aMid1) * innerR;
+            const nx = Math.cos(aNext) * outerR;
+            const ny = Math.sin(aNext) * outerR;
+            if (i === 0) c.moveTo((ox + ix) * 0.5, (oy + iy) * 0.5);
+            c.quadraticCurveTo(ix, iy, (ix + nx) * 0.5, (iy + ny) * 0.5);
+            c.quadraticCurveTo(nx, ny, (nx + Math.cos(aNext + Math.PI / pts) * innerR) * 0.5, (ny + Math.sin(aNext + Math.PI / pts) * innerR) * 0.5);
+          }
+          c.closePath();
+        } else if (style === "strawberry") {
+          // Plump tapered strawberry heart/cone (非純圓形草莓)
+          c.moveTo(0, -r * 0.88);
+          c.bezierCurveTo(r * 0.96, -r * 0.96, r * 1.12, -r * 0.1, r * 0.72, r * 0.52);
+          c.quadraticCurveTo(r * 0.34, r * 1.05, 0, r * 1.08);
+          c.quadraticCurveTo(-r * 0.34, r * 1.05, -r * 0.72, r * 0.52);
+          c.bezierCurveTo(-r * 1.12, -r * 0.1, -r * 0.96, -r * 0.96, 0, -r * 0.88);
+          c.closePath();
+        } else if (style === "grape") {
+          // Scalloped cute berry cluster (葡萄串輪廓)
+          const lobes = 7;
+          const baseR = r * 0.92;
+          const bump = r * 0.14;
+          const steps = 70;
+          for (let i = 0; i <= steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            const rad = baseR + Math.abs(Math.sin(a * lobes * 0.5)) * bump;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) c.moveTo(px, py);
+            else c.lineTo(px, py);
+          }
+          c.closePath();
+        } else if (style === "pear") {
+          // Classic tapered Pear silhouette (葫蘆梨形)
+          c.moveTo(0, -r * 1.06);
+          c.bezierCurveTo(r * 0.52, -r * 1.04, r * 0.62, -r * 0.35, r * 0.92, r * 0.12);
+          c.bezierCurveTo(r * 1.12, r * 0.65, r * 0.68, r * 1.04, 0, r * 1.02);
+          c.bezierCurveTo(-r * 0.68, r * 1.04, -r * 1.12, r * 0.65, -r * 0.92, r * 0.12);
+          c.bezierCurveTo(-r * 0.62, -r * 0.35, -r * 0.52, -r * 1.04, 0, -r * 1.06);
+          c.closePath();
+        } else if (style === "apple") {
+          // Indented classic Apple silhouette
+          c.moveTo(0, -r * 0.80);
+          c.bezierCurveTo(r * 0.62, -r * 1.10, r * 1.12, -r * 0.45, r * 0.96, r * 0.25);
+          c.bezierCurveTo(r * 0.82, r * 0.96, r * 0.28, r * 1.04, 0, r * 0.88);
+          c.bezierCurveTo(-r * 0.28, r * 1.04, -r * 0.82, r * 0.96, -r * 0.96, r * 0.25);
+          c.bezierCurveTo(-r * 1.12, -r * 0.45, -r * 0.62, -r * 1.10, 0, -r * 0.80);
+          c.closePath();
+        } else if (style === "peach") {
+          // Cute pointed Peach heart silhouette (水蜜桃尖頂形)
+          c.moveTo(0, -r * 1.08);
+          c.bezierCurveTo(r * 0.45, -r * 0.78, r * 1.08, -r * 0.35, r * 0.98, r * 0.30);
+          c.bezierCurveTo(r * 0.88, r * 0.98, r * 0.28, r * 1.02, 0, r * 0.92);
+          c.bezierCurveTo(-r * 0.28, r * 1.02, -r * 0.88, r * 0.98, -r * 0.98, r * 0.30);
+          c.bezierCurveTo(-r * 1.08, -r * 0.35, -r * 0.45, -r * 0.78, 0, -r * 1.08);
+          c.closePath();
+        } else if (style === "pineapple") {
+          // Plump oval Pineapple body
+          c.ellipse(0, r * 0.06, r * 0.92, r * 1.0, 0, 0, Math.PI * 2);
+        } else {
+          // Cherry, Orange, Melon, Watermelon
+          c.arc(0, 0, r, 0, Math.PI * 2);
+        }
+      }
+
+      // Pre-render gorgeous HiDPI glossy kawaii fruit sprites
+      function drawFruitToContext(c, tier, cx, cy, r) {
+        const f = FRUITS[tier];
+        c.save();
+        c.translate(cx, cy);
+
+        // Main glossy 3D silhouette fill
+        const grad = c.createRadialGradient(-r * 0.30, -r * 0.32, r * 0.08, 0, 0, r * 1.15);
+        grad.addColorStop(0, f.light);
+        grad.addColorStop(0.55, f.color);
+        grad.addColorStop(1, f.dark);
+
+        traceFruitPath(c, f.style, r);
+        c.fillStyle = grad;
+        c.fill();
+
+        // Clip interior patterns to the exact fruit silhouette
+        c.save();
+        traceFruitPath(c, f.style, r);
+        c.clip();
+
+        if (f.style === "watermelon") {
+          c.strokeStyle = f.accent;
+          c.lineWidth = Math.max(4, r * 0.13);
+          c.lineCap = "round";
+          [-0.55, -0.18, 0.18, 0.55].forEach((offset) => {
+            c.beginPath();
+            c.moveTo(offset * r, -r * 1.05);
+            c.quadraticCurveTo(offset * r * 1.45, 0, offset * r, r * 1.05);
+            c.stroke();
+          });
+        } else if (f.style === "starfruit") {
+          // Crisp green-gold inner star ridges
+          c.strokeStyle = "rgba(112, 183, 0, 0.38)";
+          c.lineWidth = Math.max(1.5, r * 0.08);
+          for (let i = 0; i < 5; i++) {
+            const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05);
+            c.stroke();
+          }
+        } else if (f.style === "melon") {
+          c.strokeStyle = "rgba(255, 255, 255, 0.42)";
+          c.lineWidth = Math.max(1.5, r * 0.04);
+          for (let i = -3; i <= 3; i++) {
+            c.beginPath();
+            c.moveTo(i * r * 0.32, -r);
+            c.lineTo(i * r * 0.32 + r * 0.4, r);
+            c.stroke();
+            c.beginPath();
+            c.moveTo(-r, i * r * 0.32);
+            c.lineTo(r, i * r * 0.32 + r * 0.35);
+            c.stroke();
+          }
+        } else if (f.style === "pineapple") {
+          c.strokeStyle = "rgba(180, 95, 0, 0.30)";
+          c.lineWidth = Math.max(1.5, r * 0.045);
+          for (let i = -4; i <= 4; i++) {
+            c.beginPath();
+            c.moveTo(i * r * 0.35 - r, -r);
+            c.lineTo(i * r * 0.35 + r, r);
+            c.stroke();
+            c.beginPath();
+            c.moveTo(i * r * 0.35 + r, -r);
+            c.lineTo(i * r * 0.35 - r, r);
+            c.stroke();
+          }
+        } else if (f.style === "strawberry") {
+          c.fillStyle = "#ffe680";
+          const seeds = [[-0.45,-0.25],[0.45,-0.25],[-0.45,0.28],[0.45,0.28],[0,0.68],[-0.22,0.56],[0.22,0.56]];
+          seeds.forEach(([sx, sy]) => {
+            c.beginPath();
+            c.ellipse(sx * r, sy * r, r * 0.06, r * 0.09, 0, 0, Math.PI * 2);
+            c.fill();
+          });
+        } else if (f.style === "peach") {
+          c.strokeStyle = "rgba(214, 69, 107, 0.30)";
+          c.lineWidth = Math.max(2, r * 0.055);
+          c.beginPath();
+          c.arc(r * 0.12, -r * 0.1, r * 0.65, -Math.PI * 0.45, Math.PI * 0.25);
+          c.stroke();
+        } else if (f.style === "orange") {
+          c.fillStyle = "rgba(255, 255, 255, 0.22)";
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            c.beginPath();
+            c.arc(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68, r * 0.06, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+        c.restore();
+
+        // Crisp border rim matching the exact silhouette
+        traceFruitPath(c, f.style, r);
+        c.strokeStyle = "rgba(59, 40, 28, 0.28)";
+        c.lineWidth = Math.max(1.5, r * 0.048);
+        c.stroke();
+
+        // Cute green leaf / crown / stem accents
+        if (f.style === "pineapple") {
+          c.fillStyle = "#2d936c";
+          [-0.36, -0.14, 0.14, 0.36].forEach((ang) => {
+            c.save();
+            c.translate(0, -r * 0.86);
+            c.rotate(ang);
+            c.beginPath();
+            c.ellipse(0, -r * 0.12, r * 0.10, r * 0.24, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+          });
+        } else if (f.style === "strawberry") {
+          // Big leafy strawberry calyx crown
+          c.fillStyle = "#38b000";
+          [-0.45, 0, 0.45].forEach((ang) => {
+            c.save();
+            c.translate(0, -r * 0.84);
+            c.rotate(ang);
+            c.beginPath();
+            c.ellipse(0, 0, r * 0.15, r * 0.26, Math.PI / 2, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+          });
+        } else if (f.style === "cherry") {
+          // Tall curved cherry stem + leaf
+          c.strokeStyle = "#2d936c";
+          c.lineWidth = Math.max(2, r * 0.12);
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(0, -r * 0.85);
+          c.quadraticCurveTo(r * 0.15, -r * 1.25, r * 0.45, -r * 1.22);
+          c.stroke();
+          c.fillStyle = "#38b000";
+          c.beginPath();
+          c.ellipse(r * 0.32, -r * 1.05, r * 0.26, r * 0.13, -0.35, 0, Math.PI * 2);
+          c.fill();
+        } else if (f.style !== "watermelon" && f.style !== "melon" && f.style !== "starfruit") {
+          c.fillStyle = f.accent;
+          c.beginPath();
+          c.ellipse(r * 0.18, -r * 0.86, r * 0.22, r * 0.11, -0.35, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Specular glossy shine
+        c.save();
+        c.translate(-r * 0.30, -r * 0.32);
+        c.rotate(-0.55);
+        c.beginPath();
+        c.ellipse(0, 0, r * 0.22, r * 0.11, 0, 0, Math.PI * 2);
+        c.fillStyle = "rgba(255, 255, 255, 0.56)";
+        c.fill();
+        c.restore();
+
+        // Joyful kawaii face
+        const faceOffsetY = f.style === "pear" ? r * 0.16 : 0;
+        const eyeY = r * 0.02 + faceOffsetY;
+        const eyeX = r * (f.style === "starfruit" ? 0.22 : 0.27);
+        const eyeR = Math.max(2, r * 0.10);
+
+        c.fillStyle = "#2b1d17";
+        c.beginPath();
+        c.arc(-eyeX, eyeY, eyeR, 0, Math.PI * 2);
+        c.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.arc(-eyeX - eyeR * 0.28, eyeY - eyeR * 0.28, eyeR * 0.36, 0, Math.PI * 2);
+        c.arc(eyeX - eyeR * 0.28, eyeY - eyeR * 0.28, eyeR * 0.36, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = "rgba(255, 92, 124, 0.42)";
+        c.beginPath();
+        c.ellipse(-eyeX * 1.38, eyeY + r * 0.14, r * 0.13, r * 0.075, 0, 0, Math.PI * 2);
+        c.ellipse(eyeX * 1.38, eyeY + r * 0.14, r * 0.13, r * 0.075, 0, 0, Math.PI * 2);
+        c.fill();
+
+        c.strokeStyle = "#2b1d17";
+        c.lineWidth = Math.max(1.5, r * 0.055);
+        c.lineCap = "round";
+        c.beginPath();
+        c.arc(0, eyeY + r * 0.06, r * 0.15, 0.18 * Math.PI, 0.82 * Math.PI);
+        c.stroke();
+
+        c.restore();
+      }
+
+      function buildFruitSprites() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        FRUITS.forEach((f, tier) => {
+          const pad = Math.ceil(f.r * 0.28);
+          const size = (f.r + pad) * 2;
+          const cv = document.createElement("canvas");
+          cv.width = Math.ceil(size * dpr);
+          cv.height = Math.ceil(size * dpr);
+          const c = cv.getContext("2d");
+          c.scale(dpr, dpr);
+          drawFruitToContext(c, tier, size / 2, size / 2, f.r);
+          fruitSprites[tier] = { canvas: cv, logicalSize: size };
+        });
+      }
+
+      function renderNextPreview() {
+        nextCtx.clearRect(0, 0, nextFruitCanvas.width, nextFruitCanvas.height);
+        drawFruitToContext(nextCtx, nextTier, 34, 36, 24);
+      }
+
+      function buildEvolutionStrip() {
+        evoStripEl.innerHTML = "";
+        FRUITS.forEach((f, tier) => {
+          const item = document.createElement("div");
+          item.className = "evo-item";
+          const cv = document.createElement("canvas");
+          cv.width = 60;
+          cv.height = 60;
+          const c = cv.getContext("2d");
+          drawFruitToContext(c, tier, 30, 32, 22);
+          const label = document.createElement("span");
+          label.textContent = f.name;
+          item.appendChild(cv);
+          item.appendChild(label);
+          evoStripEl.appendChild(item);
+        });
+      }
+
+      // Weighted drop tier (0..4 so small fruits flow nicely)
+      function pickRandomDropTier() {
+        const roll = Math.random();
+        if (roll < 0.30) return 0;
+        if (roll < 0.58) return 1;
+        if (roll < 0.80) return 2;
+        if (roll < 0.94) return 3;
+        return 4;
+      }
+
+      // Score Handling (Big rolling numbers + Best Score lock)
+      function addScore(points, x, y, tier, combo) {
+        actualScore += points;
+        if (!bestScoreLocked && actualScore > bestScore) {
+          bestScore = actualScore;
+          bestValueEl.textContent = bestScore.toLocaleString("en-US");
+          saveBest();
+        }
+
+        // Bump score display
+        scoreValueEl.classList.remove("bump");
+        void scoreValueEl.offsetWidth;
+        scoreValueEl.classList.add("bump");
+        setTimeout(() => scoreValueEl.classList.remove("bump"), 140);
+
+        // Big joyful floating score popup
+        const isBig = tier >= 6 || combo >= 3;
+        popups.push({
+          x,
+          y,
+          vy: -78,
+          text: `+${points.toLocaleString("en-US")}`,
+          sub: combo >= 2 ? `${combo} 連擊！` : (tier === 10 ? "特大西瓜！" : ""),
+          color: tier === 10 ? "#ffdd00" : (combo >= 3 ? "#ff5c7c" : "#ff9f1c"),
+          size: isBig ? 28 : 22,
+          life: 1.0,
+          decay: isBig ? 0.72 : 0.92
+        });
+      }
+
+      function spawnMergeFX(x, y, tier, isMegaWatermelon = false) {
+        const f = FRUITS[tier];
+        const count = isMegaWatermelon ? 46 : Math.min(30, 12 + tier * 2);
+
+        // Expanding glowing shockwave ring
+        rings.push({
+          x,
+          y,
+          r: f.r * 0.45,
+          maxR: f.r * (isMegaWatermelon ? 3.2 : 2.1),
+          color: isMegaWatermelon ? "#ffd166" : f.light,
+          life: 1.0
+        });
+
+        // Juice droplets & golden stars
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = (isMegaWatermelon ? 180 : 100) + Math.random() * (140 + tier * 16);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed - 60,
+            r: (isMegaWatermelon ? 5 : 3.5) + Math.random() * (4 + tier * 0.4),
+            color: i % 3 === 0 ? "#ffe066" : (i % 2 === 0 ? f.light : f.color),
+            star: i % 4 === 0,
+            life: 1.0,
+            decay: 1.15 + Math.random() * 0.55
+          });
+        }
+
+        // Giant Watermelon celebratory confetti shower!
+        if (tier === 10 || isMegaWatermelon) {
+          screenFlash = 0.55;
+          const colors = ["#ff5c7c", "#ffd166", "#2ec4b6", "#9d4edd", "#70e000", "#ff9f1c"];
+          for (let i = 0; i < 55; i++) {
+            confetti.push({
+              x: Math.random() * W,
+              y: -10 - Math.random() * 100,
+              vx: (Math.random() - 0.5) * 140,
+              vy: 140 + Math.random() * 180,
+              w: 6 + Math.random() * 6,
+              h: 8 + Math.random() * 6,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 10,
+              color: colors[i % colors.length],
+              life: 1.0
+            });
+          }
+        }
+      }
+
+      // Activate Relax / Shake Mode (locks Best Score at pre-activation value!)
+      function enableRelaxMode(fromDangerLine = false) {
+        if (!bestScoreLocked) {
+          bestScoreLocked = true;
+          bestCardEl.classList.add("frozen");
+          saveBest();
+        }
+        if (!relaxMode) {
+          relaxMode = true;
+          relaxSwitch.setAttribute("aria-checked", "true");
+          shakeControlsEl.classList.remove("locked-ui");
+          sfx.relaxOn();
+          requestAndStartSensors(!fromDangerLine);
+        }
+        modeBannerEl.classList.add("relax-on");
+        modeBannerEl.textContent = fromDangerLine
+          ? "已超過陣亡線！自動開啟暢玩搖晃模式，最高紀錄已定格，分數照樣狂跳！"
+          : "已開啟暢玩搖晃模式！最高紀錄已定格，可傾斜／搖動手機或按住按鈕大合成！";
+      }
+
+      function toggleRelaxSwitch() {
+        sfx.ui();
+        if (!relaxMode) {
+          enableRelaxMode(false);
+        } else {
+          relaxMode = false;
+          tiltDir = 0;
+          crazyShake = false;
+          sensorTiltX = 0;
+          sensorShakeUntil = 0;
+          lastAccelG = null;
+          sensorPermBtn.style.display = "none";
+          relaxSwitch.setAttribute("aria-checked", "false");
+          shakeControlsEl.classList.add("locked-ui");
+          modeBannerEl.classList.remove("relax-on");
+          modeBannerEl.textContent = bestScoreLocked
+            ? "暢玩模式已暫停（本局最高紀錄已定格，點「重新開始」可重新挑戰紀錄）"
+            : "左右滑動對準位置，點擊放下水果！兩個相同水果碰在一起就會越合越大";
+        }
+      }
+
+      function getNextMilestoneAfter(val) {
+        if (val < 50000) return Math.floor(val / 10000 + 1) * 10000;
+        if (val < 500000) return Math.floor(val / 50000 + 1) * 50000;
+        return Math.floor(val / 100000 + 1) * 100000;
+      }
+
+      function celebrateMilestone(val) {
+        // Golden card pop
+        scoreCardEl.classList.remove("milestone-pop");
+        void scoreCardEl.offsetWidth;
+        scoreCardEl.classList.add("milestone-pop");
+        if (milestonePopTimer) clearTimeout(milestonePopTimer);
+        milestonePopTimer = setTimeout(() => {
+          scoreCardEl.classList.remove("milestone-pop");
+        }, 820);
+
+        // Big celebratory banner in crate + golden shimmer + confetti + chime + haptic!
+        screenFlash = Math.max(screenFlash, 0.42);
+        sfx.milestone();
+        triggerVibrate([35, 30, 55]);
+
+        popups.push({
+          x: W / 2,
+          y: H * 0.36,
+          vy: -42,
+          text: `突破 ${val.toLocaleString("en-US")} 分！`,
+          sub: "太棒啦！大豐收！",
+          color: "#ffd000",
+          size: 32,
+          life: 1.0,
+          decay: 0.48
+        });
+
+        const colors = ["#ffd166", "#ff5c7c", "#2ec4b6", "#9d4edd", "#70e000", "#ff9f1c"];
+        for (let i = 0; i < 34; i++) {
+          confetti.push({
+            x: Math.random() * W,
+            y: -8 - Math.random() * 60,
+            vx: (Math.random() - 0.5) * 130,
+            vy: 120 + Math.random() * 170,
+            w: 6 + Math.random() * 6,
+            h: 8 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 10,
+            color: colors[i % colors.length],
+            life: 1.0
+          });
+        }
+      }
+
+      function resetGame() {
+        bodies = [];
+        particles = [];
+        rings = [];
+        popups = [];
+        confetti = [];
+        screenFlash = 0;
+        actualScore = 0;
+        displayedScore = 0;
+        nextMilestone = 10000;
+        bestScoreLocked = false;
+        relaxMode = false;
+        tiltDir = 0;
+        crazyShake = false;
+        sensorTiltX = 0;
+        sensorShakeUntil = 0;
+        lastAccelG = null;
+        sensorPermBtn.style.display = "none";
+        comboCount = 0;
+        dangerTimer = 0;
+        currentTier = pickRandomDropTier();
+        nextTier = pickRandomDropTier();
+        aimX = W / 2;
+
+        scoreValueEl.textContent = "0";
+        scoreValueEl.classList.remove("rolling", "bump");
+        scoreCardEl.classList.remove("milestone-pop");
+        bestValueEl.textContent = bestScore.toLocaleString("en-US");
+        bestCardEl.classList.remove("frozen");
+        relaxSwitch.setAttribute("aria-checked", "false");
+        shakeControlsEl.classList.add("locked-ui");
+        modeBannerEl.classList.remove("relax-on");
+        modeBannerEl.textContent = "左右滑動對準位置，點擊放下水果！兩個相同水果碰在一起就會越合越大";
+        crateFrame.style.transform = "";
+        renderNextPreview();
+      }
+
+      function dropCurrentFruit() {
+        const now = performance.now();
+        if (now - lastDropTime < DROP_COOLDOWN_MS) return;
+        lastDropTime = now;
+
+        const r = FRUITS[currentTier].r;
+        const clampedX = Math.max(r + 4, Math.min(W - r - 4, aimX));
+        bodies.push({
+          id: nextBodyId++,
+          tier: currentTier,
+          x: clampedX,
+          y: SPAWN_Y,
+          vx: (Math.random() - 0.5) * 14,
+          vy: 40,
+          r,
+          angle: 0,
+          popT: 1,
+          bornAt: now
+        });
+
+        sfx.drop();
+        currentTier = nextTier;
+        nextTier = pickRandomDropTier();
+        renderNextPreview();
+      }
+
+      // Physics Engine (6 substeps per frame for rock-solid stacking, natural rolling & crazy shake!)
+      function stepPhysics(dt, now) {
+        const SUBSTEPS = 6;
+        const subDt = dt / SUBSTEPS;
+
+        // Combine on-screen buttons (priority) + physical mobile tilt & shake sensors
+        const isCrazyActive = relaxMode && (crazyShake || now < sensorShakeUntil);
+        const effectiveTilt = relaxMode ? (tiltDir !== 0 ? tiltDir : sensorTiltX) : 0;
+
+        // Determine active gravity vector
+        let gx = 0;
+        let gy = 1650;
+        if (isCrazyActive) {
+          gx = Math.sin(now * 0.032) * 3200;
+          gy = 1350 + Math.cos(now * 0.041) * 1750;
+          sfx.shakeTick();
+        } else if (Math.abs(effectiveTilt) > 0.02) {
+          gx = effectiveTilt * 1750;
+          gy = Math.max(920, 1650 - Math.abs(effectiveTilt) * 520);
+        }
+
+        for (let s = 0; s < SUBSTEPS; s++) {
+          // 1. Integrate velocities & positions
+          for (let i = 0; i < bodies.length; i++) {
+            const b = bodies[i];
+            b.vx += gx * subDt;
+            b.vy += gy * subDt;
+
+            // Gentle crazy-shake tumble & same-tier magnetic nudge so crazy shaking merges everything!
+            if (isCrazyActive && s === 0) {
+              b.vx += (Math.random() - 0.5) * 260;
+              b.vy -= Math.random() * 140;
+            }
+
+            // Air damping
+            b.vx *= 0.997;
+            b.vy *= 0.997;
+
+            // Clamp extreme velocity
+            const maxV = 1100;
+            if (b.vx > maxV) b.vx = maxV;
+            else if (b.vx < -maxV) b.vx = -maxV;
+            if (b.vy > maxV) b.vy = maxV;
+            else if (b.vy < -maxV) b.vy = -maxV;
+
+            b.x += b.vx * subDt;
+            b.y += b.vy * subDt;
+            b.angle += (b.vx * subDt) / Math.max(12, b.r);
+
+            // Box wall collisions
+            if (b.x - b.r < 0) {
+              b.x = b.r;
+              b.vx = Math.abs(b.vx) * 0.35;
+            } else if (b.x + b.r > W) {
+              b.x = W - b.r;
+              b.vx = -Math.abs(b.vx) * 0.35;
+            }
+            if (b.y + b.r > H) {
+              b.y = H - b.r;
+              b.vy = -Math.abs(b.vy) * 0.22;
+              b.vx *= 0.92; // floor rolling friction
+            }
+            if (b.y - b.r < 0) {
+              b.y = b.r;
+              b.vy = Math.abs(b.vy) * 0.25;
+            }
+          }
+
+          // 2. Pairwise collisions & merges
+          const mergedIds = new Set();
+          const newSpawns = [];
+
+          for (let i = 0; i < bodies.length; i++) {
+            const a = bodies[i];
+            if (mergedIds.has(a.id)) continue;
+
+            for (let j = i + 1; j < bodies.length; j++) {
+              const b = bodies[j];
+              if (mergedIds.has(b.id)) continue;
+
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const distSq = dx * dx + dy * dy;
+              const minDist = a.r + b.r;
+
+              // During Crazy Shake (button or physical phone shake), gently pull nearby same-tier fruits together!
+              if (isCrazyActive && a.tier === b.tier && distSq > minDist * minDist && distSq < (minDist * 2.4) ** 2) {
+                const d = Math.sqrt(distSq);
+                const pull = 340 * subDt;
+                const nx = dx / d;
+                const ny = dy / d;
+                a.vx += nx * pull;
+                a.vy += ny * pull;
+                b.vx -= nx * pull;
+                b.vy -= ny * pull;
+              }
+
+              if (distSq < minDist * minDist) {
+                // Same-tier MERGE!
+                if (a.tier === b.tier) {
+                  mergedIds.add(a.id);
+                  mergedIds.add(b.id);
+                  const mx = (a.x + b.x) / 2;
+                  const my = (a.y + b.y) / 2;
+
+                  // Combo tracking
+                  if (now - lastMergeTime <= 1450) {
+                    comboCount++;
+                  } else {
+                    comboCount = 1;
+                  }
+                  lastMergeTime = now;
+                  const mult = comboCount >= 5 ? 3 : comboCount >= 3 ? 2 : comboCount === 2 ? 1.5 : 1;
+
+                  if (a.tier < FRUITS.length - 1) {
+                    const nextT = a.tier + 1;
+                    const nr = FRUITS[nextT].r;
+                    newSpawns.push({
+                      id: nextBodyId++,
+                      tier: nextT,
+                      x: Math.max(nr, Math.min(W - nr, mx)),
+                      y: Math.max(nr, Math.min(H - nr, my)),
+                      vx: (a.vx + b.vx) * 0.35,
+                      vy: Math.min((a.vy + b.vy) * 0.35, -90),
+                      r: nr,
+                      angle: 0,
+                      popT: 0,
+                      bornAt: now
+                    });
+                    const pts = Math.round(FRUITS[nextT].score * mult);
+                    addScore(pts, mx, my, nextT, comboCount);
+                    spawnMergeFX(mx, my, nextT, false);
+                    if (nextT === 10) {
+                      sfx.watermelon();
+                      triggerVibrate([50, 40, 70, 40, 90]);
+                    } else {
+                      sfx.merge(nextT, comboCount);
+                      if (comboCount >= 3) triggerVibrate([22, 25, 32]);
+                      else triggerVibrate(18 + nextT * 2);
+                    }
+                  } else {
+                    // Two Giant Watermelons collide -> MEGA CELEBRATION!
+                    const pts = Math.round(200000 * mult);
+                    addScore(pts, mx, my, 10, comboCount);
+                    spawnMergeFX(mx, my, 10, true);
+                    sfx.watermelon();
+                    triggerVibrate([60, 40, 80, 40, 100]);
+                  }
+                  break;
+                }
+
+                // Elastic circle-circle bounce & position separation
+                const dist = Math.sqrt(distSq) || 0.001;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = minDist - dist;
+
+                const massA = a.r * a.r;
+                const massB = b.r * b.r;
+                const invMassSum = 1 / (massA + massB);
+                const ratioA = massB * invMassSum;
+                const ratioB = massA * invMassSum;
+
+                a.x -= nx * overlap * ratioA;
+                a.y -= ny * overlap * ratioA;
+                b.x += nx * overlap * ratioB;
+                b.y += ny * overlap * ratioB;
+
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+                if (velAlongNormal < 0) {
+                  const restitution = 0.2;
+                  const jImp = -(1 + restitution) * velAlongNormal;
+                  a.vx -= jImp * nx * ratioA;
+                  a.vy -= jImp * ny * ratioA;
+                  b.vx += jImp * nx * ratioB;
+                  b.vy += jImp * ny * ratioB;
+                }
+              }
+            }
+          }
+
+          if (mergedIds.size > 0) {
+            bodies = bodies.filter((b) => !mergedIds.has(b.id));
+            for (const sp of newSpawns) bodies.push(sp);
+          }
+        }
+
+        // 3. Check Danger Line (only when not yet in relax mode)
+        if (!relaxMode) {
+          let aboveLine = false;
+          for (const b of bodies) {
+            if (now - b.bornAt > 1500 && b.y - b.r < DANGER_Y) {
+              aboveLine = true;
+              break;
+            }
+          }
+          if (aboveLine) {
+            dangerTimer += dt;
+            if (dangerTimer >= 2.2) {
+              dangerTimer = 0;
+              enableRelaxMode(true);
+            }
+          } else {
+            dangerTimer = Math.max(0, dangerTimer - dt * 2);
+          }
+        } else {
+          dangerTimer = 0;
+        }
+      }
+
+      // Update VFX & Longer Continuous Rolling Odometer Score + Milestone Celebration
+      function updateEffects(dt, now) {
+        if (displayedScore < actualScore) {
+          const diff = actualScore - displayedScore;
+          // Smooth, extended rolling pace (~1.6–2.4s) so the digits visibly jump & climb continuously
+          const rate = Math.max(220, diff * 1.55);
+          const step = Math.max(1, Math.min(diff, Math.ceil(rate * dt)));
+          displayedScore += step;
+          scoreValueEl.textContent = displayedScore.toLocaleString("en-US");
+          scoreValueEl.classList.add("rolling");
+
+          if (displayedScore >= nextMilestone) {
+            const hit = nextMilestone;
+            nextMilestone = getNextMilestoneAfter(displayedScore);
+            celebrateMilestone(hit);
+          }
+        } else if (scoreValueEl.classList.contains("rolling")) {
+          scoreValueEl.classList.remove("rolling");
+        }
+
+        // Fruit birth elastic pop animation
+        for (const b of bodies) {
+          if (b.popT < 1) {
+            b.popT = Math.min(1, b.popT + dt * 4.8);
+          }
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= p.decay * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Shockwave rings
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 10);
+          rg.life -= dt * 2.6;
+          if (rg.life <= 0) rings.splice(i, 1);
+        }
+
+        // Floating score popups
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y += pop.vy * dt;
+          pop.vy *= 0.94;
+          pop.life -= pop.decay * dt;
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+
+        // Confetti
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const cf = confetti[i];
+          cf.x += cf.vx * dt;
+          cf.y += cf.vy * dt;
+          cf.rot += cf.vrot * dt;
+          cf.life -= dt * 0.45;
+          if (cf.life <= 0 || cf.y > H + 20) confetti.splice(i, 1);
+        }
+
+        if (screenFlash > 0) {
+          screenFlash = Math.max(0, screenFlash - dt * 1.4);
+        }
+
+        // Crate frame visual tilt & crazy shake transform (buttons + physical sensors)
+        const isCrazyVis = relaxMode && (crazyShake || now < sensorShakeUntil);
+        const visTilt = relaxMode ? (tiltDir !== 0 ? tiltDir : sensorTiltX) : 0;
+        if (isCrazyVis) {
+          visualShakeX = Math.sin(now * 0.045) * 11;
+          visualShakeY = Math.cos(now * 0.055) * 7;
+          const rot = Math.sin(now * 0.038) * 5.5;
+          crateFrame.style.transform = `translate(${visualShakeX.toFixed(1)}px, ${visualShakeY.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+        } else if (Math.abs(visTilt) > 0.02) {
+          crateFrame.style.transform = `rotate(${(visTilt * 6).toFixed(2)}deg)`;
+        } else if (crateFrame.style.transform !== "") {
+          crateFrame.style.transform = "";
+        }
+      }
+
+      function drawStar(c, x, y, r) {
+        c.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+          const a2 = a1 + Math.PI / 5;
+          c.lineTo(x + Math.cos(a1) * r, y + Math.sin(a1) * r);
+          c.lineTo(x + Math.cos(a2) * r * 0.45, y + Math.sin(a2) * r * 0.45);
+        }
+        c.closePath();
+        c.fill();
+      }
+
+      // Main 60fps Canvas Render
+      function render(now) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(W * dpr);
+        const targetH = Math.round(H * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        // Subtle warm crate background grid lines
+        ctx.fillStyle = "rgba(235, 200, 160, 0.10)";
+        ctx.fillRect(0, DANGER_Y, W, H - DANGER_Y);
+
+        // Danger Line
+        ctx.save();
+        const isWarning = dangerTimer > 0.15;
+        ctx.strokeStyle = isWarning
+          ? `rgba(230, 57, 70, ${0.65 + 0.35 * Math.sin(now * 0.02)})`
+          : (relaxMode ? "rgba(180, 150, 120, 0.35)" : "rgba(230, 57, 70, 0.48)");
+        ctx.lineWidth = isWarning ? 3.5 : 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, DANGER_Y);
+        ctx.lineTo(W, DANGER_Y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = "700 11px sans-serif";
+        ctx.fillStyle = relaxMode ? "rgba(140, 100, 70, 0.55)" : "rgba(214, 40, 57, 0.72)";
+        ctx.textAlign = "right";
+        ctx.fillText(relaxMode ? "暢玩模式中" : "陣亡線", W - 8, DANGER_Y - 6);
+        ctx.restore();
+
+        // Aim guide line & preview of current fruit to drop
+        const canDrop = now - lastDropTime >= DROP_COOLDOWN_MS * 0.7;
+        const curR = FRUITS[currentTier].r;
+        const previewX = Math.max(curR + 4, Math.min(W - curR - 4, aimX));
+        if (canDrop) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(180, 120, 70, 0.26)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 6]);
+          ctx.beginPath();
+          ctx.moveTo(previewX, SPAWN_Y + curR);
+          ctx.lineTo(previewX, H);
+          ctx.stroke();
+          ctx.restore();
+
+          const sp = fruitSprites[currentTier];
+          ctx.drawImage(sp.canvas, previewX - sp.logicalSize / 2, SPAWN_Y - sp.logicalSize / 2, sp.logicalSize, sp.logicalSize);
+        }
+
+        // Draw all physics fruits
+        for (const b of bodies) {
+          const sp = fruitSprites[b.tier];
+          // Elastic spring pop scale on newly merged fruit
+          let scale = 1;
+          if (b.popT < 1) {
+            const t = b.popT;
+            scale = t < 0.55
+              ? 0.45 + (t / 0.55) * 0.78
+              : 1.23 - ((t - 0.55) / 0.45) * 0.23;
+          }
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+          if (scale !== 1) ctx.scale(scale, scale);
+          ctx.drawImage(sp.canvas, -sp.logicalSize / 2, -sp.logicalSize / 2, sp.logicalSize, sp.logicalSize);
+          ctx.restore();
+        }
+
+        // Shockwave rings
+        for (const rg of rings) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, rg.life * 0.85);
+          ctx.strokeStyle = rg.color;
+          ctx.lineWidth = 4 + rg.life * 4;
+          ctx.beginPath();
+          ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Juice droplets & sparkling stars
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          if (p.star) {
+            drawStar(ctx, p.x, p.y, p.r * 1.35);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Confetti shower
+        for (const cf of confetti) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, cf.life);
+          ctx.translate(cf.x, cf.y);
+          ctx.rotate(cf.rot);
+          ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h);
+          ctx.restore();
+        }
+
+        // Golden flash on Giant Watermelon
+        if (screenFlash > 0) {
+          ctx.fillStyle = `rgba(255, 232, 130, ${screenFlash * 0.45})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Big Floating Score Popups
+        for (const pop of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+          ctx.textAlign = "center";
+          ctx.lineJoin = "round";
+
+          ctx.font = `900 ${pop.size}px ${getComputedStyle(document.body).fontFamily}`;
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+
+          if (pop.sub) {
+            ctx.font = `900 15px ${getComputedStyle(document.body).fontFamily}`;
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#ffffff";
+            ctx.strokeText(pop.sub, pop.x, pop.y - pop.size + 2);
+            ctx.fillStyle = "#e63946";
+            ctx.fillText(pop.sub, pop.x, pop.y - pop.size + 2);
+          }
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Pointer Aiming & Dropping
+      function updateAimFromClientX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        aimX = ((clientX - rect.left) / rect.width) * W;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        markUserInteracted();
+        pointerDownInCanvas = true;
+        updateAimFromClientX(e.clientX);
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" || pointerDownInCanvas) {
+          updateAimFromClientX(e.clientX);
+        }
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        if (!pointerDownInCanvas) return;
+        pointerDownInCanvas = false;
+        updateAimFromClientX(e.clientX);
+        dropCurrentFruit();
+      });
+
+      canvas.addEventListener("pointercancel", () => {
+        pointerDownInCanvas = false;
+      });
+
+      // Hold-to-Tilt & Hold-to-Crazy-Shake Bindings
+      function bindHoldButton(btn, onStart, onEnd) {
+        const start = (e) => {
+          e.preventDefault();
+          markUserInteracted();
+          btn.classList.add("active-hold");
+          onStart();
+        };
+        const end = () => {
+          btn.classList.remove("active-hold");
+          onEnd();
+        };
+        btn.addEventListener("pointerdown", start);
+        btn.addEventListener("pointerup", end);
+        btn.addEventListener("pointerleave", end);
+        btn.addEventListener("pointercancel", end);
+      }
+
+      bindHoldButton(tiltLeftBtn, () => { tiltDir = -1; sfx.ui(); triggerVibrate(18); }, () => { if (tiltDir === -1) tiltDir = 0; });
+      bindHoldButton(tiltRightBtn, () => { tiltDir = 1; sfx.ui(); triggerVibrate(18); }, () => { if (tiltDir === 1) tiltDir = 0; });
+      bindHoldButton(crazyShakeBtn, () => { crazyShake = true; triggerVibrate(22); }, () => { crazyShake = false; });
+
+      // Other UI Controls
+      relaxSwitch.addEventListener("click", () => {
+        markUserInteracted();
+        toggleRelaxSwitch();
+      });
+
+      sensorPermBtn.addEventListener("click", () => {
+        markUserInteracted();
+        sfx.ui();
+        requestAndStartSensors(true);
+      });
+
+      bgmBtn.addEventListener("click", () => {
+        userInteracted = true;
+        bgmEnabled = !bgmEnabled;
+        bgmBtn.textContent = bgmEnabled ? "音樂：開" : "音樂：關";
+        saveBest();
+        if (bgmEnabled) {
+          startBgmIfAllowed();
+          sfx.ui();
+        } else {
+          stopBgm();
+        }
+      });
+
+      soundBtn.addEventListener("click", () => {
+        markUserInteracted();
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "音效：開" : "音效：關";
+        saveBest();
+        if (soundEnabled) sfx.ui();
+      });
+
+      vibrateBtn.addEventListener("click", () => {
+        markUserInteracted();
+        vibrateEnabled = !vibrateEnabled;
+        vibrateBtn.textContent = vibrateEnabled ? "震動：開" : "震動：關";
+        saveBest();
+        if (vibrateEnabled) triggerVibrate(25);
+        sfx.ui();
+      });
+
+      restartBtn.addEventListener("click", () => {
+        markUserInteracted();
+        sfx.ui();
+        resetGame();
+      });
+
+      // Main Game Loop
+      let lastFrameTime = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+        stepPhysics(dt, now);
+        updateEffects(dt, now);
+        render(now);
+        requestAnimationFrame(tick);
+      }
+
+      // Initialize
+      loadBest();
+      bgmBtn.textContent = bgmEnabled ? "音樂：開" : "音樂：關";
+      soundBtn.textContent = soundEnabled ? "音效：開" : "音效：關";
+      vibrateBtn.textContent = vibrateEnabled ? "震動：開" : "震動：關";
+      buildFruitSprites();
+      buildEvolutionStrip();
+      resetGame();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

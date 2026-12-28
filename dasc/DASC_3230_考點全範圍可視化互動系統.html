@@ -1,0 +1,2734 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DASC 3230 考點全範圍可視化互動式學習系統</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --brand: #1d4ed8;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --trap-bg: #fff1f2;
+      --trap-border: #fecdd3;
+      --trap-ink: #be123c;
+      --calc-bg: #fffbeb;
+      --calc-border: #fde68a;
+      --calc-ink: #b45309;
+      --py-bg: #f1f5f9;
+      --py-border: #cbd5e1;
+      --py-ink: #0369a1;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Shell */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-3) var(--space-5);
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1e40af, #0f766e);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 260px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+      min-width: 180px;
+    }
+    .search-input {
+      width: 100%;
+      font: inherit;
+      font-size: 13.5px;
+      padding: 7px 30px 7px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 5px;
+      display: none;
+    }
+    .search-clear.visible { display: block; }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .pill-btn {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { background: rgba(15, 23, 42, 0.05); }
+    .pill-btn.active {
+      background: var(--brand);
+      color: #fff;
+    }
+    .pill-btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    /* Layout */
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: var(--space-5);
+      padding: var(--space-5);
+      align-items: start;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-3);
+    }
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 4px 8px 8px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .nav-btn:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .nav-btn.active {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .nav-tag {
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .nav-btn.active .nav-tag {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .nav-text {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    /* Main Content Area */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      min-width: 0;
+    }
+
+    .chapter-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-5);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .chapter-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .chapter-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .view-switch {
+      display: flex;
+      gap: 6px;
+    }
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); color: var(--ink); }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1e40af; color: #fff; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+    /* Interactive Lab Panel */
+    .lab-panel {
+      background: var(--surface);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .lab-header {
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdfa 100%);
+      border-bottom: 1px solid var(--brand-border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lab-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lab-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      letter-spacing: 0.03em;
+    }
+    .lab-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .lab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .lab-tab {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--brand-border);
+      background: rgba(255,255,255,0.8);
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .lab-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .lab-body {
+      padding: var(--space-5);
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(270px, 1fr);
+      gap: var(--space-5);
+      align-items: start;
+    }
+    .viz-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      overflow-x: auto;
+    }
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .ctrl-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+    }
+    .ctrl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .ctrl-val {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--brand);
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+    .stat-readout {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .stat-readout code {
+      font-family: var(--mono);
+      background: var(--py-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .callout-note {
+      border-left: 3px solid var(--trap-ink);
+      background: var(--trap-bg);
+      color: #881337;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .callout-ok {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      color: #115e59;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    /* Exam Point Sections & Cards */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .section-card-head {
+      padding: 14px 20px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .page-origin {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .bullet-list {
+      padding: var(--space-4) var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bullet-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      background: #fff;
+      font-size: 14px;
+      line-height: 1.68;
+      color: var(--ink);
+      transition: border-color 0.15s;
+    }
+    .bullet-item:hover {
+      border-color: var(--border-strong);
+    }
+    .bullet-item.sub-bullet {
+      margin-left: 20px;
+      background: var(--surface-alt);
+    }
+    .bullet-item.type-trap {
+      border-left: 4px solid var(--trap-ink);
+    }
+    .bullet-item.type-python {
+      border-left: 4px solid var(--py-ink);
+      background: #fcfdff;
+    }
+    .bullet-item.type-calc {
+      border-left: 4px solid #d97706;
+    }
+
+    .inline-badge-trap {
+      display: inline-block;
+      background: var(--trap-bg);
+      color: var(--trap-ink);
+      border: 1px solid var(--trap-border);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 0 6px;
+      border-radius: 4px;
+      margin: 0 2px;
+    }
+    .inline-badge-calc {
+      display: inline-block;
+      background: var(--calc-bg);
+      color: var(--calc-ink);
+      border: 1px solid var(--calc-border);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 0 6px;
+      border-radius: 4px;
+      margin: 0 2px;
+    }
+    .inline-code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      background: var(--py-bg);
+      color: #0f172a;
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    .dot-sep {
+      display: inline-block;
+      color: var(--brand);
+      font-weight: 700;
+      margin: 0 5px;
+    }
+    mark.hl {
+      background: #fef08a;
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* Mini Matrix & Grid Tables inside Labs */
+    .mini-table {
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      width: 100%;
+    }
+    .mini-table th, .mini-table td {
+      border: 1px solid var(--border-strong);
+      padding: 5px 8px;
+      text-align: center;
+    }
+    .mini-table th {
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      font-weight: 700;
+    }
+    .cell-active {
+      background: #dbeafe !important;
+      color: #1e40af;
+      font-weight: 700;
+    }
+    .cell-masked {
+      background: #ffe4e6 !important;
+      color: #be123c;
+    }
+    .cell-ok {
+      background: #dcfce7 !important;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
+        padding: var(--space-3);
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+      .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .nav-btn {
+        width: auto;
+        flex-shrink: 0;
+      }
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark">DASC</div>
+        <div>
+          <h1 class="brand-title">DASC 3230 考點全範圍可視化互動系統</h1>
+          <p class="brand-sub">涵蓋 Week 1–13 全部考點精析、必考陷阱、手算 SOP、Python 形狀流與互動實驗室</p>
+        </div>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" class="search-input" placeholder="搜尋全範圍考點、公式、Python 語法..." aria-label="搜尋考點">
+          <button id="searchClear" class="search-clear" title="清除搜尋" aria-label="清除搜尋">&times;</button>
+        </div>
+        <div class="filter-pills" role="group" aria-label="考點篩選">
+          <button class="pill-btn active" data-filter="all">全部內容</button>
+          <button class="pill-btn" data-filter="trap">必考陷阱 / 迷思</button>
+          <button class="pill-btn" data-filter="calc">手算例 / SOP</button>
+          <button class="pill-btn" data-filter="python">Python ↔ 形狀</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="章節導覽">
+      <div class="sidebar-label">章節與主題導覽</div>
+      <nav id="chapterNav" class="nav-list"></nav>
+    </aside>
+
+    <main id="mainArea" class="main-area"></main>
+  </div>
+
+  <script id="app-data" type="application/json">{"sections": [{"id": "sec_1", "page": "P1", "full_title": "Week 1–2: 機率基礎、線性迴歸四大視角與特徵轉換 (Probability, Linear Regression \u0026 Feature Functions)", "week": "Week 1–2", "topic": "機率基礎、線性迴歸四大視角與特徵轉換 (Probability, Linear Regression \u0026 Feature Functions)", "bullets": [{"sub": false, "text": "**向量與貝氏推論 (Vectors \u0026 Bayes' Rule)**：內積 (Dot Product) $x \\cdot w = \\sum x_j w_j$ 衡量方向對齊度與加權預測分數 · 條件機率 (Conditional Probability) 鎖定分母 $P(A|B)=P(A\\cap B)/P(B)$ ($\\neq P(B|A)$；**極簡手算例**：20 天早上下雨中有 5 天下午也下雨 ➔ $P(\\text{午}|\\text{早})=5/20$)，貝氏定理 (Bayes' Rule) $P(A|B)=P(B|A)P(A)/P(B)$ · 區分母體未知常數 (Parameter: $\\mu,\\beta$)、估計規則公式 (Estimator: $\\bar{X}$) 與單一樣本算出數值 (Estimate: $\\bar{x},\\hat{\\beta}$，隨樣本變動，$n$ 越大越穩定)。", "tags": ["calc"]}, {"sub": false, "text": "**矩陣與最佳化視角 (Matrix \u0026 Optimization Views)**：觀測樣本數 (Observations / Sample Size) $n$、特徵數 (Features) $p$（含首欄全 1 截距項 Intercept；移除截距強制原點預測 $\\hat{y}(0)=0$）。設計矩陣 (Design Matrix) $X \\in \\mathbb{R}^{n \\times p}$、係數 (Coefficients) $\\beta \\in \\mathbb{R}^{p \\times 1}$ ➔ 擬合值/預測值 (Fitted / Predicted Value) $\\hat{y}=X\\beta$，殘差 (Residual, observed minus predicted) $e=y-\\hat{y}$（$e_i\u003e0$ 為低估 Underpredicts；**極簡手算例**：$\\hat{y}=8+3t$，當 $t=2, y=15$ ➔ $\\hat{y}=14$，每加 1 天增 $3$，$e=15-14=+1$）· 極小化凸損失 $\\text{RSS}=\\sum e_i^2=\\|y-X\\beta\\|_2^2$，令梯度 $-2X^T(y-X\\beta)=0$ 得正規方程 (Normal Equations) $X^TX\\hat{\\beta}=X^Ty$，欄獨立 (Full Column Rank) 時閉式解 $\\hat{\\beta}=(X^TX)^{-1}X^Ty$。", "tags": ["calc"]}, {"sub": false, "text": "**幾何與統計視角 (Geometric \u0026 Statistical Views)**：$\\hat{y}$ 為 $y$ 在欄空間 (Column Space) $\\text{Col}(X)$ 的最近正交投影，殘差必垂直於所有特徵欄 ($X^Te=0$)；含截距時必有 $\\sum e_i=0$，但此代數性質**絕不證明**線性均值假設正確！統計模型 $Y=X\\beta+\\varepsilon$ ($E[\\varepsilon|X]=0$)，獨立同分佈高斯雜訊 (IID Gaussian Noise) $\\varepsilon_i \\sim \\mathcal{N}(0,\\sigma^2)$ 下 OLS 等價於 MLE；**【易錯】**計算 OLS 擬合完全不需殘差常態假設。", "tags": ["trap"]}, {"sub": false, "text": "**【必考陷阱】共線性與殘差圖診斷 (Collinearity \u0026 Residual Diagnostics)**：當 $p\u003en$ 或欄位完美共線 (Perfect Collinearity，如類別變數未省略基準組 Reference Group，使全體指標總和 $=1$ 與截距共線) ➔ $X^TX$ 奇異 (Singular) 不可逆，$\\hat{\\beta}$ 無限多解，但投影預測值 $\\hat{y}$ 與最小 RSS **唯一不變**！殘差對擬合值圖 (Residual-vs-Fitted Plot)：隨機散佈於 0 為健康 | U 型曲線為遺漏非線性彎曲 | 漏斗狀 (Fan Shape) 為非常數變異數 (Heteroscedasticity) | 隨時間規律波動為樣本相依 (Dependence)。", "tags": ["trap"]}, {"sub": false, "text": "**特徵函數與係數詮釋 (Feature Functions \u0026 Interpretation)**：**「線性 (Linear in Parameters)」**指對未知參數 $\\beta$ 線性（$\\beta_1\\sin(2\\pi\\omega x)$ 合法；$\\sin(\\beta_1 x)$ 非線性）· 多項式 (Polynomial) 改 $x$ 會同時牽動 $x, x^2, x^3$，故 $\\beta_1$ 非單純斜率 · 交互作用項 (Interaction) $\\hat{y}=\\beta_0+\\beta_1 h+\\beta_2 g+\\beta_3 hg$ 使 $h$ 斜率隨 $g$ 變為 $\\beta_1+\\beta_3 g$ · 週期特徵 (Sinusoidal) 選 $K$ 個頻率 $\\sin(2\\pi\\omega x), \\cos(2\\pi\\omega x)$ 含截距共 $2K+1$ 欄。", "tags": []}, {"sub": false, "text": "**Python ↔ 原理 (Week 1–2 形狀與符號)**：`X` $(n, p)$、`beta` $(p,)$、`y` $(n,)$ ➔ `y_hat = X @ beta`：輸入 $(n, p)$ 與 $(p,)$ ➔ 輸出 $(n,)$ 批次預測值 | `beta = np.linalg.lstsq(X, y, rcond=None)[0]`：輸入 `X` $(n, p)$, `y` $(n,)$ ➔ 輸出 `beta` $(p,)$（直接解矩形系統，優於需可逆方陣的 `np.linalg.solve(X.T @ X, X.T @ y)`）| `PolynomialFeatures(degree=d).fit_transform(x.reshape(-1,1))`：輸入 $(n, 1)$ ➔ 輸出 $(n, d+1)$ 含截距 $[1, x, \\dots, x^d]$。", "tags": ["python"]}]}, {"id": "sec_2", "page": "P1", "full_title": "Week 3: 模型選擇、交叉驗證與正則化 (Model Selection, Cross-Validation \u0026 Regularization)", "week": "Week 3", "topic": "模型選擇、交叉驗證與正則化 (Model Selection, Cross-Validation \u0026 Regularization)", "bullets": [{"sub": false, "text": "**資料切分與指標 (Data Split \u0026 Metrics)**：`Train` (擬合 $\\hat{\\beta}$ 與縮放器 Scaler 的 $\\mu,\\sigma$) | `Validation` (選複雜度 $d$ 或超參數 Hyperparameter $\\lambda$) | `Test` (決策凍結後**僅測一次 Use Once**，嚴禁用於選模型！)。跨切分比較必除以該集樣本數算 $\\text{MSE}=\\frac{1}{n}\\sum(y_i-\\hat{y}_i)^2$（勿直接比 RSS）；$\\text{RMSE}=\\sqrt{\\text{MSE}}$ 與 $y$ 同單位但僅為平均誤差幅度，**絕非**每筆誤差上限！嵌套多項式 (Nested Family) 必有 $\\min\\text{RSS}_{d+1}\\le\\min\\text{RSS}_d$，訓練降而驗證升即過擬合 (Overfitting)。", "tags": []}, {"sub": false, "text": "**【致命易錯】資料洩漏、群組切分與內外插 (Data Leakage, Group Split \u0026 Extrapolation)**：切分前嚴禁對全體做標準化 (Standardization)，亦嚴禁在驗證集單獨重算 $\\mu,\\sigma$！**【群組切分鐵律 (Group-level Split)】**若資料表包含同一實體（如同一混凝土配方 Recipe、病患、建築）的多筆重複測量，且目標為預測**未見過的新實體 (New Recipes / Unseen Groups)**，必須以實體為單位分配至各折，**將同一實體的所有觀測列留在同一折 (Stay Together)**，嚴禁把同一實體的不同測量拆散至 Train 與 Val（否則嚴重洩漏！）· 獨立且具代表性時 Test Error $\\approx$ Generalization Error；隨機切分 (Random Split) 絕無法修復抽樣偏誤 (Biased Sample) · 內插 (Interpolation) 限於觀測區間內，外推 (Extrapolation) 超出範圍不可靠。", "tags": ["trap"]}, {"sub": false, "text": "**K 折交叉驗證 (K-Fold CV)**：所有候選模型必須共用相同折切分 (Same Fold Assignments)，並在**每輪 $K-1$ 訓練折內部**獨立估計 Scaler 統計量與擬合模型 · 以平均誤差 $\\text{CV}=\\frac{1}{K}\\sum\\text{MSE}_k$ 最小者勝出（看均值而非勝出折數），全距 $\\text{Range}=\\max-\\min$ 看穩定度；選定設定後須在全部開發集重擬合再測 Test。", "tags": []}, {"sub": false, "text": "**Ridge ($L_2$) vs Lasso ($L_1$) 正則化 (Regularization)**：目標為 $\\text{RSS}+\\lambda\\sum_{j=1}^p\\beta_j^2$ 與 $\\text{RSS}+\\lambda\\sum_{j=1}^p|\\beta_j|$，**截距 $\\beta_0$ 皆不懲罰** · Ridge 為圓形平滑約束，壓小共線大係數降變異，閉式解 $\\hat{\\beta}=(X^TX+\\lambda D)^{-1}X^Ty$ ($D=\\text{diag}(0,1,\\dots,1)$) | Lasso 為菱形尖角約束，產生**精確 0 (Exact Zero)** 稀疏解（$x^2$ 係數為 0 僅停用該欄，若 $x,x^3$ 非零則變數 $x$ 仍參與預測）· 單位改變會改變懲罰力道，正則化前必標準化；$\\lambda\\to 0$ 退化 OLS，$\\lambda\\to\\infty$ 斜率歸零 Underfit，不同 $\\lambda$ 不可直接比訓練目標值 $J_\\lambda$，必由 CV 選 $\\lambda$。", "tags": []}, {"sub": false, "text": "**Python ↔ 原理 (Week 3 形狀與符號)**：`scaler.fit_transform(X_train)`：輸入 $(n_{\\text{tr}}, p)$ ➔ 輸出 $(n_{\\text{tr}}, p)$ 並存訓練集 $\\mu,\\sigma$；對 Val/Test 僅呼叫 `scaler.transform(X_val)`（輸入 $(n_{\\text{val}}, p)$ ➔ 輸出 $(n_{\\text{val}}, p)$，絕不重 fit）| `X_aug = np.vstack((X, np.sqrt(lam)*D))`：輸入 `X` $(n, p+1)$ 與 `D` $(p+1, p+1)$ ➔ 輸出 $(n+p+1, p+1)$ 配補零 `y_aug` 交 `lstsq` 解 Ridge | `Lasso(alpha=lam/(2*n))`：因 sklearn 目標為 $\\frac{1}{2n}\\text{RSS}+\\alpha\\sum|\\beta_j|$ 故除以 $2n$。", "tags": ["python"]}]}, {"id": "sec_3", "page": "P1", "full_title": "Week 4: 相似度、核平滑器與維度災難 (Kernel Regression \u0026 Curse of Dimensionality)", "week": "Week 4", "topic": "相似度、核平滑器與維度災難 (Kernel Regression \u0026 Curse of Dimensionality)", "bullets": [{"sub": false, "text": "**高斯核平滑器 (Nadaraya-Watson / Gaussian Kernel Smoother)**：查詢點 (Query) $x_*$ 與訓練點 $x_j$ 算高斯相似度 $k_j = K_\\sigma(x_*,x_j)=\\exp(-\\|x_*-x_j\\|_2^2/(2\\sigma^2))$，歸一化**正權重 (Strictly Positive Weights)** $w_j=k_j/\\sum_{\\ell=1}^n k_\\ell$（$w_j \u003e 0, \\sum w_j=1$；**極簡手算例**：即使距離 $\\|x_*-x_j\\|=2\\sigma \u003e \\sigma$ 超過頻寬 $\\sigma$，$k_j=e^{-2}\\approx 0.135 \u003e 0$，權重**絕不為零**！），預測凸組合 $\\hat{y}(x_*)=\\sum w_j y_j=w^Ty$ · **【必考邊界陷阱】**訓練點上因鄰點分走權重故**不會完美內插** ($\\hat{y}(x_i)\\neq y_i$)；預測值必死鎖於 $[\\min y_i, \\max y_i]$ 內，**完全無法外推**超出訓練 $y$ 極值！", "tags": ["trap", "calc"]}, {"sub": false, "text": "**頻寬 (Bandwidth $\\sigma$)、縮放與批次運算**：$\\sigma\\to 0$ 呈鋸齒狀 (High Variance / Overfit) | $\\sigma\\to\\infty$ 使 $w_j\\to 1/n$ 退化為均值線 $\\bar{y}$ (High Bias / Underfit)，$\\sigma$ 為超參數須由驗證選取 · 算距離前必依訓練集標準化 · $m$ 查詢對 $n$ 訓練構成矩形矩陣 $K\\in\\mathbb{R}^{m\\times n}$（區別於訓練對稱方陣 Gram Matrix $G\\in\\mathbb{R}^{n\\times n}, G_{ii}=1$）。", "tags": []}, {"sub": false, "text": "**核基底展開 (Learned Kernel Expansion)、複雜度與維度災難 (Curse of Dimensionality)**：$f(x)=\\sum_{j=1}^n\\beta_j K_\\sigma(x,x_j)$ 學習全局固定係數 $\\beta_j$（**可正可負**、和不必為 1）；無懲罰解 $G\\beta=y$ 可完美內插 ($\\text{MSE}=0$) 但易擬合雜訊，常加 $L_1$ 或 Ridge $(G+\\lambda I)\\beta=y$ · 複雜度：建存 $G$ 為 $\\mathcal{O}(n^2)$ ($n$ 翻倍增 $4\\times$)、直接解 $G\\beta=y$ 為 $\\mathcal{O}(n^3)$ ($8\\times$)、單點預測 $\\mathcal{O}(n)$ · 完備基底 (Complete Basis) 要求基底數可無限擴充（固定 12 個峰非完備，高表達力 $\\neq$ 低測試誤差）· 維度災難：$p$ 維邊長 $a$ 方盒體積佔比 $a^p$ 指數萎縮（期望點數 $na^p\\to 0$），距離比 $d_{\\min}/d_{\\max}\\to 1$ 使局部鄰近法失效。", "tags": []}, {"sub": false, "text": "**Python ↔ 原理 (Week 4 廣播形狀追蹤)**：設 `X_new` $(m, p)$、`X` $(n, p)$、`y` $(n,)$ ➔ `delta = X_new[:, None, :] - X[None, :, :]`：$(m,1,p)-(1,n,p) \\to (m,n,p)$ 兩兩差向量 | `dist2 = np.sum(delta**2, axis=2)`：沿特徵軸加總 $\\to (m,n)$ 距離平方 | `K = np.exp(-dist2/(2*sigma**2))` $\\to (m,n)$ | `s = K.sum(axis=1, keepdims=True)`：沿訓練點軸求列和 $\\to (m,1)$（誤用 `axis=0` 會錯加不同查詢點！）| `W = K / s; y_hat = W @ y`：$(m,n)@(n,) \\to (m,)$（新增查詢列不影響舊預測；防下溢先減每列最大對數分數）。", "tags": ["python"]}]}, {"id": "sec_4", "page": "P2", "full_title": "Week 5: 特徵工程與全連接神經網路 (Feature Engineering \u0026 Fully Connected Neural Networks / MLP)", "week": "Week 5", "topic": "特徵工程與全連接神經網路 (Feature Engineering \u0026 Fully Connected Neural Networks / MLP)", "bullets": [{"sub": false, "text": "**領域特徵與可學習神經元 (Domain vs Learned Features)**：建築能耗預測須僅用預報時點可得資訊（嚴禁混入隔日實測氣溫防洩漏 Leakage），可手設分段線性折線特徵 (Hinge Features) $H(T)=\\max(18-T,0)$、$C(T)=\\max(T-22,0)$ 與交互項 $A\\cdot C(T)$（使冷氣斜率隨面積 $A$ 變為 $\\beta_C+\\beta_{AC}A$）· 單一隱藏層 (Single Hidden Layer) 映射 $h=\\sigma(Wx+b)$ ($W\\in\\mathbb{R}^{M\\times p}, b\\in\\mathbb{R}^M$)，輸出 $\\hat{y}=v^Th+c$（**總參數量** $Mp+2M+1$，與批次大小 Batch Size $B$ 無關！當 $w=1,b=-22$ 且用 ReLU 即還原 $C(T)$，訓練同時調整隱藏方向 $w_j$、閾值平移 $b_j$ 與輸出權重 $v_j$）。", "tags": []}, {"sub": false, "text": "**啟動函數 (Activation Functions)、深度折角與萬能近似定理 (UAT)**：`ReLU` $\\max(0,z)$ 負值歸零；`tanh` $(e^z-e^{-z})/(e^z+e^{-z})\\in(-1,1)$ 零中心但大 $|z|$ 易飽和 (Saturation)；`ELU` 在 $z\\le 0$ 為 $\\alpha(e^z-1)$ 平滑負值 · **【必考】**若無非線性啟動函數 (Without Activation Functions)，堆疊多層線性層必坍縮為單一仿射變換 (Single Affine / Linear Function) $W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2)$，對單一輸入 $x$ **只能畫直線、絕對無法產生任何折角 (Bends) 或彎曲 (Curved) 函數**！· 單隱藏層 $M$ 個 ReLU 至多產生 $M$ 個內部折點 (Bends)，深度 $L$ 層複合（如三角波 $g(x)=2\\text{ReLU}(x)-4\\text{ReLU}(x-0.5)$）僅用 $2L$ 個單元可產生 $2^L-1$ 個指數級折點 · **UAT (Universal Approximation Theorem) 迷思**：單隱藏層配連續非多項式啟動函數及線性輸出，在有界閉區間 (Compact) 上寬度 $M$ 足夠即可逼近連續函數；但 UAT 僅為「存在性聲明 (Existence Statement)」，**絕不保證** $M$ 夠小、梯度下降 (Gradient Descent) 找得到、或有限含噪樣本下的泛化 (Generalization) 表現！", "tags": ["trap"]}, {"sub": false, "text": "**梯度下降 (Gradient Descent)、排程 (Schedulers) 與批次更新 (Mini-Batches)**：更新 $\\theta_{\\text{new}}=\\theta-\\eta\\nabla L(\\theta)$（$\\eta$: 學習率 Learning Rate）；由一階泰勒展開 $L(\\theta-\\eta g)\\approx L(\\theta)-\\eta\\|g\\|^2$，唯有 $\\eta\u003e0$ **足夠小**才保證降 Loss，若 $\\eta$ 過大會跨越谷底 (Overshoot) 致 Loss 反增！隨機初始化旨在打破對稱性 (Break Symmetry)（全同起點會獲相同梯度學出重複特徵）；`torch.manual_seed()` 須於切分、建模與洗牌前設定，僅供重現 (Reproducibility)，絕不提升準確率 · 學習率排程 (Stepwise $\\eta_0(0.5)^{\\lfloor t/s\\rfloor}$、Inverse $\\eta_0/(1+t/s)$、Cosine) 於 `optimizer.step()` **之後**呼叫 `scheduler.step()` · 1 Epoch 遍歷全部 $n$ 筆訓練列，Batch 大小 $b$ 則每 Epoch 執行 $\\lceil n/b\\rceil$ 次更新（**極簡手算例**：$n=10, b=4 \\implies \\lceil 10/4\\rceil=3$ 次/Epoch，5 Epochs 共 $15$ 次；Mini-batch 單步不保證全體訓練 Loss 必降）。", "tags": ["calc"]}, {"sub": false, "text": "**Python ↔ 原理 (Week 5 訓練迴圈、形狀與 Checkpoint)**：設輸入批次 `xb` $(B, p)$、目標 `yb` $(B, 1)$ ➔ `model = nn.Sequential(nn.Linear(p, M), nn.ReLU(), nn.Linear(M, 1))`：形狀 $(B, p) \\to (B, M) \\to (B, 1)$（`ReLU` 形狀不變、0 參數）| 訓練態 `model.train()` 四步：`optimizer.zero_grad()` 清舊梯度 ➔ `loss = mse(model(xb), yb)` 算損失 ➔ `loss.backward()` 算梯度存 `.grad`（不更新參數！）➔ `optimizer.step()` 更新（全體平均須以 `loss.item() * len(xb)` 加總再除以總樣本數）| 驗證態 `model.eval()` 配 `with torch.no_grad():` 監控早停 (Early Stopping)：僅在 `val_loss \u003c best_loss` 時存 `torch.save(model.state_dict(), \"best.pt\")`，測試前必用 `model.load_state_dict(torch.load(\"best.pt\", weights_only=True))` 還原最佳驗證權重（非最後一輪！）。", "tags": ["python"]}]}, {"id": "sec_5", "page": "P2", "full_title": "Week 6: 二元與多類別分類、損失梯度與決策指標 (Classification, Losses \u0026 Evaluation Metrics)", "week": "Week 6", "topic": "二元與多類別分類、損失梯度與決策指標 (Classification, Losses \u0026 Evaluation Metrics)", "bullets": [{"sub": false, "text": "**四大物件區分與決策邊界 (Decision Boundary)**：區分真實未知機率 (True Probability) $p^*(x)=P(Y=1|X=x)$、無限範圍原始分數 (Raw Score / Logits) $z\\in(-\\infty,\\infty)$、模型估計機率 (Estimated Probability) $\\hat{p}=\\sigma(z)=1/(1+e^{-z})\\in(0,1)$（嚴格遞增保序，$\\sigma(0)=0.5$ 斜率最大）、以及硬決策標籤 (Hard Decision) $\\hat{y}=\\mathbb{I}\\{\\hat{p}\\ge t\\}\\iff z\\ge\\ln(t/(1-t))$（$t=0.5\\iff z\\ge 0$；原始特徵邊界為直線，加入 ReLU 或神經網路可產生彎曲邊界）· **【What-If 必考】**模型固定後調整閾值 (Threshold) $t$，**唯一改變**的是預測標籤 $\\hat{y}$、混淆矩陣 (Confusion Matrix) 與 F1/Cost；真實機率 $p^*(x)$、係數、Logits $z$、模型機率 $\\hat{p}$、Cross-Entropy 與完整 ROC AUC **絕對不變**！", "tags": ["trap", "whatif"]}, {"sub": false, "text": "**二元交叉熵 (BCE) vs 分類 MSE 梯度飽和 (Gradient Saturation)**：由獨立 Bernoulli 概似 $\\prod p_i^{y_i}(1-p_i)^{1-y_i}$ 取負平均對數得 $\\ell_{\\text{CE}}=-y\\ln p-(1-y)\\ln(1-p)$；對極端自信錯誤 ($y=1, p\\to 0$) CE 懲罰趨近 $\\infty$，而 MSE $(p-y)^2$ 上界僅為 1 · 利用 $dp/dz=p(1-p)$，CE 對分數梯度為 $\\partial\\ell_{\\text{CE}}/\\partial z = p - y$（誤差越大修正越強），反觀 MSE 對分數梯度為 $\\partial\\ell_{\\text{MSE}}/\\partial z = 2(p-y)p(1-p)$，在 $p\\to 0$ 或 $1$ 時因 Sigmoid 飽和因子 $p(1-p)\\to 0$ 導致梯度消失（且因隨 $p$ 變動，單純放大固定學習率 $\\eta$ 無法抵銷！）。", "tags": []}, {"sub": false, "text": "**多類別 Softmax (Multiclass Softmax)**：$K$ 類別輸出分數 $z=(z_0,\\dots,z_{K-1})$，經 $p_k = e^{z_k}/\\sum_{r=0}^{K-1}e^{z_r}$ 轉為互斥機率 ($\\sum p_k=1$，同列平移常數 $z_k-m$ 機率不變，取 $m=\\max_r z_r$ 防溢位)，預測 $\\hat{y}=\\arg\\max_k z_k$ · 單筆損失只看真實類別 $\\ell=-\\ln p_y$，但因分母耦合，**所有類別分數皆受梯度更新**：$\\partial\\ell/\\partial z_k = p_k - \\mathbb{I}\\{k=y\\}$（壓低非真實類、拉高真實類）。", "tags": []}, {"sub": false, "text": "**混淆矩陣完整公式群 (Confusion Matrix) 與類別不平衡陷阱 (Class Imbalance)**：正類 (Positive Class) $y=1$，預測為 1 稱 Positive（真陽性 `TP`: 實 1 預 1；偽陽性/誤報 `FP`: 實 0 預 1），預測為 0 稱 Negative（真陰性 `TN`: 實 0 預 0；偽陰性/漏報 `FN`: 實 1 預 0），總數 $n=TP+TN+FP+FN$ · **Accuracy** $=(TP+TN)/n$ | **Precision (精確率)** $P=TP/(TP+FP)$（預測為正之中真為正的比例；無警報時未定義）| **Recall (召回率 / TPR)** $R=TP/(TP+FN)$（真實正類被抓出比例）| **FPR (偽陽性率 / False-Alarm Rate)** $=FP/(FP+TN)$（真實負類被誤報比例）| **F1-score** $=2PR/(P+R)=2TP/(2TP+FP+FN)$（忽略 $TN$）· **【極簡手算例 (防漏讀 FP)】**：測試集有 20 張數字 5（正類），分類器將其中 12 張判為 5，並把 3 張**其他數字**誤判為 5 ➔ $TP=12$，$FN=20-12=8$，$FP=3$ ➔ $\\text{Recall}=12/20$，$\\text{Precision}=12/(12+3)=12/15$！· **【不平衡雙陷阱】**正類極少時「全猜 0」可得 98% 高 Accuracy 但 Recall $=0$；正類極多 (98%) 時「全猜 1」可得 98% 高 Precision 但 $\\text{FPR}=100\\%$！固定 TPR 與 FPR 下，母體正類比例驟降會使 $FP$ 暴增、Precision 崩跌。", "tags": ["trap", "calc"]}, {"sub": false, "text": "**閾值單調性、ROC / PR 曲線與期望決策成本 (Expected Cost)**：固定分數調降閾值 $t$（放寬警報），**Recall (TPR) 與 FPR 必單調遞增或持平**，但 **Precision 可升可降**（新納入點為 $TP$ 則升，為 $FP$ 則降）· **ROC 曲線**以 $(\\text{FPR}, \\text{TPR})$ 作圖，理想點左上 $(0,1)$，隨機基線為對角線，**AUC** (`roc_auc_score(y, p)`) 等價於隨機正樣本分數高於負樣本的配對比例 · **PR 曲線**以 $(\\text{Recall}, \\text{Precision})$ 作圖，理想點右上 $(1,1)$，隨機基線為正類比例 · 誤報成本 $C_{\\text{FP}}$、漏報成本 $C_{\\text{FN}}$，驗證集總成本 $C_{\\text{FP}}FP+C_{\\text{FN}}FN$，理論最佳決策規則為 $p^*\\ge t^* = C_{\\text{FP}}/(C_{\\text{FP}}+C_{\\text{FN}})$（漏報代價越高閾值越低；閾值必在 Validation 凍結，嚴禁看 Test 偷換！）。", "tags": []}, {"sub": false, "text": "**Python ↔ 原理 (Week 6 二元 vs 多類別介面鐵律)**：設輸入隱藏特徵 `h` $(B, H)$ ➔ **二元分類**：`logits = nn.Linear(H, 1)(h)` 輸出 $(B, 1)$ Raw Logits，目標 `y` 為 float `(B, 1)`，損失 `nn.BCEWithLogitsLoss()(logits, y)`（推論用 `torch.sigmoid(logits) \u003e= t`）| **多類別 ($K$ 類)**：`logits = nn.Linear(H, K)(h)` 輸出 $(B, K)$ Raw Logits，目標 `y` 為整數 `torch.long` `(B,)`，損失 `nn.CrossEntropyLoss()(logits, y)`（推論用 `torch.softmax(logits, dim=1)` 與 `logits.argmax(dim=1)`）· **【鐵律】**兩者損失皆內建 Sigmoid / Log-Softmax，**嚴禁先轉機率再傳入**！", "tags": ["trap", "python"]}]}, {"id": "sec_6", "page": "P3", "full_title": "Week 7: 非監督學習 — 距離縮放與 K-means 分群 (Unsupervised Learning: Distance, Scaling \u0026 K-means)", "week": "Week 7", "topic": "非監督學習 — 距離縮放與 K-means 分群 (Unsupervised Learning: Distance, Scaling \u0026 K-means)", "bullets": [{"sub": false, "text": "**無監督本質與輸入輸出對照 (Unsupervised Learning I/O)**：資料表僅含特徵矩陣 (Feature Matrix) $X \\in \\mathbb{R}^{n \\times p}$（$n$: 觀測數 Observations / Rows，$p$: 特徵數 Features / Columns）無目標 $Y$ · **分群 (Clustering)** 作用於列 (Rows)，輸出 $n$ 個**離散群標籤 (Discrete Cluster Labels)** $c_i \\in \\{1,\\dots,K\\}$（**絕非**類別機率向量 Class Probabilities！群號 `0, 1, 2` 純屬任意編號，對調群號結果完全等價）；**降維 (Dimensionality Reduction)** 作用於欄 (Columns)，輸出連續新座標 $Z \\in \\mathbb{R}^{n \\times q}$ ($q\u003cp$，列數 $n$ 永遠不變！) · 同一批資料可支援多種合理分群，分群是建模選擇而非唯一隱藏真理。", "tags": []}, {"sub": false, "text": "**【必考陷阱】距離權重、單位換算與縮放決策 (Distance, Units \u0026 Scaling)**：歐氏距離 (Euclidean Distance) $d(x_i,x_j)=\\sqrt{\\sum_{r=1}^p(x_{ir}-x_{jr})^2}$（平方距離 $d^2$ 給出完全相同的最近鄰排序）極易被大單位特徵主宰 · 標準化 (Standardization) $u_{ir}=(x_{ir}-\\bar{x}_r)/s_r$ ($s_r\u003e0$) 使 $\\|u_i-u_j\\|_2^2 = \\sum (x_{ir}-x_{jr})^2/s_r^2$，賦予各特徵「1 個標準差差異」相等貢獻；**一致單位轉換**（如金額連同均值、標準差同除以 100）會改變原始距離，但**標準化座標與距離完全不變**！純中心化 (Centering) 因兩點相減均值互消，完全不改變任何距離；遇二元指標或同尺度物理座標（如地圖 km）須審慎評估是否縮放。", "tags": ["trap"]}, {"sub": false, "text": "**K-means 目標、幾何限制與離群值敏感度 (Objective, Geometry \u0026 Outliers)**：尋找群組 (Clusters) $C_k$ 與代表中心 (Centroids) $\\mu_k \\in \\mathbb{R}^p$，最小化組內平方和 (Inertia / WCSS) $J = \\sum_{k=1}^K \\sum_{i \\in C_k} \\|x_i - \\mu_k\\|_2^2$ · 最近中心分配形成**直線決策邊界 (Linear Boundaries)**，僅適用緊湊、球狀 (Spherical)、大小與密度相近的群；面對彎曲（雙月型）、同心圓環或狹長群時失敗 · 中心點 (Centroid) $\\mu_k = \\frac{1}{|C_k|}\\sum_{i\\in C_k} x_i$ 為該**非空群 (Nonempty Cluster)** 內所有特徵向量的座標算術平均（不必是實際觀測列，可落於空白處），對離群值 (Outliers) 極度敏感，單一遠點即可大幅拉偏均值。", "tags": []}, {"sub": false, "text": "**Lloyd's 手算追蹤、K-means++ 與時間複雜度 (Lloyd's Algorithm \u0026 Complexity)**：交替執行 **1. Assign (指派)** $c_i=\\arg\\min_k \\|x_i-\\mu_k\\|_2^2$（固定中心找最近點）與 **2. Update (更新)** $\\mu_k=\\text{mean}\\{x_i:c_i=k\\}$（對每個非空群取特徵向量均值）· **【收斂手算陷阱】**完成一次 Update 讓 Inertia 下降後，**絕不可直接停止**！必須用新中心重新檢查下一輪 Assign，直到分群標籤不再變動才算收斂（保證每步 $J$ 不增，但不保證全局最小）· **K-means++** 首點均勻隨機選，後續以正比於 $D_i^2/\\sum_j D_j^2$（到已選最近中心距離平方）機率抽取以撐開初始點 · 複雜度：單次 Assign 算 $nK$ 個距離共 $nKp$ 次座標運算，總計 $\\mathcal{O}(rnKpT)$（$n,K,p,T,r$ 任一翻倍則耗時翻倍）。", "tags": ["trap", "calc"]}, {"sub": false, "text": "**選取 $K$ 值 (Elbow \u0026 Silhouette) 與原始單位剖析**：最優 Inertia 隨 $K$ 增加必單調下降或持平（$K=n$ 時恆為 $0$），**絕不能只挑最小 Inertia**，須看轉折點 (Elbow) · **輪廓係數 (Silhouette Score)**（必用**未平方普通距離** $d(i,j)$，比較不同分群須傳入同一標準化空間 $U$！）：自身群內他點平均距離 $a(i)=\\frac{1}{|C_k|-1}\\sum_{j\\in C_k, j\\neq i} d(i,j)$（分母扣自己），最近他群平均距離 $b(i)=\\min_{\\ell\\neq k}\\frac{1}{|C_\\ell|}\\sum_{j\\in C_\\ell} d(i,j)$（**【致命陷阱】**是到整個他群所有點的平均距離最小值，絕非到最近單點或他群 Centroid 距離！），分數 $s(i)=(b(i)-a(i))/\\max\\{a(i),b(i)\\}\\in[-1,1]$；$s(i)\u003c0$ 表離他群更近 · 最終詮釋必將各群統計量還原回原始物理單位剖析。", "tags": ["trap"]}, {"sub": false, "text": "**Python ↔ 原理 (K-means 形狀與符號)**：設標準化矩陣 `Z` $(n, p)$ ➔ `labels = KMeans(n_clusters=K, n_init=20, random_state=7).fit_predict(Z)`：輸入 $(n, p)$ ➔ 輸出 1D 整數群標籤 `labels` $(n,)$（值在 `0..K-1`，`n_init=20` 多次重啟保留最小 $J$）| `silhouette_score(U, labels)`：輸入同一標準化空間 `U` $(n, p)$ 與標籤 $(n,)$ ➔ 輸出純量平均輪廓係數。", "tags": ["python"]}]}, {"id": "sec_7", "page": "P3", "full_title": "Week 7: 主成分分析與自編碼器降維 (Principal Component Analysis \u0026 Autoencoders)", "week": "Week 7", "topic": "主成分分析與自編碼器降維 (Principal Component Analysis \u0026 Autoencoders)", "bullets": [{"sub": false, "text": "**PCA 本質、正交約束與維度規則 (PCA Essence \u0026 Orthogonality)**：屬**特徵提取 (Feature Extraction)**（線性組合舊欄造新軸，區別於保留原欄位的 Feature Selection），依序尋找單位長度 ($\\|w_j\\|_2=1$，防放大權重灌水變異數) 且兩兩垂直 ($W_q^TW_q=I_q$) 的載荷方向 (Loadings)，最大化投影分數變異數 $\\text{Var}(X_cw)=\\frac{1}{n-1}\\sum z_{ij}^2$，等價於最小化總重建誤差 (Reconstruction Error) $\\min_{W_q}\\|X_c-X_cW_qW_q^T\\|_F^2$ · 必先中心化 (Centering) $X_c = X - 1_n\\bar{x}^T$；跨單位變數必先標準化再做 PCA。", "tags": []}, {"sub": false, "text": "**編碼 (Encoding)、重建 (Reconstruction)、畢氏定理與正負號翻轉**：編碼分數表 (PCA Score Table) $Z = X_c W_q \\in \\mathbb{R}^{n\\times q}$（單點 $z_{ij}=(x_i-\\bar{x})^T w_j$；**極簡手算例**：60 筆觀測、4 個特徵做 2-component PCA ➔ $n=60, q=2$，分數表為 **$60$ 列 $\\times 2$ 欄**，保留 2 個主成分絕不會只剩 2 筆觀測！）➔ 重建先算中心化 $\\hat{X}_c = Z W_q^T$ 再加回均值 $\\hat{X} = 1_n\\bar{x}^T + ZW_q^T$ · 丟棄的殘差向量 $x_c - \\hat{x}_c$ 必垂直於保留方向，滿足畢氏分解 $\\|x_c\\|_2^2 = \\|z\\|_2^2 + \\|x-\\hat{x}\\|_2^2$ · **【必考】正負號任意性 (Sign Ambiguity)**：載荷反號 $w_1 \\to -w_1$，所有分數同步變號 $z_i'\\to -z_i$，但重建座標 $\\hat{x}_i' = \\bar{x}+(-w_1)(-z_i)=\\hat{x}_i$、解釋變異率與成對距離**完全不變**！", "tags": ["trap", "calc"]}, {"sub": false, "text": "**解釋變異率 (Explained Variance Ratio) 與四大判讀迷思**：第 $j$ 軸貢獻率 $r_j = \\text{Var}(Z_j)/\\sum_{\\ell=1}^p \\text{Var}(Z_\\ell)$（分母必為**全部 $p$ 個**方向總變異 $\\|X_c\\|_F^2/(n-1)$；$q=p$ 時 $W_pW_p^T=I_p$ 重建誤差為 $0$ 且完整保距），壓縮選累積 $R_q=\\sum_{j=1}^q r_j$ 達標（如 $\\ge 90\\%$）的最小 $q$ · **【四大迷思】**1. 2D 散佈圖兩點重疊僅代表 PC1–PC2 相同，在丟棄的 PC3 上可能差距極大；2. 小變異方向不代表純雜訊，可能恰含區分窄帶群體或異常的關鍵訊號；3. **PCA 只給連續座標 $Z$，絕不決定群數 $K$ 或產生群標籤**；4. 線性投影無法展開彎曲流形 (Curved Manifold)。", "tags": ["trap"]}, {"sub": false, "text": "**自編碼器 (Autoencoders)**：以非線性網路突破 PCA 線性限制——編碼器 (Encoder) 將輸入壓成 $q\u003cp$ 瓶頸碼 (Bottleneck Code) $z=f_\\theta(x)$（隱藏層配 `nn.ReLU()`，**瓶頸層用線性 `nn.Linear` 無啟動函數**），解碼器 (Decoder) 還原為 $\\hat{x}=g_\\varphi(z)$（末層亦為線性 `nn.Linear`）· **【核心】以標準化輸入本身作為訓練目標**極小化 $\\frac{1}{np}\\sum_{i,r}(x_{ir}-\\hat{x}_{ir})^2$，能沿曲線重建（但學出的編碼**不保證**正交性或變異數排序！）。", "tags": []}, {"sub": false, "text": "**Python ↔ 原理 (PCA \u0026 Autoencoder 形狀與符號)**：設原始特徵 `X` $(n, p)$ ➔ `U = scaler.fit_transform(X)`：$(n, p) \\to (n, p)$ | `Z = PCA(n_components=q).fit_transform(U)`：輸入 $(n, p)$ ➔ 輸出分數表 `Z` $(n, q)$；載荷矩陣 `W = pca.components_.T` 形狀 $(p, q)$（注意 sklearn 存列向量須轉置！）；解釋變異率 `pca.explained_variance_ratio_` $(q,)$；還原 `X_hat = scaler.inverse_transform(pca.inverse_transform(Z))`：$(n, q) \\to (n, p)$ | Autoencoder：`loss = mse(model(Xt), Xt)` 輸入與目標皆為標準化 `Xt` $(n, p)$；推論取瓶頸特徵 `with torch.no_grad(): Z = encoder(Xt)`：$(n, p) \\to (n, q)$。", "tags": ["python"]}]}, {"id": "sec_8", "page": "P4", "full_title": "Week 8: 連續機率密度與直方圖估計 (Probability Density \u0026 Histogram)", "week": "Week 8", "topic": "連續機率密度與直方圖估計 (Probability Density \u0026 Histogram)", "bullets": [{"sub": false, "text": "**機率面積 (Probability = Area) vs 密度高度 (Density Height)**：連續變數區間機率為密度曲線下面積 (Area Under the Density) $P(a \\le X \\le b) = \\int_a^b f_X(x)dx$，單一精確點寬度為 0 故機率恆為 $P(X=x)=0$ · 合法密度必滿足**非負性 (Non-negative)** $f_X(x) \\ge 0$ 與**總積分面積為 1 (Total Area = 1)** $\\int_{-\\infty}^\\infty f_X(x)dx = 1$ · **【必考】密度高度可大於 1（絕非必須 $\\le 1$！）**（例：$[0, 0.25]$ 均勻分佈高為 $4$，面積 $4 \\times 0.25 = 1$），單位為輸入單位倒數（如 $(^\\circ\\text{C})^{-1}$），**絕非機率**！", "tags": ["trap"]}, {"sub": false, "text": "**直方圖密度估計 (Histogram Density Estimate)**：Bin $B$ 內計數 $N_B$、寬度 $w_B\u003e0$、總樣本數 $n$，密度高度為 $\\hat{f}(x) = N_B / (n w_B)$ · **【手算陷阱】**高度 $\\times$ 寬度 $= N_B/n$ 才是該柱機率面積（總和 $\\sum_B (N_B/n)=1$）；**嚴禁將各柱高度直接相加檢查是否為 1**！等量樣本落在較窄 Bin 必產生較高密度柱；Bin 過窄產生雜訊假峰，過寬抹平雙模態 (Bimodal) 結構。", "tags": ["trap", "calc"]}]}, {"id": "sec_9", "page": "P4", "full_title": "Week 8: 高斯核密度估計與多維限制 (Gaussian KDE \u0026 High Dimensions)", "week": "Week 8", "topic": "高斯核密度估計與多維限制 (Gaussian KDE \u0026 High Dimensions)", "bullets": [{"sub": false, "text": "**母數 (Parametric) vs 無母數 (Non-parametric) 與 KDE 公式**：單一高斯 MLE ($\\hat{\\mu}=\\bar{x}, \\hat{\\sigma}^2=\\frac{1}{n}\\sum(x_i-\\bar{x})^2$) 面對雙正常態（馬達怠速 $40^\\circ\\text{C}$ 與負載 $60^\\circ\\text{C}$）會**模型誤設 (Misspecification)**，將過多密度填在 $50^\\circ\\text{C}$ 谷底 · **一維高斯 KDE (1D Gaussian KDE)** 在每筆訓練點 $x_i$ 放一個**總面積為 1 (Total Area = 1 before averaging)**、標準差為共用正頻寬 (Shared Positive Bandwidth) $h$ 的高斯核再取平均：$\\hat{f}_h(x) = \\frac{1}{nh}\\sum_{i=1}^n K\\big(\\frac{x-x_i}{h}\\big)$，標準常態核 $K(u)=(2\\pi)^{-1/2}e^{-u^2/2}$（$u$ 無單位；$h$ 越小每個高斯核越窄 Narrower / 越尖刺；查詢點密度由所有中心共同疊加，兩鄰近中心的中點密度可能高於觀測點本身！）。", "tags": []}, {"sub": false, "text": "**【致命陷阱】寬度修正 $1/h$ 與 Week 4 對比**：若漏除以 $h$（寫成 $\\frac{1}{n}\\sum K((x-x_i)/h)$），單一核面積變 $h$，總面積亦變 $h \\neq 1$（固定 $h$ 雖保序但密度值非法）· **【跨週對比】**Week 4 核迴歸 $\\hat{m}(x)=\\sum K_h(x-x_i)y_i/\\sum K_h(x-x_i)$ 在各查詢點歸一化權重，分子分母的 $1/h$ 對消，輸出單位同 $y$；Week 8 KDE 在全軸歸一化面積，必保留 $1/h$！", "tags": ["trap"]}, {"sub": false, "text": "**多特徵 KDE (Multivariate KDE)、維度災難與 PCA 風險**：$p$ 維等向性 KDE 為 $\\hat{f}_h(x) = \\frac{1}{nh^p}\\sum_{i=1}^n K_p\\big(\\frac{x-x_i}{h}\\big)$（必除 $h^p$ 保體積為 1；單一核用對角共變異 $h^2 I_p$ **不代表**混合後整體各特徵獨立！）· 跨尺度特徵須在選 $h$ 前標準化；高維格子數 $10^p$ 暴增使鄰域稀疏 · **【PCA 前置陷阱】**先做 `Scale -\u003e PCA -\u003e KDE` 雖可去冗餘，但異常點可能僅沿低變異軸偏離（如正常沿 $x_1$ 變動、異常在 $(0,4)$），PCA 丟棄低變異方向會使異常投影後與正常點 $(0,0)$ 完全重疊而漏抓！", "tags": ["trap"]}]}, {"id": "sec_10", "page": "P4", "full_title": "Week 8: 頻寬交叉驗證與三階段資料切分 (Bandwidth CV \u0026 Data Roles)", "week": "Week 8", "topic": "頻寬交叉驗證與三階段資料切分 (Bandwidth CV \u0026 Data Roles)", "bullets": [{"sub": false, "text": "**三組資料嚴格分工 (Three Data Roles)**：**Normal Training / Reference**（如 120 筆：內部切 K-fold CV 選 $h$，選後**必用全部 120 筆重擬合最終 KDE**，勿只留最後一折！）➔ **Normal Calibration / Validation**（如 200 筆獨立正常資料：絕不參與選 $h$ 或當核中心，專對固定模型算分數定閾值 Threshold $\\tau$）➔ **Held-out Test**（套用固定 KDE 與 $\\tau$ 最終評估；繪圖網格 `grid` 亦僅為評估點，不當核中心）。", "tags": []}, {"sub": false, "text": "**CV 選取頻寬 $h$ (Bandwidth Selection Rule)**：$h$ 過小呈尖刺高變異、過大填平雙峰高偏誤 · 共用相同訓練折，**規則：最大化未見折平均對數密度 (Maximize Mean Held-out Log Density)** $\\text{score}_k(h) = \\frac{1}{m_k}\\sum_{i\\in V_k} \\ln \\hat{f}_{h,-k}(x_i)$（**極簡手算例**：表列 $h=0.5 \\to -2.7$, $h=1.5 \\to -2.1$, $h=6.0 \\to -3.0$ ➔ 負數越接近 0 越大，$-2.1 \u003e -2.7 \u003e -3.0$，故選 $h=1.5$！答題必寫出規則「maximize mean held-out log density」與支持數值 `-2.1`；Scaler/PCA 必在各 CV 訓練折內 fit）· **嚴禁用 Training Fit Score 選 $h$**：訓練點自身貢獻 $K(0)/(nh)$ 隨 $h\\to 0$ 趨近 $\\infty$，必導致嚴重過擬合。", "tags": ["calc"]}]}, {"id": "sec_11", "page": "P4", "full_title": "Week 8: 異常分數、閾值校準與決策詮釋 (Anomaly Detection \u0026 Calibration)", "week": "Week 8", "topic": "異常分數、閾值校準與決策詮釋 (Anomaly Detection \u0026 Calibration)", "bullets": [{"sub": false, "text": "**Novelty vs Outlier 與空隙/尾部異常 (Gap \u0026 Tail Anomalies)**：**Outlier** 在同一批受污染資料內找離群值；**Novelty**（本課設定）用乾淨正常集建基準評分新點（訓練混入故障會把故障學成正常！）· **異常分數 (Anomaly Score / Negative Log-Density Score)** $s(x) = -\\ln \\hat{f}(x)$（當 $\\hat{f}\u003e1$ 時 $s\u003c0$ 合法），嚴格不等式警報規則 $\\hat{A}(x) = \\mathbb{I}\\{s(x) \u003e \\tau\\}$（**恰等於 $\\tau$ 不警報 Flag = No**！**極簡手算例**：$\\tau=3.0$，$\\hat{f}=0.01 \\implies s=-\\ln(0.01)=4.61 \u003e 3.0 \\implies$ Flag = Yes；$\\hat{f}=0.12 \\implies s=2.12 \\le 3.0 \\implies$ Flag = No）· **【雙模態必考】**$40^\\circ\\text{C}$ 與 $60^\\circ\\text{C}$ 間的空隙 $50^\\circ\\text{C}$ (Gap) 與尾部 $80^\\circ\\text{C}$ (Tail) 皆低密度高分，異常不必在數值極端處。", "tags": ["trap", "calc"]}, {"sub": false, "text": "**迷思反駁 (Misconceptions) 與分佈偏移更新 (Drift Update)**：$\\hat{f}(x)$ 絕非正常機率，$1-\\hat{f}(x)$ 與**負對數密度分數 $s(x)=-\\ln\\hat{f}(x)$ 更絕非異常／故障機率 (NOT Estimated Probability of an Anomaly)** $P(A=1|X=x)$（缺異常分佈與先驗盛行率，且 $s(x)$ 可 $\u003c0$ 或 $\u003e1$！）· 小規模合法群組因全局權重 $n_k/n$ 小可能顯得全局稀有，但緊湊時仍具高局部密度 · 若讀數偏移（如 $60^\\circ\\text{C}\\to 65^\\circ\\text{C}$），**嚴禁自動拿警報批次重擬合**！必先調查排除故障 ➔ 確認為合法新常態 ➔ 用新正常訓練集重擬合 KDE ➔ 用獨立新正常驗證集重校準 $\\tau$。", "tags": ["trap"]}, {"sub": false, "text": "**三種閾值校準情境與測試誤報率 (FPR) 手算**：1. **已知正常校準集 ($m$ 筆)**：目標正常誤報率 $\\alpha$（如 $1\\%$），取 $\\tau = Q_{1-\\alpha}(s^{\\text{cal}})$（手算 One-based 位置 $r = 1 + (m-1)q$，如 $m=10, q=0.9 \\Rightarrow r=9.1$，內插 $s_{(9)} + 0.1(s_{(10)}-s_{(9)})$；超標點仍屬正常誤報）| 2. **無標籤資料 (Unlabeled)**：取 $99\\%$ 分位數僅控制 $1\\%$ **審查工作量 (Review Workload)**，無法算正常誤報率！| 3. **有標籤驗證／測試集 (Labelled Test Set)**：正類為異常/故障 (Fault)，負類為正常 (Normal)；**【FPR 百分比極簡手算例】**80 筆正常中有 6 筆誤報 ($FP=6, TN=74$)、20 筆故障抓出 15 筆 ($TP=15, FN=5$) ➔ $\\text{FPR} = \\frac{FP}{FP+TN} = \\frac{6}{80} = 0.075 = \\mathbf{7.5\\%}$（**必看題目是否要求寫成百分比 `as a percentage`！**）。", "tags": ["calc"]}, {"sub": false, "text": "**Python ↔ 原理 (Week 8 形狀與符號)**：設正常訓練集 `X_ref` $(n, p)$、新查詢 `X_new` $(m, p)$ ➔ `model = KernelDensity(bandwidth=best_h).fit(X_ref)`：存核中心 $(n, p)$ | `log_f = model.score_samples(X_new)`：輸入 $(m, p)$ ➔ 輸出 1D 對數密度 $\\ln\\hat{f}(x)$ 形狀 $(m,)$（取 `np.exp(log_f)` 還原密度 $\\hat{f}$；取 `s = -log_f` 得異常分數）| `tau = np.quantile(s_cal, 1 - alpha)`：輸入校準分數 $(m_{\\text{cal}},)$ ➔ 輸出純量閾值 $\\tau$ | `ax.hist(x, bins=..., density=True)`：自動繪製 $\\hat{f}(x)=N_B/(nw_B)$ 使總面積為 1。", "tags": ["python"]}]}, {"id": "sec_12", "page": "P5", "full_title": "Week 9: 網格資料表示、色階渲染與四大視覺任務 (Grid Data, Rendering \u0026 Visual Tasks)", "week": "Week 9", "topic": "網格資料表示、色階渲染與四大視覺任務 (Grid Data, Rendering \u0026 Visual Tasks)", "bullets": [{"sub": false, "text": "**張量軸向與切片 (`NCHW` Tensor Axes)**：PyTorch `Conv2d` 標準順序為 `N × C × H × W` = `(Batch 影像數/觀測樣本數 Observations / Examples, Channels 通道數/每格輸入值數 Input Values per Grid Location, Height 列數, Width 行數)` · **【必考區分】**一張具 2 通道（如高程與土壤濕度）的衛星圖，每個網格點有 2 個輸入值，但整張圖仍只算 **1 筆觀測 (`N=1`)，絕非 2 筆觀測**！且通道數 $C$ 記錄物理變數數，**絕不等於**目標類別數 $K$！", "tags": ["trap"]}, {"sub": false, "text": "**儲存數值 vs 顯示色階渲染 (Stored Values vs Display Color Scale)**：給定數值 $x$ 與顯示上下限 `[vmin, vmax]` $=[a,b]$，色階條相對位置為 $t = (x-a)/(b-a)$（超出 $[a,b]$ 僅在畫面截斷至端點色，**底層儲存數值完全不變**！）· 改變色階 (`cmap` / Color Scale)、`vmin/vmax` 或插值方式僅改變視覺外觀，**絕不改變**實際儲存數值、通道數 $C$ 或類別數 $K$，且 $t$ 絕非類別機率。", "tags": []}, {"sub": false, "text": "**攤平可逆性 (Flatten) vs Dense 結構缺陷**：單張圖攤平 (`nn.Flatten()` 保留 Batch 軸得 `(N, CHW)`) 包含 $C\\cdot H\\cdot W$ 個數值；零起始索引下，通道 0 像素 $(i, j)$ 映射至索引 $iW + j$（右鄰 $iW+j+1$，下鄰 $(i+1)W+j$）· **【迷思反駁】**攤平在已知維度與順序下**完全可逆、絕不刪除數值**；Dense 層缺陷在於對每個座標綁定獨立權重，不具局部連接性與跨位置權重共享，圖案平移後無法自動重用同一偵測器。", "tags": ["trap"]}, {"sub": false, "text": "**四大網格任務與輸出形狀 (4 Grid Tasks)**：1. **Classification (影像分類)**：每張圖一個類別，分數 `(N, K)`、整數標籤 `(N,)` (`torch.long`) | 2. **Regression (回歸)**：每張圖一或多個連續數值 | 3. **Object Detection (物件偵測)**：每張圖回傳可變數量 $M$（無目標時 $M=0$）的物件集合 $\\{(b_m, c_m, s_m)\\}_{m=1}^M$（邊界框 `Bounding Box`、類別、信心）| 4. **Semantic Segmentation (語意分割)**：維持空間網格，對**每個像素 (At Each Pixel)** 輸出類別決策（如淹水/乾燥圖 `Flood Map` 標記每像素為 flooded 或 clear），分數 $S \\in \\mathbb{R}^{K\\times H\\times W}$，逐像素取 $\\hat{Y}_{ij} = \\arg\\max_k S_{kij}$。", "tags": []}]}, {"id": "sec_13", "page": "P5", "full_title": "Week 9: 卷積手算、空間維度與參數量計算 (Convolution, Shapes \u0026 Parameters)", "week": "Week 9", "topic": "卷積手算、空間維度與參數量計算 (Convolution, Shapes \u0026 Parameters)", "bullets": [{"sub": false, "text": "**局部卷積手算 (2D Sliding-Window Convolution) 與 Bias 偏移詮釋**：利用三大空間假設：**局部性 (Locality)**、**權重共享 (Weight Sharing：同一濾波器在每個位置共用完全相同的學習權重)**、**階層組合 (Hierarchy)** · 計算時直接依顯示方向逐元素相乘（**不翻轉** Filter！）並跨所有輸入通道加總，最後只加一次該 Filter 的 Bias $b_o$：$z_{oij} = b_o + \\sum_{c=0}^{C_{\\text{in}}-1}\\sum_{u=0}^{k_h-1}\\sum_{v=0}^{k_w-1} F_{ocuv} X_{c, i+u, j+v}$ · **【極簡手算例 (嚴禁寫成矩陣乘法 $KX$！)】**：輸入 $X=\\begin{bmatrix}1\u00262\u00265\\\\1\u00263\u00264\\end{bmatrix}$ ($2\\times 3$)，濾波器 $K=\\begin{bmatrix}-1\u00261\\\\-1\u00261\\end{bmatrix}$ ($2\\times 2$)，$S=1, P=0$ ➔ 視窗由左至右滑動得 **2 個純量特徵圖值 (Feature-Map Values)**：① 左視窗 $\\begin{bmatrix}1\u00262\\\\1\u00263\\end{bmatrix}$ 逐項乘加 $(-1)(1)+(1)(2)+(-1)(1)+(1)(3)=\\mathbf{3}$；② 右視窗 $\\begin{bmatrix}2\u00265\\\\3\u00264\\end{bmatrix}$ 逐項乘加 $(-1)(2)+(1)(5)+(-1)(3)+(1)(4)=\\mathbf{4}$ ➔ 輸出 `1×2` 特徵圖 `[3, 4]`！· **【Bias 陷阱】**左右欄差濾波器（左 $+1$ 右 $-1$），若 $b=1$ 且輸出 $z_{ij}=0$，代表 $1 + (\\text{left}-\\text{right})=0 \\Rightarrow \\text{left}-\\text{right}=-1$，絕非左右相等！", "tags": ["trap", "calc"]}, {"sub": false, "text": "**平移等變性 (Translation Equivariance)**：步幅 $S=1$ 且未撞邊界時，輸入圖案平移會使特徵圖響應跟著平移相同格數 · **【嚴格定義】**等變性是指「特徵圖隨輸入一起移動」，**絕非**特徵圖保持原位不變 (Invariance)！", "tags": []}, {"sub": false, "text": "**【SOP】空間尺寸 (Output Shape) 與參數量公式 (Parameter Count)**：核大小 $k$ (`kernel_size`)、補零 $P$ (`padding`)、步幅 $S$ (`stride`)，長寬分別套用 $H_{\\text{out}} = \\lfloor(H + 2P - k)/S\\rfloor + 1$（Floor 丟棄不足視窗；**輸出特徵圖數 Output Feature Maps 恆等於 $C_{\\text{out}}$，批次例數 $N$ 不變**）· **卷積層參數量** $= (C_{\\text{in}} k_h k_w + 1) C_{\\text{out}}$（每個 Filter 含 $C_{\\text{in}}k_h k_w$ 權重 + 1 個共用 Bias；**改變 $N$ 或 $H, W$ 不改變可訓練參數量**！）| 對比 **Dense 層參數量** $= (C_{\\text{in}} H W + 1) \\times \\text{Units}$。", "tags": ["calc"]}]}, {"id": "sec_14", "page": "P5", "full_title": "Week 9: ReLU、池化手算與完整 CNN 管線 (ReLU, Pooling \u0026 CNN Pipeline)", "week": "Week 9", "topic": "ReLU、池化手算與完整 CNN 管線 (ReLU, Pooling \u0026 CNN Pipeline)", "bullets": [{"sub": false, "text": "**ReLU 與池化層 (Max Pooling / Average Pooling)**：$\\text{ReLU}(z)=\\max(0,z)$ 逐元素清零負值、形狀不變（相反濾波器經 ReLU 後 $\\text{ReLU}(Z)+\\text{ReLU}(-Z)=|Z|$ 可保留雙向邊緣）· `MaxPool` 取視窗內最大值、`AvgPool` 取視窗內算術平均，皆**逐通道獨立運算**（通道數 $C$ 不變；**極簡手算例**：將 `[3, 4]` 視為 `1×2` 池化視窗 ➔ **Max Pooling** $=\\max(3,4)=\\mathbf{4}$，**Average Pooling** $=(3+4)/2=\\mathbf{3.5}$）· **【必考】**`ReLU`、各種 `Pool` 與 `Flatten` 新增可訓練參數量**全部為 0**！", "tags": ["trap", "calc"]}, {"sub": false, "text": "**【致命陷阱】池化順序改變統計量**：直接對全圖做 Global Avg Pooling（$h_c = \\frac{1}{HW}\\sum_{i,j} A_{cij}$）每像素權重相等；若**先做 $2\\times 2$ MaxPool 再做 Global Avg**，因丟棄小響應只平均局部最大值，結果會**顯著變大且完全不同**！池化減輕微幅位移敏感度，但因邊界與跨步截斷，不保證對任意單像素平移完全不變。", "tags": ["trap"]}, {"sub": false, "text": "**Python ↔ 原理 (Week 9 `Conv2d` / CNN 形狀速查 — 秒殺代碼題)**：", "tags": ["python"]}, {"sub": true, "text": "`nn.Conv2d(C_in, C_out, kernel_size=k, stride=S, padding=P)`：輸入 `(N, C_in, H, W)` ➔ 輸出 `(N, C_out, H_out, W_out)`，其中 $H_{\\text{out}}=\\lfloor(H+2P-k)/S\\rfloor+1$。**【秒殺例】**`x` 形狀 `(5, 1, 12, 12)`（`N=5` 張圖、`C_in=1`、$12\\times 12$）過 `nn.Conv2d(1, 6, kernel_size=3, stride=1, padding=1)` ➔ $H_{\\text{out}}=\\lfloor(12+2(1)-3)/1\\rfloor+1=12$ ➔ 輸出 `z` 形狀 `(5, 6, 12, 12)`（輸出 batch 仍有 **5** 筆樣本、每張圖有 **6** 張輸出特徵圖、每張高寬皆為 **12×12**！）。", "tags": ["calc"]}, {"sub": true, "text": "**完整 CNN 維度流**：`(N, 1, 16, 16)` ➔ `Conv2d(1, 8, 3, padding=1)+ReLU` ➔ `(N, 8, 16, 16)` (80 參) ➔ `MaxPool2d(2)` ➔ `(N, 8, 8, 8)` (0 參) ➔ `Conv2d(8, 16, 3, padding=1)+ReLU` ➔ `(N, 16, 8, 8)` (1,168 參) ➔ `AvgPool2d(8)` ➔ `(N, 16, 1, 1)` ➔ `Flatten()` ➔ `(N, 16)` ➔ `Linear(16, 3)` ➔ `(N, 3)` Raw Logits (51 參，總計 1,299) · 訓練直接傳 Logits 進 `nn.CrossEntropyLoss()`（嚴禁先套 `softmax`！），驗證以 `model.eval()` + `torch.no_grad()` 存最小驗證 CE 的 `best_model.pt`，測試前還原並用 `test_logits.argmax(dim=1)` 僅測一次。", "tags": ["python"]}]}, {"id": "sec_15", "page": "P6", "full_title": "Week 10: 圖結構表示、預測單位與看圖手寫鄰接矩陣 SOP (Graph Data \u0026 Adjacency Matrix)", "week": "Week 10", "topic": "圖結構表示、預測單位與看圖手寫鄰接矩陣 SOP (Graph Data \u0026 Adjacency Matrix)", "bullets": [{"sub": false, "text": "**圖組件 (Graph Components)、特徵矩陣形狀與防洩漏鐵律**：節點數 (Nodes / Sensors) $n=|\\mathcal{V}|$、有向邊數 (Directed Edges) $E=|\\mathcal{E}|$ · **節點特徵矩陣 (Node Feature Matrix)** $X \\in \\mathbb{R}^{n \\times d_v}$：**每節點佔 1 列、每種測量值佔 1 欄**（例：3 個感測器、各測速度與佔有率 2 項 ➔ $X$ 為 **$3$ 列 $\\times 2$ 欄**；交通例 $X_{i,:}=[q_i, u_i, c_i]/20$ 嚴禁納入下一時段實測排隊量防 Target Leakage！）· **邊屬性 (Edge Attributes)**：路長 (Road Length)／車道數存於 $R \\in \\mathbb{R}^{E \\times d_e}$，與 `edge_index` 各直行對齊（移動畫紙節點座標不改變連通性）· **三大預測層級**：Node（每路口分數 `(n, 2)`、批次 `(B, n, 2)`、標籤 `(B, n)`）| Edge（每條路行車時間）| Graph（全網總延誤，須跨節點池化）。", "tags": ["trap"]}, {"sub": false, "text": "**【必考 SOP】看箭頭圖手寫 $A$、`edge_index` 與正規化矩陣 $M$ 四步法**：", "tags": ["trap", "calc"]}, {"sub": false, "text": "**Step 1 定軸向（本課專屬慣例！）**：鄰接矩陣 (Adjacency Matrix) $A \\in \\mathbb{R}^{n \\times n}$ **橫列 (Row $i$) = 接收者 Receiver (Target)**，**直行 (Column $j$) = 發送者 Sender (Source)**，即 $A_{ij} = 1 \\iff j \\to i$（訊息由 $j$ 傳向 $i$；**極簡例**：邊為 $1\\to 2$ 與 $3\\to 2$ ➔ 填 $A_{21}=1, A_{23}=1$，其餘為 0，故 $A_{12}=0, A_{23}=1$！）。", "tags": ["calc"]}, {"sub": false, "text": "**Step 2 看箭頭填 $A$ 與 `edge_index`**：單向箭頭 $j \\to i$ 在 $A$ 第 $i$ 列第 $j$ 行填 $1$（無自環對角全 $0$）；雙向道路 $i \\leftrightarrow j$ 拆成兩條有向邊 $j\\to i$ 與 $i\\to j$，故 $A_{ij}=A_{ji}=1$（3 條雙向路得 $E=6$）· `edge_index` $\\in \\mathbb{R}^{2 \\times E}$：**第 0 列存 `src` ($j$)、第 1 列存 `dst` ($i$)**（如 $0 \\to 1, 2 \\to 1$ 寫成 `[[0, 2], [1, 1]]`）。", "tags": []}, {"sub": false, "text": "**Step 3 算發送度數 (Out-degree $d_j$)**：數節點 $j$ **往外射出 (Outgoing Edges)** 的箭頭數，等於 $A$ 第 $j$ 直行總和 $d_j = \\sum_i A_{ij}$。", "tags": []}, {"sub": false, "text": "**Step 4 寫訊息權重矩陣 $M$**：將 $A$ 每一直行 $j$ 除以該直行總和 $d_j$ 得 $M_{ij} = A_{ij}/d_j$（**【致命易錯】必除以發送者 $j$ 的度數分攤其訊號，絕非除以接收者 $i$ 的列總和！**驗算：凡 $d_j\u003e0$ 的直行和必為 1）。", "tags": ["trap"]}]}, {"id": "sec_16", "page": "P6", "full_title": "Week 10: 訊息傳遞、矩陣前向運算與置換等變性 (Message Passing \u0026 Permutation Equivariance)", "week": "Week 10", "topic": "訊息傳遞、矩陣前向運算與置換等變性 (Message Passing \u0026 Permutation Equivariance)", "bullets": [{"sub": false, "text": "**Send ➔ Aggregate ➔ Update 與聚合比較 (Aggregation Rules)**：1. **Send (發送)** $m_{i\\leftarrow j} = M_{ij} h_j$（發送者將讀數平分給所有射出邊）| 2. **Aggregate (聚合)** $a_i = \\sum_{j: j\\to i} M_{ij} h_j$（$i \\notin N(i)$，自身特徵走獨立分支；**【聚合極簡手算例】**原收到 `{2, 4}`，新邊加入 `3` 變 `{2, 4, 3}` ➔ **Sum** 從 $6$ 增至 $9$（與順序無關，反轉順序和仍為 9！）、**Mean** 從 $(2+4)/2=3$ 變 $(2+4+3)/3=3$（不變！）、**Max** 仍為 $4$；一般辨析：`Sum` 對重複敏感但 `{1,3}` 同 `{2,2}`、`Mean` 遺失鄰居數、`Max` 丟弱訊號）| 3. **Update (更新)** $h_i^{\\ell+1} = \\text{ReLU}((W_{\\text{self}}^\\ell)^T h_i^\\ell + (W_{\\text{nbr}}^\\ell)^T a_i^\\ell + b^\\ell)$ · **【圖訊息手算 1-Line Example】**：設 $x_A=6$ 射出 3 條邊 ($A\\to B, A\\to C, A\\to D$)、$x_B=4$ 射出 1 條邊 ($B\\to C$)、$x_C=1$ ➔ 進入 $C$ 的兩條訊息為 $6/3=\\mathbf{2}$ 與 $4/1=\\mathbf{4}$，總和 $m_C=2+4=\\mathbf{6}$；更新 $h_C=\\max(0, 2x_C+m_C)=\\max(0, 2(1)+6)=\\mathbf{8}$，其中 **$2x_C$ 代表 $C$ 自身的讀數**！· **感受野 (Receptive Field)**：每層跨 1 條有向邊，$L$ 層可傳最遠 $L$ hops（**例**：有向邊 $A\\to B$ 與 $B\\to C$，經 **2 層**後 $A$ 的原始讀數即可影響 $C$ 的特徵！）。", "tags": ["calc"]}, {"sub": false, "text": "**矩陣視角與參數量**：單張公式 $H^{\\ell+1} = \\text{ReLU}(H^\\ell W_{\\text{self}}^\\ell + (M H^\\ell) W_{\\text{nbr}}^\\ell + 1_n (b^\\ell)^T)$，$M$ $(n,n)$ 混合節點列、$W_{\\text{self}}, W_{\\text{nbr}}$ $(d_{\\text{in}}, d_{\\text{out}})$ 轉換特徵欄；課堂 `3 -\u003e 16 -\u003e 16 -\u003e 2` 總參數 $=(2\\cdot 3\\cdot 16+16)+(2\\cdot 16\\cdot 16+16)+(16\\cdot 2+2) = 674$（末層 `Linear(16, 2)` 直接回傳 Logits）。", "tags": []}, {"sub": false, "text": "**【必考手算】節點重編號與置換等變性 (Permutation Equivariance)**：給定新順序（如 `new 0 \u003c- old 2`），置換矩陣 $P$ 第 $r$ 列在對應舊編號行填 $1$（$P^TP=I, P1_n=1_n$）➔ 重排特徵 $X' = PX$，鄰接與權重矩陣**必同時重排接收列與發送行** $A' = PAP^T, M' = PMP^T$ ➔ 因跨節點共享權重且 ReLU 逐元素運算，輸出必完美對應重排 $Z' = PZ$（無須重算網路！反觀 Dense 層 $f(Pq) \\neq Pf(q)$ 破壞等變性）。", "tags": ["trap", "calc"]}]}, {"id": "sec_17", "page": "P6", "full_title": "Week 10: 邊緣卷積 (EdgeConv) 與批次節點評估 (EdgeConv \u0026 Evaluation)", "week": "Week 10", "topic": "邊緣卷積 (EdgeConv) 與批次節點評估 (EdgeConv \u0026 Evaluation)", "bullets": [{"sub": false, "text": "**EdgeConv 動態邊訊息**：不靠固定 $M_{ij}$，對每條有向邊 $j \\to i$ 串接端點構造 $2d_{\\text{in}}$ 向量 $e_{i\\leftarrow j}^\\ell = [h_i^\\ell, \\; h_j^\\ell - h_i^\\ell]^T$（**【鐵律】第一項必為接收者 $h_i$**，第二項為發送者減接收者 $h_j-h_i$！）➔ 經共享 `MLP` 得 $m_{i\\leftarrow j}^\\ell = \\text{MLP}_{\\theta_\\ell}(e_{i\\leftarrow j}^\\ell)$ ➔ 按接收者做 Sum 聚合 $h_i^{\\ell+1} = \\sum_{j\\in N(i)} m_{i\\leftarrow j}^\\ell$（無額外 self 分支）。", "tags": ["trap"]}, {"sub": false, "text": "**切分鐵律與混淆矩陣**：同一張完整 Snapshot 的所有路口狀態相關，**必須整張留在同一 Split** 不可拆散；依最低驗證 CE 存檔還原測一次 Test · 混淆計數（正類 `1` = 壅塞）：`TP = ((pred==1)\u0026(y==1)).sum().item()`、`FP = ((pred==1)\u0026(y==0))`、`FN = ((pred==0)\u0026(y==1))`、`TN = ((pred==0)\u0026(y==0))`。", "tags": ["trap"]}, {"sub": false, "text": "**Python ↔ 原理 (Week 10 GNN / EdgeConv 形狀追蹤)**：", "tags": ["python"]}, {"sub": true, "text": "**鄰接互轉與歸一化**：`dst, src = A.nonzero(as_tuple=True); edge_index = torch.stack((src, dst))`：`(n, n)` ➔ `(2, E)` | `M = A / A.sum(dim=0, keepdim=True)`：沿 `dim=0` 求各直行（發送者）總和 ➔ `(n, n)`。", "tags": []}, {"sub": true, "text": "**`GraphLayer` 前向**：輸入 `x` `(B, n, d_in)`、固定 buffer `M` `(n, n)` ➔ `self.M @ x` 得 `(B, n, d_in)` ➔ `F.relu(self_fc(x) + nbr_fc(self.M @ x))`（`nbr_fc` 設 `bias=False` 避免重複 Bias）➔ 輸出 `(B, n, d_out)`。", "tags": []}, {"sub": true, "text": "**`EdgeConv` 維度流**：輸入 `x` `(B, n, d_in)` ➔ `x_i = x[:, dst, :]`, `x_j = x[:, src, :]` 皆 `(B, E, d_in)` ➔ `torch.cat((x_i, x_j - x_i), dim=-1)` 得 `(B, E, 2*d_in)` ➔ `messages = self.mlp(...)` 得 `(B, E, d_out)` ➔ `out.index_add_(1, dst, messages)` 沿節點軸 `dim=1` 加總回 `(B, n, d_out)` | **批次節點 CE**：`F.cross_entropy(logits.reshape(-1, 2), y_batch.reshape(-1))` 將 `(B, n, 2)` 與 `(B, n)` 攤平為 `(B*n, 2)` 與 `(B*n,)`。", "tags": ["python"]}]}, {"id": "sec_18", "page": "P7", "full_title": "Week 11: 時間序列核心術語、視覺模式與三大基線 (Forecasting Terms, Patterns \u0026 Baselines)", "week": "Week 11", "topic": "時間序列核心術語、視覺模式與三大基線 (Forecasting Terms, Patterns \u0026 Baselines)", "bullets": [{"sub": false, "text": "**原點 (Forecast Origin)、視界 (Horizon) 與資訊截止線**：預測原點 $t$ 為發出預測當下最後已知時間點，視界 $h$ 為向未來預測步數，記號 $\\hat{y}_{t+h|t}$ 代表利用截至 $t$ 可得資訊預測 $t+h$ · **【輸入/目標視窗極簡例】**：原點 `14:00` 用含原點在內前 3 小時預測未來 3 小時 ➔ 輸入為 `12:00, 13:00, 14:00`，目標時間為 `15:00, 16:00, 17:00`（原點 `10:00` 與 `11:00` 的 3 小時輸入視窗 `{08,09,10}` 與 `{09,10,11}` 恰好共享 2 筆讀數！）· 四大可見模式：**Level**（局部均值）、**Trend**（持續升降）、**Seasonality**（固定週期 $s$ 重複波形，如日週期 $s=24$）、**Abrupt changes**（尖刺 Spike vs 結構性階躍 Level change）。", "tags": ["calc"]}, {"sub": false, "text": "**三大基線模型 (Baselines)**（必在完全相同的未來目標時間點與指標下對比！）：1. **Training Mean (歷史均值)** $\\hat{y}_{t+1|t}=\\bar{y}_{\\text{train}}$（僅用訓練期均值）| 2. **Naive / Persistence (天真／持續性預測)** $\\hat{y}_{t+1|t}=y_t$（直接照抄原點最新讀數預測未來各步）| 3. **Seasonal Naive (季節天真預測)** $\\hat{y}_{t+1|t}=y_{t+1-s}$（日週期 $s=24$ 時，**直接照抄昨日同小時讀數 $y_{t-23}$，絕非取前 24 小時平均！**）。", "tags": []}]}, {"id": "sec_19", "page": "P7", "full_title": "Week 11: 自相關 ACF、延遲特徵矩陣與有效樣本數 (ACF, Lagged Matrix \u0026 ESS)", "week": "Week 11", "topic": "自相關 ACF、延遲特徵矩陣與有效樣本數 (ACF, Lagged Matrix \u0026 ESS)", "bullets": [{"sub": false, "text": "**樣本自相關係數 (Sample Autocorrelation / ACF)**：長度 $n$ 序列在延遲 (Lag) $k$ 產生 $m=n-k$ 對配對向量 $a=(y_1,\\dots,y_{n-k})$ 與 $b=(y_{1+k},\\dots,y_n)$，算皮爾森相關 $\\hat{\\rho}_k = \\sum(a_i-\\bar{a})(b_i-\\bar{b}) / \\sqrt{\\sum(a_i-\\bar{a})^2 \\sum(b_i-\\bar{b})^2}$ · **【必考辨析】**每小時資料中 **Lag 24 指昨日同一小時 (Same Hour on Previous Day)**；日週期序列在 $k=12$ 半日反相呈負相關、**在 $k=24$ 出現峰值 (Peak) 符合日週期 (Daily Cycle)**；但**強自相關 (Strong Autocorrelation) 僅代表同向線性趨勢波動，絕不代表相隔 24 小時的每對讀數數值完全相等！**", "tags": ["trap"]}, {"sub": false, "text": "**延遲特徵構造 (Lagged Features) 與多變數聯合預測 (Joint Forecasting)**：從目標 $t+1$ 往回數 Lag 1 為 $y_t$、Lag 24 為 $y_{t-23}$；總長 $n$ 取最大延遲 $24$ 時，前 $24$ 筆僅供歷史（零起始從 `i = 24` 起），共得 **$n-24$ 列目標樣本** $X_{\\text{lag}} \\in \\mathbb{R}^{(n-24)\\times 4}$ · **【外部變數防洩漏】**加入風速 $u$ 預測 $y_{25}$（原點 $24$）時，**只能放入 $u_{24}$**，嚴禁放入 $u_{25}$！· 聯合線性預測 $[\\hat{p}_{t+1|t}, \\hat{q}_{t+1|t}]^T = b + A x_t$（跨序列係數僅代表預測關聯，絕不證明因果關係）。", "tags": []}, {"sub": false, "text": "**列間相依性與有效樣本數 (Effective Sample Size, ESS)**：表格化相鄰列共享重疊歷史值（第 1 列目標 $y_{25}$ 重複出現在第 2 列 Lag 1），**將列隨機洗牌 (Random Shuffle) 完全不會讓樣本變獨立**！扣除已知趨勢或季節週期後得平穩序列，有效樣本數 $N_{\\text{eff}} = N / \\big(1 + 2\\sum_{k=1}^{N-1}(1 - \\frac{k}{N})\\rho_k\\big)$ · 極限：獨立 ($\\rho_k=0$) $\\Rightarrow N_{\\text{eff}}=N$；完全正相依 ($\\rho_k=1$) $\\Rightarrow N_{\\text{eff}}=1$。", "tags": []}]}, {"id": "sec_20", "page": "P7", "full_title": "Week 11: 循環神經網路 (RNN) 前向狀態追蹤與多步預測排程 (RNN \u0026 Multi-step)", "week": "Week 11", "topic": "循環神經網路 (RNN) 前向狀態追蹤與多步預測排程 (RNN \u0026 Multi-step)", "bullets": [{"sub": false, "text": "**【SOP】RNN 視窗前向手算與順序敏感性**：輸入視窗批次 `(B, L, p)`（$B$ 視窗、$L$ 時間步由舊到新、每步 $p$ 標準化變數），**每個視窗必獨立重置初始狀態 $h_0 = 0$** · 第 $t=1,\\dots,L$ 步遞迴更新：$h_t = \\tanh(W_x v_t + W_h h_{t-1} + b_h)$（$v_t$: $p\\times 1$，$h_t, b_h$: $H\\times 1$，$W_x$: $H\\times p$，$W_h$: $H\\times H$，$\\tanh \\in (-1,1)$）➔ 走完 $L$ 步由末態線性讀出標準化預測 $\\hat{z} = W_o h_L + b_o$ ➔ **還原物理單位** $\\hat{y} = \\hat{z} \\odot s_{\\text{train}} + \\mu_{\\text{train}}$ 算 RMSE！（縮放統計量 `rnn_mu, rnn_sd` 僅取截至最後一筆訓練目標計算）· **【必考】**所有時間步**完全共享** $W_x, W_h, b_h$；對調視窗內時間順序必改變最終 $h_L$ 與預測。", "tags": ["trap", "calc"]}, {"sub": false, "text": "**三種預測排程 (Forecasting Schedules) 對比**：1. **Repeated One-step（重複單步）**：測試期隨時間推進納入剛觀測到的真實歷史值，模型與 Scaler 凍結不重訓 | 2. **Recursive（遞迴多步）**：同一原點呼叫單步模型 $K$ 次，每步把**預測值塞回視窗尾端**（早期誤差會向後累積！）| 3. **Direct Multi-output（直接多步 Direct RNN）**：一次輸出全部 $K$ 步（**不把預測值回填進 RNN！**），避免誤差累積。", "tags": []}, {"sub": false, "text": "**時序嚴格切分與跨邊界視窗防呆 (Chronological Split)**：**嚴禁隨機切分**，必按時間順序切 `Train ➔ Validation ➔ Test`！對 $K$ 步 Direct 視窗，**所有 $K$ 個未來目標時間必須落在同一 Split 內，跨界視窗必須丟棄 (Discard)**（**極簡手算例**：訓練止於 `16:00` 前、驗證自 `16:00` 起 ➔ 原點 `14:00` 目標 `{15:00, 16:00, 17:00}` 跨界 ➔ **丟棄**；原點 `15:00` 目標 `{16:00, 17:00, 18:00}` 全在驗證區間 ➔ **歸入 Validation**！）。", "tags": ["trap", "calc"]}, {"sub": false, "text": "**分視界評估、殘差 ACF 與展開視窗驗證 (Walk-Forward Validation)**：多步預測必按「各別 Horizon ($h=1,2,3$)」分開報告原始單位 RMSE（越低越好；**百分比 RMSE 降幅手算例**：3-hour 處 Persistence RMSE $=0.42$、Direct RNN $=0.30$ ➔ 降幅 $=(0.42-0.30)/0.42 = 0.12/0.42 \\approx \\mathbf{28.57\\%}$）· 測試單步殘差 $e_t = y_t - \\hat{y}_{t|t-1}$ 畫 Residual ACF（若 Lag 1 或 Lag 24 仍顯著代表漏抓結構）· Walk-Forward：訓練區塊依序擴展（`3-\u003e6-\u003e9`），每折僅在當前訓練區重算 $\\mu,s$ 與擬合，平均各折驗證 RMSE 選 $\\lambda$。", "tags": ["calc"]}, {"sub": false, "text": "**Python ↔ 原理 (Week 11 `RNN` 形狀追蹤 — 秒殺代碼題)**：", "tags": ["python"]}, {"sub": true, "text": "**Direct Multi-output `ForecastRNN` 維度流**：設 `x` 形狀 `(B, L, p)` ➔ `rnn = nn.RNN(input_size=p, hidden_size=H, batch_first=True)` ➔ `states, _ = rnn(x)` 輸出所有時間步隱藏態 `(B, L, H)` ➔ `states[:, -1, :]` **僅取最後時間步 (Last Input Time)** 得 `(B, H)` ➔ `pred = head(states[:, -1, :])`（`head = nn.Linear(H, K)`）一次輸出 `(B, K)`（**【秒殺例】**`x` 為 `(4, 6, 1)`（4 個視窗、6 步、1 感測器），`nn.RNN(1, 8, batch_first=True)` + `nn.Linear(8, 3)` ➔ `states` 為 `(4, 6, 8)`，`states[:, -1, :]` 為 `(4, 8)`，`pred` 為 **`(4, 3)`**，每個視窗輸出 1 組 3 步預測，絕非 6 步各輸出 1 組，亦無把第 1 步預測回填給 RNN！手算 `state_dict` 注意 `bh = bias_ih_l0 + bias_hh_l0`）。", "tags": ["python", "calc"]}, {"sub": true, "text": "**Recursive 回填**：`window = torch.cat((window[:, 1:], next_pair.unsqueeze(1)), dim=1)` 丟最舊步、尾端塞預測值 | **Sample ACF**：`np.corrcoef(series[:-k], series[k:])[0, 1]`（自動中心化）。", "tags": []}]}, {"id": "sec_21", "page": "P8", "full_title": "Week 12: 詞元嵌入、位移監督與 RNN 語言模型 (Tokens, Embeddings \u0026 WordRNN)", "week": "Week 12", "topic": "詞元嵌入、位移監督與 RNN 語言模型 (Tokens, Embeddings \u0026 WordRNN)", "bullets": [{"sub": false, "text": "**詞元化與嵌入查表 (`nn.Embedding`)**：Tokenizer 定義預測單位（Word / Subword / Character），詞彙表 (Vocabulary) 大小 $V$ 必含 `\u003cbos\u003e` 與 `\u003ceos\u003e`（**字典僅從訓練集建立**，切分在建字典前完成！）· 嵌入層 `nn.Embedding(V, D)` 為可學習查表矩陣 (Lookup Table) $E \\in \\mathbb{R}^{V \\times D}$（**每個 Token 佔 1 列，共 $V$ 列、每列長 $D$**）；Token ID $w_t$ 僅作為列索引 (Index) 取出列向量 $e_t = E[w_t]$（等價於 One-hot 乘 $E$；**Token ID 越大絕不代表嵌入數值越大！**例：$V=40, D=6$，5 個 Token 的前綴 Prefix 查表後變成 **5 個長度為 6 的向量**）· **【重編號陷阱】**若對調單字 ID 且同步對調 $E$ 對應列，擷取向量不變；只改 ID 未調 $E$ 會讀錯列！", "tags": ["trap"]}, {"sub": false, "text": "**位移監督 (`Shifted Targets`) 與 `WordRNN` 讀出層 (Readout Layer)**：序列包上 `[\u003cbos\u003e, ..., \u003ceos\u003e]` 後，以 `inputs = ids[:-1]`（去尾）為輸入、右移一格 `targets = ids[1:]`（去頭）為目標（位置 $t$ 輸入 $w_t$ 預測 $w_{t+1}$；**【極簡切片手算例】**`ids = [0, 7, 9, 1]` ➔ `inputs = [0, 7, 9]`、`targets = [7, 9, 1]` ➔ 配對為 `(0-\u003e7), (7-\u003e9), (9-\u003e1)`，故 `inputs` 最後一個 Token `9` 配對的目標是 **`1`（絕非 `7`！）**；Padding 位置須從 Loss 排除）· **【必考對比】**與 Week 11 只取末步 `h[:, -1]` 不同，語言模型在**每個位置**皆套用**同一個共享讀出層 (Shared Readout Layer / `self.head = nn.Linear(H, V)`)**，**絕不需要**為每個位置設獨立權重的讀出層！", "tags": ["trap", "calc"]}, {"sub": false, "text": "**訓練 vs 生成解碼 (`Teacher Forcing` vs `Autoregressive`)**：訓練一次跑完序列，下一步永遠餵真實答案 (Teacher Forcing)；生成階段在 `model.eval()` + `torch.no_grad()` 下循環：取末位 `logits = model(x)[0, -1]` ➔ **Greedy** 用 `logits.argmax().item()` 恆選最高分詞，或 **Sampling** 先 `softmax` 再依機率隨機抽樣 ➔ `ids.append(next_id)` 接回 Prefix 直到 `\u003ceos\u003e` 停止。", "tags": []}]}, {"id": "sec_22", "page": "P8", "full_title": "Week 12: 因果自注意力機制與位置編碼 (Causal Self-Attention \u0026 Positional Encoding)", "week": "Week 12", "topic": "因果自注意力機制與位置編碼 (Causal Self-Attention \u0026 Positional Encoding)", "bullets": [{"sub": false, "text": "**直接讀取與手算 SOP**：解決 RNN 遠距資訊衰減 · 輸入 $X \\in \\mathbb{R}^{L \\times D}$：**1. 投影** $Q=XW_Q, K=XW_K, V=XW_V$ | **2. 評分** $S = QK^T / \\sqrt{d_k} \\in \\mathbb{R}^{L \\times L}$（列 $t$ = Query，行 $j$ = Key）| **3. 因果遮罩 (Causal Mask)**：查詢 $t$ **僅准讀取 $j \\le t$**，所有未來位置 **$j \u003e t$ 強制設為 $-\\infty$** | **4. 逐列 Softmax** $A = \\text{softmax}_{\\text{row}}(S)$（**遮罩必在 Softmax 前套用！使未來權重精確為 $0$**，允許的 Key 依分數 $S$ 分配權重且和為 1，**絕非一律等權重**；Attention Softmax 沿 Key 軸歸一化，CE Softmax 沿詞彙表 $V$ 歸一化）| **5. 混合輸出** $Y = AV$（$y_t = \\sum_{j\\le t} a_{tj} v_j$，為 Value 向量的加權組合）· **【極簡遮罩手算例】**：5 個 Token，**Query 在位置 3** 預測位置 4 ➔ **Key 位置 2 ($2\\le 3$) 被允許 (Permitted)**；**Key 位置 4 ($4 \u003e 3$) 屬未來位置，遮罩後權重精確為 0 (Zero Attention Weight)**！· **【What-If】**固定 $X, W_Q, W_K$ 下將某個可見 $v_j$ 翻倍或改 $W_V$，權重 $A$ **完全不變**，僅輸出 $y_t$ 改變！", "tags": ["calc", "whatif"]}, {"sub": false, "text": "**位置嵌入 (Positional Embedding) 與殘差**：純注意力對詞序置換免疫，故必加位置嵌入 `x = self.embedding(ids) + self.position(pos)`；外層 `self.head(x + self.attention(x))` 加殘差連接。", "tags": []}, {"sub": false, "text": "**Python ↔ 原理 (Week 12 形狀追蹤)**：設批次 ID `ids` `(B, L)` (`torch.long`) ➔ `nn.Embedding(V, D)(ids)` 得 `(B, L, D)` ➔ `nn.RNN(D, H, batch_first=True)` 得 `h` `(B, L, H)` ➔ 共享 `self.head(h)` (`nn.Linear(H, V)`) 得 `logits` `(B, L, V)` ➔ `F.cross_entropy(logits.flatten(0, 1), target.flatten())` 將 `(B*L, V)` 與 `(B*L,)` 對齊平均（單位 nats/token）| `CausalSelfAttention`：`scores = (q @ k.transpose(-2, -1)) / q.size(-1)**0.5` `(B, L, L)` ➔ `future = pos[None, :] \u003e pos[:, None]` ➔ `weights = scores.masked_fill(future, -torch.inf).softmax(dim=-1)` ➔ `weights @ v` `(B, L, D)`。", "tags": ["python"]}]}, {"id": "sec_23", "page": "P8", "full_title": "Week 13: 生成式模型、KDE / PCA 抽樣與條件擴散 (Generative Modeling \u0026 Diffusion)", "week": "Week 13", "topic": "生成式模型、KDE / PCA 抽樣與條件擴散 (Generative Modeling \u0026 Diffusion)", "bullets": [{"sub": false, "text": "**隨機源映射與轉折點峰值**：生成器 $G_\\theta(Z)$ 將簡單隨機源 $Z \\sim \\mathcal{N}(0, 1)$ 轉為目標樣本：1. 仿射 $x = \\hat{\\mu} + \\hat{\\sigma} z$（對雙模態會錯在 $50^\\circ\\text{C}$ 谷底大量生成）| 2. 三次映射 $x = z^3 - 3z$：導數為 0 的轉折點 $z = \\pm 1$ 附近平坦，在 $x = \\pm 2$ 產生高聳雙峰！| 3. 神經網路映射（配 `torch.no_grad()`）可將高斯點雲變形為雙月型。", "tags": []}, {"sub": false, "text": "**從固定 KDE 抽樣 (Sampling from a KDE)**：三步法——**1.** 從 $n$ 個訓練中心**均勻隨機選一個中心** $J \\in \\{0,\\dots,n-1\\}$（各機率 $1/n$）| **2.** 獨立抽標準常態 $Z \\sim \\mathcal{N}(0,1)$ | **3.** 輸出連續值 $X_{\\text{new}} = x_J + h Z$（**極簡例**：訓練點為 $40^\\circ\\text{C}$ 與 $60^\\circ\\text{C}$ ➔ 各以 $1/2$ 機率二選一；若選中 $60$ 則回傳 $60+hZ$，生成值為連續實數、**絕非只會是 40 或 60**；生成 Batch 時每筆樣本皆重新選中心與重抽 $Z$！）· **【Repeated Draws 評估】**單筆合理不夠，必比對大批生成樣本與 Held-out 參考集的模態位置、離散度與**各區間相對頻率**（例：Held-out 在 40/60 各佔 50%，則 50/50 的 Model A 比 90/10 的 Model B 更貼合！）。", "tags": ["calc"]}, {"sub": false, "text": "**條件影像生成器 (Conditional Image Generator $G(Z, c)$) 與擴散 (Diffusion)**：固定已擬合參數的生成器接收**類別條件 $c$** 與**隨機輸入 $Z$**（每次生成**不需**重訓資料！）· **PCA 數字生成器**：每類算平均 $\\mu_c$、前 12 主方向 $v_{c,k}$ 與標準差 $s_{c,k}$；抽 $Z \\sim \\mathcal{N}(0, I_{12})$ 合成 $\\tilde{x} = \\mu_c + \\sum_{k=1}^{12} s_{c,k} Z_k v_{c,k}$（$Z=0$ 輸出 $\\mu_c$），Clip 至 $[0, 255]$ 並 reshape 為 $28\\times 28$ · **【控制變因必考】**：**固定 $c$（如 $c=8$）、重抽 $Z$ (換 Seed)** ➔ 同一數字/主體，但外觀、筆跡、構圖、光影細節改變（**絕非像素完全相同！**）| **固定 $Z$ (同 Seed)、改變 $c$（如 $8\\to 3$ 或換 Prompt）** ➔ 改為生成新請求的數字/核心主體！· **【跨週對比】**Week 12 語言模型從離散 PMF 抽下一個 Token；Week 13 影像生成器從連續高斯源 PDF 抽 $Z$ 再經確定性函數 $G(Z, c)$ 映射 · **Diffusion**：Prompt 編碼為文字向量，從純高斯雜訊 (`Step 0`) 經多步去噪浮現影像。", "tags": ["trap"]}, {"sub": false, "text": "**Python ↔ 原理 (Week 13 KDE 抽樣)**：`idx = np.random.randint(0, n, size=m)` `(m,)` 每筆均勻單選中心 ➔ `z = np.random.randn(m)` `(m,)` 獨立抽標準常態 ➔ `x_new = x_train[idx] + h * z` `(m,)` 輸出 $m$ 筆生成樣本。", "tags": ["python"]}]}, {"id": "sec_24", "page": "P8", "full_title": "終極考場防呆指南 (Ultimate Sanity Checks)", "week": "總結防呆", "topic": "終極考場防呆指南 (Ultimate Sanity Checks)", "bullets": [{"sub": false, "text": "**驗證與測試鐵律**：`Scaler` / `PCA` 必在 Split 後（或每個 CV 訓練折內）僅對 Train 做 `.fit()`；超參數 ($\\lambda, \\sigma, h, d$)、閾值 ($t, \\tau$) 與最佳 Checkpoint 一律在 Validation/Calibration 凍結，嚴禁看 Test 重選！測試前必還原最佳驗證權重並開啟 `model.eval()` + `with torch.no_grad():`。", "tags": ["trap"]}]}]}</script>
+  <script>
+    (function () {
+      const rawDataEl = document.getElementById('app-data');
+      let parsed = { sections: [] };
+      try {
+        parsed = JSON.parse(rawDataEl.textContent) || { sections: [] };
+      } catch (e) {
+        parsed = { sections: [] };
+      }
+      const SECTIONS = Array.isArray(parsed.sections) ? parsed.sections : [];
+
+      // Group 8 logical chapters matching P1..P8 of final_cheatsheet_v4.md
+      const CHAPTERS = [
+        {
+          id: 'P1',
+          code: 'W1–W4',
+          title: '線性迴歸、交叉驗證、正則化與核平滑器',
+          subtitle: 'Page 1 · Week 1–4',
+          pages: ['P1']
+        },
+        {
+          id: 'P2',
+          code: 'W5–W6',
+          title: '特徵工程、MLP 神經網路與二元/多類別分類決策',
+          subtitle: 'Page 2 · Week 5–6',
+          pages: ['P2']
+        },
+        {
+          id: 'P3',
+          code: 'W7',
+          title: '無監督學習：距離縮放、K-means、PCA 與自編碼器',
+          subtitle: 'Page 3 · Week 7',
+          pages: ['P3']
+        },
+        {
+          id: 'P4',
+          code: 'W8',
+          title: '機率密度、直方圖、高斯 KDE 與異常偵測校準',
+          subtitle: 'Page 4 · Week 8',
+          pages: ['P4']
+        },
+        {
+          id: 'P5',
+          code: 'W9',
+          title: '網格影像表示、2D 卷積手算、池化與 CNN 管線',
+          subtitle: 'Page 5 · Week 9',
+          pages: ['P5']
+        },
+        {
+          id: 'P6',
+          code: 'W10',
+          title: '圖結構鄰接矩陣 SOP、訊息傳遞與 EdgeConv',
+          subtitle: 'Page 6 · Week 10',
+          pages: ['P6']
+        },
+        {
+          id: 'P7',
+          code: 'W11',
+          title: '時間序列基線、ACF、有效樣本數與 RNN 多步預測',
+          subtitle: 'Page 7 · Week 11',
+          pages: ['P7']
+        },
+        {
+          id: 'P8',
+          code: 'W12–13',
+          title: '詞元語言模型、因果自注意力、生成式抽樣與終極防呆',
+          subtitle: 'Page 8 · Week 12–13 & 總結',
+          pages: ['P8']
+        },
+        {
+          id: 'ALL',
+          code: '全覽',
+          title: '全範圍考點總覽（Page 1 – Page 8 完整檢視）',
+          subtitle: 'All Weeks · 完整對照',
+          pages: ['P1','P2','P3','P4','P5','P6','P7','P8']
+        }
+      ];
+
+      const state = {
+        chapterId: 'P1',
+        filter: 'all',
+        query: '',
+        showLabs: true,
+        labSubTab: {}
+      };
+
+      // Format markdown-like cheatsheet text while protecting LaTeX $...$
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function highlightPlainText(text, q) {
+        if (!q) return text;
+        const lowerT = text.toLowerCase();
+        const lowerQ = q.toLowerCase();
+        let out = '';
+        let pos = 0;
+        while (pos < text.length) {
+          const idx = lowerT.indexOf(lowerQ, pos);
+          if (idx === -1) {
+            out += text.slice(pos);
+            break;
+          }
+          out += text.slice(pos, idx) + '<mark class="hl">' + text.slice(idx, idx + q.length) + '</mark>';
+          pos = idx + q.length;
+        }
+        return out;
+      }
+
+      function highlightQuery(htmlStr, q) {
+        if (!q) return htmlStr;
+        // Skip HTML tags and math-tex spans so KaTeX delimiters stay intact
+        return htmlStr.split(/(<span class="math-tex">[\s\S]*?<\/span>|<[^>]+>)/g).map(part => {
+          if (part.startsWith('<')) return part;
+          return highlightPlainText(part, q);
+        }).join('');
+      }
+
+      function formatBulletHtml(rawText, query) {
+        // 1. Protect inline code `...` and inline math $...$
+        const placeholders = [];
+        const saveToken = (html) => {
+          const idx = placeholders.length;
+          placeholders.push(html);
+          return `\u0000TOK${idx}\u0000`;
+        };
+
+        let s = rawText;
+
+        // Inline code `...`
+        s = s.replace(/`([^`]+)`/g, (_, code) => {
+          return saveToken(`<code class="inline-code">${escapeHtml(code)}</code>`);
+        });
+
+        // Inline math $...$
+        s = s.replace(/\$([^$]+)\$/g, (_, math) => {
+          return saveToken(`<span class="math-tex">$${escapeHtml(math)}$</span>`);
+        });
+
+        // Escape remaining plain text
+        s = escapeHtml(s);
+
+        // Special bracketed callouts 【...】
+        s = s.replace(/【([^】]+)】/g, (_, label) => {
+          const isCalc = /手算|SOP|秒殺|極簡|Example/.test(label) && !/陷阱|必考|易錯|迷思/.test(label);
+          const cls = isCalc ? 'inline-badge-calc' : 'inline-badge-trap';
+          return `<span class="${cls}">【${label}】</span>`;
+        });
+
+        // Bold **...**
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+        // Middle dot separator ·
+        s = s.replace(/\s*·\s*/g, '<span class="dot-sep">·</span>');
+
+        // Restore tokens
+        s = s.replace(/\u0000TOK(\d+)\u0000/g, (_, idx) => {
+          return placeholders[Number(idx)];
+        });
+
+        if (query) {
+          s = highlightQuery(s, query);
+        }
+        return s;
+      }
+
+      function renderMathInContainer(el) {
+        if (window.renderMathInElement) {
+          try {
+            window.renderMathInElement(el, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+              ],
+              throwOnError: false
+            });
+          } catch (_) {}
+        }
+      }
+
+      // Navigation render
+      function renderNav() {
+        const nav = document.getElementById('chapterNav');
+        nav.innerHTML = CHAPTERS.map(ch => `
+          <button class="nav-btn ${state.chapterId === ch.id ? 'active' : ''}" data-chapter="${ch.id}">
+            <span class="nav-tag">${ch.code}</span>
+            <span class="nav-text">${ch.title}</span>
+          </button>
+        `).join('');
+
+        nav.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.chapterId = btn.dataset.chapter;
+            renderNav();
+            renderMain();
+          });
+        });
+      }
+
+      // Filter check
+      function matchesBullet(b) {
+        if (state.filter !== 'all') {
+          if (!b.tags || !b.tags.includes(state.filter)) return false;
+        }
+        if (state.query) {
+          const q = state.query.toLowerCase();
+          if (!b.text.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      }
+
+      // Main render
+      function renderMain() {
+        const main = document.getElementById('mainArea');
+        const currentChapter = CHAPTERS.find(c => c.id === state.chapterId) || CHAPTERS[0];
+
+        // When user types a search query, search across ALL chapters if current chapter has 0 hits, or show matching sections
+        const targetPages = state.query ? ['P1','P2','P3','P4','P5','P6','P7','P8'] : currentChapter.pages;
+        const visibleSections = [];
+
+        SECTIONS.forEach(sec => {
+          if (!targetPages.includes(sec.page)) return;
+          const qMatchTitle = state.query && sec.full_title.toLowerCase().includes(state.query.toLowerCase());
+          const matchedBullets = sec.bullets.filter(b => {
+            if (state.filter !== 'all' && (!b.tags || !b.tags.includes(state.filter))) return false;
+            if (state.query && !qMatchTitle && !b.text.toLowerCase().includes(state.query.toLowerCase())) return false;
+            return true;
+          });
+          if (matchedBullets.length > 0) {
+            visibleSections.push({ ...sec, matchedBullets });
+          }
+        });
+
+        let html = `
+          <section class="chapter-header">
+            <div>
+              <div class="chapter-eyebrow">${state.query ? '全範圍關鍵字搜尋結果' : currentChapter.subtitle}</div>
+              <h2 class="chapter-title">${state.query ? `搜尋：「${escapeHtml(state.query)}」` : currentChapter.title}</h2>
+            </div>
+            ${!state.query && state.chapterId !== 'ALL' ? `
+              <div class="view-switch">
+                <button id="toggleLabBtn" class="btn ${state.showLabs ? 'btn-primary' : ''}">
+                  ${state.showLabs ? '隱藏互動視覺化實驗室' : '開啟互動視覺化實驗室'}
+                </button>
+              </div>
+            ` : ''}
+          </section>
+        `;
+
+        // Interactive Lab container for active chapter (P1..P8)
+        if (!state.query && state.chapterId !== 'ALL' && state.showLabs) {
+          html += `<div id="labMount"></div>`;
+        }
+
+        if (visibleSections.length === 0) {
+          html += `
+            <div class="empty-state">
+              <p style="margin:0 0 8px;font-weight:600;color:var(--ink);">沒有符合目前篩選或搜尋條件的考點</p>
+              <p style="margin:0;font-size:13px;">請嘗試切換上方篩選標籤或清除關鍵字。</p>
+            </div>
+          `;
+        } else {
+          visibleSections.forEach(sec => {
+            html += `
+              <article class="section-card">
+                <div class="section-card-head">
+                  <h3 class="section-card-title">${highlightQuery(escapeHtml(sec.full_title), state.query)}</h3>
+                  <span class="page-origin">${sec.page} · ${sec.week}</span>
+                </div>
+                <div class="bullet-list">
+                  ${sec.matchedBullets.map(b => {
+                    let typeCls = '';
+                    if (b.tags.includes('python')) typeCls = 'type-python';
+                    else if (b.tags.includes('trap')) typeCls = 'type-trap';
+                    else if (b.tags.includes('calc')) typeCls = 'type-calc';
+                    return `<div class="bullet-item ${b.sub ? 'sub-bullet' : ''} ${typeCls}">${formatBulletHtml(b.text, state.query)}</div>`;
+                  }).join('')}
+                </div>
+              </article>
+            `;
+          });
+        }
+
+        main.innerHTML = html;
+
+        const toggleBtn = document.getElementById('toggleLabBtn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            state.showLabs = !state.showLabs;
+            renderMain();
+          });
+        }
+
+        const labMount = document.getElementById('labMount');
+        if (labMount) {
+          mountInteractiveLab(state.chapterId, labMount);
+        }
+
+        renderMathInContainer(main);
+      }
+
+      // =========================================================================
+      // INTERACTIVE VISUAL LABS FOR ALL 8 CHAPTERS (P1 .. P8)
+      // =========================================================================
+      function mountInteractiveLab(chapterId, mountEl) {
+        const builders = {
+          P1: buildLabP1,
+          P2: buildLabP2,
+          P3: buildLabP3,
+          P4: buildLabP4,
+          P5: buildLabP5,
+          P6: buildLabP6,
+          P7: buildLabP7,
+          P8: buildLabP8
+        };
+        if (builders[chapterId]) {
+          builders[chapterId](mountEl);
+          renderMathInContainer(mountEl);
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // LAB P1: Week 1–4 (Residual Diagnostics, Ridge vs Lasso, Kernel Smoother)
+      // -------------------------------------------------------------------------
+      function buildLabP1(mount) {
+        const sub = state.labSubTab.P1 || 'kernel';
+        mount.innerHTML = `
+          <section class="lab-panel">
+            <div class="lab-header">
+              <div class="lab-title-wrap">
+                <span class="lab-chip">互動實驗室</span>
+                <h3 class="lab-title">Week 1–4 視覺化驗證：核平滑器邊界鎖定 · 殘差圖診斷 · Ridge vs Lasso</h3>
+              </div>
+              <div class="lab-tabs">
+                <button class="lab-tab ${sub === 'kernel' ? 'active' : ''}" data-sub="kernel">1. 高斯核平滑器 (Week 4)</button>
+                <button class="lab-tab ${sub === 'resid' ? 'active' : ''}" data-sub="resid">2. 殘差診斷與 OLS (Week 1–2)</button>
+                <button class="lab-tab ${sub === 'reg' ? 'active' : ''}" data-sub="reg">3. Ridge ($L_2$) vs Lasso ($L_1$) (Week 3)</button>
+              </div>
+            </div>
+            <div class="lab-body" id="p1Body"></div>
+          </section>
+        `;
+        mount.querySelectorAll('.lab-tab').forEach(b => {
+          b.addEventListener('click', () => {
+            state.labSubTab.P1 = b.dataset.sub;
+            mountInteractiveLab('P1', mount);
+          });
+        });
+
+        const body = mount.querySelector('#p1Body');
+        if (sub === 'kernel') {
+          const pts = [
+            { x: 1.0, y: 2.2 }, { x: 2.2, y: 4.8 }, { x: 3.5, y: 3.1 },
+            { x: 5.0, y: 7.4 }, { x: 6.6, y: 5.5 }, { x: 8.0, y: 8.2 }
+          ];
+          const yMin = Math.min(...pts.map(p => p.y));
+          const yMax = Math.max(...pts.map(p => p.y));
+          const yBar = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box">
+                <svg id="p1KernelSvg" class="viz-svg" viewBox="0 0 560 300"></svg>
+              </div>
+              <div class="ctrl-box">
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>頻寬 Bandwidth $\\sigma$</span><span id="p1SigVal" class="ctrl-val">1.00</span></div>
+                  <input id="p1Sig" type="range" min="0.15" max="6.0" step="0.05" value="1.0">
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>查詢點 Query $x_*$（含外推區）</span><span id="p1QVal" class="ctrl-val">4.20</span></div>
+                  <input id="p1Q" type="range" min="-0.5" max="10.0" step="0.1" value="4.2">
+                </div>
+                <div id="p1KernelStats" class="stat-readout"></div>
+                <div class="callout-note">
+                  <strong>必考邊界陷阱驗證：</strong>調整 $x_*$ 超出 $[1, 8]$ 觀察：預測值 $\\hat{y}(x_*)$ 永遠鎖死在 $[\\min y_i, \\max y_i] = [${yMin}, ${yMax}]$ 虛線帶內，<strong>完全無法外推</strong>；且在訓練點上因鄰點分走正權重，$\\hat{y}(x_i) \\neq y_i$！
+                </div>
+              </div>
+            </div>
+          `;
+
+          const sigIn = body.querySelector('#p1Sig');
+          const qIn = body.querySelector('#p1Q');
+          const svg = body.querySelector('#p1KernelSvg');
+          const stats = body.querySelector('#p1KernelStats');
+
+          function predictNW(xStar, sigma) {
+            const ks = pts.map(p => Math.exp(-((xStar - p.x) ** 2) / (2 * sigma * sigma)));
+            const sumK = ks.reduce((a, b) => a + b, 0);
+            const ws = ks.map(k => k / sumK);
+            const yHat = ws.reduce((acc, w, i) => acc + w * pts[i].y, 0);
+            return { yHat, ws, ks };
+          }
+
+          function draw() {
+            const sigma = parseFloat(sigIn.value);
+            const xStar = parseFloat(qIn.value);
+            body.querySelector('#p1SigVal').textContent = sigma.toFixed(2);
+            body.querySelector('#p1QVal').textContent = xStar.toFixed(2);
+
+            const sx = x => 45 + ((x + 1) / 11.5) * 490;
+            const sy = y => 265 - ((y - 0) / 10) * 240;
+
+            let pathD = '';
+            for (let i = 0; i <= 140; i++) {
+              const xv = -0.8 + (11.0 * i) / 140;
+              const { yHat } = predictNW(xv, sigma);
+              pathD += (i === 0 ? 'M' : 'L') + `${sx(xv).toFixed(1)},${sy(yHat).toFixed(1)} `;
+            }
+
+            const cur = predictNW(xStar, sigma);
+            const minW = Math.min(...cur.ws);
+
+            svg.innerHTML = `
+              <rect x="45" y="${sy(yMax)}" width="490" height="${sy(yMin) - sy(yMax)}" fill="#eff6ff" opacity="0.65"/>
+              <line x1="45" y1="${sy(yMax)}" x2="535" y2="${sy(yMax)}" stroke="#93c5fd" stroke-dasharray="4 3"/>
+              <line x1="45" y1="${sy(yMin)}" x2="535" y2="${sy(yMin)}" stroke="#93c5fd" stroke-dasharray="4 3"/>
+              <line x1="45" y1="${sy(yBar)}" x2="535" y2="${sy(yBar)}" stroke="#cbd5e1" stroke-dasharray="2 3"/>
+              <text x="50" y="${sy(yMax) - 5}" font-size="11" fill="#1d4ed8">max y = ${yMax}</text>
+              <text x="50" y="${sy(yMin) + 13}" font-size="11" fill="#1d4ed8">min y = ${yMin}</text>
+              <text x="465" y="${sy(yBar) - 4}" font-size="10.5" fill="#64748b">均值 ȳ = ${yBar.toFixed(2)}</text>
+
+              <line x1="45" y1="265" x2="535" y2="265" stroke="#94a3b8"/>
+              <line x1="45" y1="20" x2="45" y2="265" stroke="#94a3b8"/>
+
+              <path d="${pathD}" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+
+              ${pts.map((p, idx) => `
+                <line x1="${sx(xStar)}" y1="${sy(cur.yHat)}" x2="${sx(p.x)}" y2="${sy(p.y)}" stroke="#0f766e" stroke-width="${(0.5 + 5 * cur.ws[idx]).toFixed(2)}" opacity="${(0.15 + 0.85 * cur.ws[idx]).toFixed(2)}"/>
+                <circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="5.5" fill="#0f172a"/>
+                <text x="${sx(p.x) - 12}" y="${sy(p.y) - 9}" font-size="10.5" fill="#334155">w=${cur.ws[idx].toFixed(2)}</text>
+              `).join('')}
+
+              <line x1="${sx(xStar)}" y1="20" x2="${sx(xStar)}" y2="265" stroke="#dc2626" stroke-dasharray="3 3"/>
+              <circle cx="${sx(xStar)}" cy="${sy(cur.yHat)}" r="6.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+            `;
+
+            const dist2Sig = Math.exp(-2);
+            stats.innerHTML = `
+              <div>查詢點預測：<code>ŷ(${xStar.toFixed(1)}) = ${cur.yHat.toFixed(3)}</code>（必介於 <code>[${yMin}, ${yMax}]</code>）</div>
+              <div style="margin-top:4px;">權重總和：<code>∑w_j = ${cur.ws.reduce((a,b)=>a+b,0).toFixed(4)}</code> · 最小單點權重：<code>${minW.toExponential(2)} &gt; 0</code></div>
+              <div style="margin-top:4px;color:var(--muted);font-size:12px;">手算核對：距離 2σ 處相似度為 e⁻² ≈ ${dist2Sig.toFixed(3)} &gt; 0（絕不為 0！）</div>
+            `;
+          }
+          sigIn.addEventListener('input', draw);
+          qIn.addEventListener('input', draw);
+          draw();
+        } else if (sub === 'resid') {
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box">
+                <svg id="p1ResidSvg" class="viz-svg" viewBox="0 0 560 285"></svg>
+              </div>
+              <div class="ctrl-box">
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>切換殘差對擬合值圖 (Residual-vs-Fitted) 型態</span></div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;">
+                    <button class="btn btn-sm btn-primary rmode" data-m="healthy">隨機散佈（健康）</button>
+                    <button class="btn btn-sm rmode" data-m="ushape">U 型曲線（遺漏非線性）</button>
+                    <button class="btn btn-sm rmode" data-m="fan">漏斗狀（異質變異數）</button>
+                    <button class="btn btn-sm rmode" data-m="wave">規律波動（樣本相依）</button>
+                  </div>
+                </div>
+                <div id="p1ResidDesc" class="stat-readout"></div>
+                <div class="stat-readout">
+                  <strong>手算核對 ($\\hat{y} = 8 + 3t$)：</strong>
+                  <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+                    <label style="font-size:12px;">$t$=<input id="olsT" type="number" value="2" style="width:52px;padding:3px;"></label>
+                    <label style="font-size:12px;">觀測 $y$=<input id="olsY" type="number" value="15" style="width:58px;padding:3px;"></label>
+                    <span id="olsOut" style="font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--brand);"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          renderMathInContainer(body);
+
+          const svg = body.querySelector('#p1ResidSvg');
+          const desc = body.querySelector('#p1ResidDesc');
+          let mode = 'healthy';
+
+          function drawResid() {
+            const n = 36;
+            const pts = [];
+            let sumE = 0;
+            for (let i = 0; i < n; i++) {
+              const u = i / (n - 1);
+              const yhat = 10 + u * 40;
+              // deterministic pseudo-noise
+              const noise = Math.sin(i * 12.9898) * 1.8 + Math.cos(i * 7.23) * 1.1;
+              let e = noise;
+              if (mode === 'ushape') e = 7.5 * ((u - 0.5) ** 2 * 4 - 0.33) + noise * 0.45;
+              else if (mode === 'fan') e = noise * (0.25 + 2.4 * u);
+              else if (mode === 'wave') e = 4.2 * Math.sin(u * Math.PI * 4) + noise * 0.3;
+              pts.push({ yhat, e });
+              sumE += e;
+            }
+            // Enforce algebraic OLS with intercept property: mean residual = 0!
+            const meanE = sumE / n;
+            pts.forEach(p => { p.e -= meanE; });
+
+            const sx = v => 50 + ((v - 8) / 44) * 485;
+            const sy = e => 142 - (e / 9.5) * 110;
+
+            svg.innerHTML = `
+              <line x1="50" y1="142" x2="535" y2="142" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="1.5"/>
+              <line x1="50" y1="20" x2="50" y2="265" stroke="#94a3b8"/>
+              <line x1="50" y1="265" x2="535" y2="265" stroke="#94a3b8"/>
+              <text x="245" y="281" font-size="11.5" fill="#475569">擬合值 Fitted Value ŷ (或時間順序)</text>
+              <text x="12" y="146" font-size="11.5" fill="#dc2626">e=0</text>
+              ${mode === 'wave' ? `<polyline fill="none" stroke="#93c5fd" stroke-width="1.6" points="${pts.map(p => `${sx(p.yhat).toFixed(1)},${sy(p.e).toFixed(1)}`).join(' ')}"/>` : ''}
+              ${pts.map(p => `<circle cx="${sx(p.yhat).toFixed(1)}" cy="${sy(p.e).toFixed(1)}" r="4.5" fill="#1d4ed8" opacity="0.85"/>`).join('')}
+            `;
+
+            const mapText = {
+              healthy: '<strong>健康殘差：</strong>隨機均勻散佈於 0 上下，無趨勢、無漏斗擴張。',
+              ushape: '<strong>U 型曲線（遺漏非線性彎曲）：</strong>注意此刻 <code>∑e_i = 0.00</code> 依然成立！完美驗證考點：<strong>含截距 OLS 恆有 ∑e_i = 0，絕不證明線性均值假設正確！</strong>',
+              fan: '<strong>漏斗狀 Fan Shape（非常數變異數 Heteroscedasticity）：</strong>擬合值越大，殘差離散幅度越寬。',
+              wave: '<strong>隨時間規律波動（樣本相依 Dependence）：</strong>相鄰觀測誤差彼此正負相關，違反獨立假設。'
+            };
+            desc.innerHTML = mapText[mode];
+          }
+
+          body.querySelectorAll('.rmode').forEach(btn => {
+            btn.addEventListener('click', () => {
+              body.querySelectorAll('.rmode').forEach(b => b.classList.remove('btn-primary'));
+              btn.classList.add('btn-primary');
+              mode = btn.dataset.m;
+              drawResid();
+            });
+          });
+
+          const tIn = body.querySelector('#olsT');
+          const yIn = body.querySelector('#olsY');
+          const olsOut = body.querySelector('#olsOut');
+          function calcOls() {
+            const t = parseFloat(tIn.value) || 0;
+            const y = parseFloat(yIn.value) || 0;
+            const yh = 8 + 3 * t;
+            const e = y - yh;
+            const tag = e > 0 ? '低估 Underpredicts' : (e < 0 ? '高估 Overpredicts' : '精確命中');
+            olsOut.textContent = `ŷ=${yh}, e=${e >= 0 ? '+' : ''}${e.toFixed(1)} (${tag})`;
+          }
+          tIn.addEventListener('input', calcOls);
+          yIn.addEventListener('input', calcOls);
+          calcOls();
+          drawResid();
+        } else {
+          // Ridge vs Lasso geometry & coefficient shrinkage
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box">
+                <svg id="p1RegSvg" class="viz-svg" viewBox="0 0 560 280"></svg>
+              </div>
+              <div class="ctrl-box">
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>正則化強度 $\\lambda$</span><span id="p1LamVal" class="ctrl-val">1.20</span></div>
+                  <input id="p1Lam" type="range" min="0" max="4.0" step="0.1" value="1.2">
+                </div>
+                <div id="p1RegStats" class="stat-readout"></div>
+                <div class="callout-note">
+                  <strong>必考對比：</strong>截距 $\\beta_0$ 皆<strong>不懲罰</strong>！Lasso ($L_1$ 菱形尖角) 在座標軸交會產生<strong>精確 0 (Exact Zero)</strong>；Ridge ($L_2$ 圓形平滑) 壓小共線係數但不歸零。正則化前必先依 Train 標準化！
+                </div>
+              </div>
+            </div>
+          `;
+          renderMathInContainer(body);
+          const lamIn = body.querySelector('#p1Lam');
+          const svg = body.querySelector('#p1RegSvg');
+          const stats = body.querySelector('#p1RegStats');
+
+          function drawReg() {
+            const lam = parseFloat(lamIn.value);
+            body.querySelector('#p1LamVal').textContent = lam.toFixed(2);
+            // OLS solution at (1.8, 0.9)
+            const b1_ols = 1.8, b2_ols = 0.9;
+            const b1_ridge = b1_ols / (1 + 0.65 * lam);
+            const b2_ridge = b2_ols / (1 + 0.65 * lam);
+            const soft = (v, th) => Math.sign(v) * Math.max(0, Math.abs(v) - th);
+            const b1_lasso = soft(b1_ols, 0.45 * lam);
+            const b2_lasso = soft(b2_ols, 0.45 * lam);
+
+            const rL2 = Math.hypot(b1_ridge, b2_ridge);
+            const rL1 = Math.abs(b1_lasso) + Math.abs(b2_lasso);
+
+            // Left panel: Ridge Circle; Right panel: Lasso Diamond
+            const mapPt = (cx, cy, u, v) => [cx + u * 48, cy - v * 48];
+            const [rcx, rcy] = [145, 165];
+            const [lcx, lcy] = [415, 165];
+            const [roX, roY] = mapPt(rcx, rcy, b1_ols, b2_ols);
+            const [rrX, rrY] = mapPt(rcx, rcy, b1_ridge, b2_ridge);
+            const [loX, loY] = mapPt(lcx, lcy, b1_ols, b2_ols);
+            const [llX, llY] = mapPt(lcx, lcy, b1_lasso, b2_lasso);
+            const dRad = rL1 * 48;
+
+            svg.innerHTML = `
+              <!-- Ridge side -->
+              <text x="72" y="26" font-size="13" font-weight="700" fill="#1d4ed8">Ridge (L₂ 圓形平滑約束)</text>
+              <line x1="40" y1="${rcy}" x2="255" y2="${rcy}" stroke="#94a3b8"/>
+              <line x1="${rcx}" y1="45" x2="${rcx}" y2="255" stroke="#94a3b8"/>
+              <circle cx="${rcx}" cy="${rcy}" r="${(rL2 * 48).toFixed(1)}" fill="#dbeafe" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="2"/>
+              <ellipse cx="${roX}" cy="${roY}" rx="${Math.max(8, Math.hypot(roX-rrX, roY-rrY)*1.15)}" ry="${Math.max(5, Math.hypot(roX-rrX, roY-rrY)*0.75)}" transform="rotate(-22 ${roX} ${roY})" fill="none" stroke="#94a3b8" stroke-dasharray="3 3"/>
+              <circle cx="${roX}" cy="${roY}" r="4.5" fill="#64748b"/>
+              <text x="${roX+6}" y="${roY-4}" font-size="10.5" fill="#475569">β̂_OLS</text>
+              <circle cx="${rrX}" cy="${rrY}" r="6" fill="#1d4ed8"/>
+
+              <!-- Lasso side -->
+              <text x="342" y="26" font-size="13" font-weight="700" fill="#0f766e">Lasso (L₁ 菱形尖角稀疏解)</text>
+              <line x1="310" y1="${lcy}" x2="525" y2="${lcy}" stroke="#94a3b8"/>
+              <line x1="${lcx}" y1="45" x2="${lcx}" y2="255" stroke="#94a3b8"/>
+              <polygon points="${lcx},${lcy - dRad} ${lcx + dRad},${lcy} ${lcx},${lcy + dRad} ${lcx - dRad},${lcy}" fill="#ccfbf1" fill-opacity="0.6" stroke="#0f766e" stroke-width="2"/>
+              <ellipse cx="${loX}" cy="${loY}" rx="${Math.max(8, Math.hypot(loX-llX, loY-llY)*1.15)}" ry="${Math.max(5, Math.hypot(loX-llX, loY-llY)*0.75)}" transform="rotate(-22 ${loX} ${loY})" fill="none" stroke="#94a3b8" stroke-dasharray="3 3"/>
+              <circle cx="${loX}" cy="${loY}" r="4.5" fill="#64748b"/>
+              <text x="${loX+6}" y="${loY-4}" font-size="10.5" fill="#475569">β̂_OLS</text>
+              <circle cx="${llX}" cy="${llY}" r="6" fill="#0f766e"/>
+            `;
+
+            stats.innerHTML = `
+              <div><strong>Ridge 係數：</strong><code>(β₁, β₂) = (${b1_ridge.toFixed(2)}, ${b2_ridge.toFixed(2)})</code>（平滑縮小，非精確零）</div>
+              <div style="margin-top:4px;"><strong>Lasso 係數：</strong><code>(β₁, β₂) = (${b1_lasso.toFixed(2)}, ${b2_lasso.toFixed(2)})</code> ${b2_lasso === 0 ? '<span class="inline-badge-trap">β₂ = 0 精確歸零！</span>' : ''}</div>
+              <div style="margin-top:4px;font-size:12px;color:var(--muted);">Sklearn 轉換：<code>Lasso(alpha = λ / (2*n))</code></div>
+            `;
+          }
+          lamIn.addEventListener('input', drawReg);
+          drawReg();
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // LAB P2: Week 5–6 (ReLU Bends vs Linear Collapse & Threshold t What-If)
+      // -------------------------------------------------------------------------
+      function buildLabP2(mount) {
+        const sub = state.labSubTab.P2 || 'cls';
+        mount.innerHTML = `
+          <section class="lab-panel">
+            <div class="lab-header">
+              <div class="lab-title-wrap">
+                <span class="lab-chip">互動實驗室</span>
+                <h3 class="lab-title">Week 5–6 視覺化驗證：分類閾值 What-If · 梯度飽和 · ReLU 折角與線性坍縮</h3>
+              </div>
+              <div class="lab-tabs">
+                <button class="lab-tab ${sub === 'cls' ? 'active' : ''}" data-sub="cls">1. 閾值 $t$ What-If 與混淆矩陣/ROC (Week 6)</button>
+                <button class="lab-tab ${sub === 'mlp' ? 'active' : ''}" data-sub="mlp">2. ReLU 折角 vs 無啟動函數坍縮 (Week 5)</button>
+              </div>
+            </div>
+            <div class="lab-body" id="p2Body"></div>
+          </section>
+        `;
+        mount.querySelectorAll('.lab-tab').forEach(b => {
+          b.addEventListener('click', () => {
+            state.labSubTab.P2 = b.dataset.sub;
+            mountInteractiveLab('P2', mount);
+          });
+        });
+
+        const body = mount.querySelector('#p2Body');
+        if (sub === 'cls') {
+          // Fixed test examples with logits z and true label y
+          const samples = [
+            { z: -2.6, y: 0 }, { z: -1.8, y: 0 }, { z: -1.1, y: 0 }, { z: -0.6, y: 1 },
+            { z: -0.2, y: 0 }, { z: 0.15, y: 1 }, { z: 0.45, y: 0 }, { z: 0.85, y: 1 },
+            { z: 1.35, y: 1 }, { z: 1.9, y: 0 }, { z: 2.3, y: 1 }, { z: 3.0, y: 1 }
+          ].map(d => ({ ...d, p: 1 / (1 + Math.exp(-d.z)) }));
+
+          // Precompute invariant BCE & ROC AUC
+          const bce = samples.reduce((acc, d) => acc + (-d.y * Math.log(d.p) - (1 - d.y) * Math.log(1 - d.p)), 0) / samples.length;
+          const pos = samples.filter(d => d.y === 1);
+          const neg = samples.filter(d => d.y === 0);
+          let conc = 0;
+          pos.forEach(a => neg.forEach(b => { if (a.p > b.p) conc += 1; else if (a.p === b.p) conc += 0.5; }));
+          const auc = conc / (pos.length * neg.length);
+
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box">
+                <svg id="p2RocSvg" class="viz-svg" viewBox="0 0 560 285"></svg>
+              </div>
+              <div class="ctrl-box">
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>決策閾值 Threshold $t$</span><span id="p2TVal" class="ctrl-val">0.50</span></div>
+                  <input id="p2T" type="range" min="0.05" max="0.95" step="0.01" value="0.50">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div class="ctrl-row">
+                    <div class="ctrl-label"><span>誤報成本 $C_{\\text{FP}}$</span><span id="p2CFPVal" class="ctrl-val">1</span></div>
+                    <input id="p2CFP" type="range" min="1" max="10" step="1" value="1">
+                  </div>
+                  <div class="ctrl-row">
+                    <div class="ctrl-label"><span>漏報成本 $C_{\\text{FN}}$</span><span id="p2CFNVal" class="ctrl-val">4</span></div>
+                    <input id="p2CFN" type="range" min="1" max="10" step="1" value="4">
+                  </div>
+                </div>
+                <div id="p2Stats" class="stat-readout"></div>
+                <div class="callout-ok">
+                  <strong>What-If 必考鐵律驗證：</strong>拖動 $t$ 時，下方 <code>TP/FP/FN/TN</code>、Recall、FPR、Cost 隨之改變；但右側<strong>模型機率 $\\hat{p}$、BCE = ${bce.toFixed(3)}、ROC AUC = ${auc.toFixed(3)} 絕對恆定不變！</strong>
+                </div>
+              </div>
+            </div>
+          `;
+          renderMathInContainer(body);
+
+          const tIn = body.querySelector('#p2T');
+          const cfpIn = body.querySelector('#p2CFP');
+          const cfnIn = body.querySelector('#p2CFN');
+          const svg = body.querySelector('#p2RocSvg');
+          const stats = body.querySelector('#p2Stats');
+
+          function metricsAt(th) {
+            let TP = 0, FP = 0, TN = 0, FN = 0;
+            samples.forEach(d => {
+              const pred = d.p >= th ? 1 : 0;
+              if (pred === 1 && d.y === 1) TP++;
+              else if (pred === 1 && d.y === 0) FP++;
+              else if (pred === 0 && d.y === 0) TN++;
+              else FN++;
+            });
+            const tpr = TP / (TP + FN);
+            const fpr = FP / (FP + TN);
+            const prec = (TP + FP) > 0 ? (TP / (TP + FP)) : null;
+            return { TP, FP, TN, FN, tpr, fpr, prec };
+          }
+
+          function drawCls() {
+            const t = parseFloat(tIn.value);
+            const cfp = parseInt(cfpIn.value, 10);
+            const cfn = parseInt(cfnIn.value, 10);
+            body.querySelector('#p2TVal').textContent = t.toFixed(2);
+            body.querySelector('#p2CFPVal').textContent = cfp;
+            body.querySelector('#p2CFNVal').textContent = cfn;
+
+            const cur = metricsAt(t);
+            const tStar = cfp / (cfp + cfn);
+            const zCut = Math.log(t / (1 - t));
+
+            // Build full ROC curve
+            const ths = [1.01, ...samples.map(d => d.p).sort((a, b) => b - a), -0.01];
+            const rocPts = ths.map(th => metricsAt(th));
+
+            // Left half: ROC curve; Right half: BCE vs MSE gradient comparison
+            const rx = f => 42 + f * 200;
+            const ry = r => 240 - r * 195;
+
+            // Gradient plot for y=1 across p in (0.01..0.99)
+            let ceGradPath = '', mseGradPath = '';
+            for (let i = 1; i <= 99; i++) {
+              const p = i / 100;
+              const gce = Math.abs(p - 1); // |p - y| for y=1
+              const gmse = Math.abs(2 * (p - 1) * p * (1 - p));
+              const gx = 315 + p * 215;
+              const gyCe = 240 - gce * 190;
+              const gyMse = 240 - gmse * 190;
+              ceGradPath += (i === 1 ? 'M' : 'L') + `${gx.toFixed(1)},${gyCe.toFixed(1)} `;
+              mseGradPath += (i === 1 ? 'M' : 'L') + `${gx.toFixed(1)},${gyMse.toFixed(1)} `;
+            }
+
+            svg.innerHTML = `
+              <!-- Left: ROC -->
+              <text x="42" y="24" font-size="12.5" font-weight="700" fill="#0f172a">ROC 曲線 (AUC = ${auc.toFixed(3)} 恆不變)</text>
+              <line x1="42" y1="240" x2="242" y2="240" stroke="#94a3b8"/>
+              <line x1="42" y1="45" x2="42" y2="240" stroke="#94a3b8"/>
+              <line x1="42" y1="240" x2="242" y2="45" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+              <polyline fill="none" stroke="#1d4ed8" stroke-width="2.5" points="${rocPts.map(pt => `${rx(pt.fpr)},${ry(pt.tpr)}`).join(' ')}"/>
+              <circle cx="${rx(cur.fpr)}" cy="${ry(cur.tpr)}" r="6.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+              <text x="112" y="264" font-size="11" fill="#475569">FPR = FP/(FP+TN)</text>
+              <text x="10" y="145" font-size="11" fill="#475569" transform="rotate(-90 18 145)">TPR (Recall)</text>
+
+              <!-- Right: BCE vs MSE Gradient when y=1 -->
+              <text x="315" y="24" font-size="12.5" font-weight="700" fill="#0f172a">y=1 時 |∂ℓ/∂z|：BCE vs 分類 MSE 飽和</text>
+              <line x1="315" y1="240" x2="530" y2="240" stroke="#94a3b8"/>
+              <line x1="315" y1="45" x2="315" y2="240" stroke="#94a3b8"/>
+              <path d="${ceGradPath}" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+              <path d="${mseGradPath}" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <text x="330" y="75" font-size="11" fill="#0f766e" font-weight="700">BCE: |p - y| (p→0 梯度最強=1)</text>
+              <text x="330" y="198" font-size="11" fill="#dc2626" font-weight="700">MSE: 2|p-y|p(1-p) (p→0 飽和歸 0!)</text>
+              <text x="372" y="264" font-size="11" fill="#475569">模型估計機率 p̂ = σ(z)</text>
+            `;
+
+            const totalCost = cfp * cur.FP + cfn * cur.FN;
+            stats.innerHTML = `
+              <div>Logit 門檻：<code>z ≥ ln(t/(1-t)) = ${zCut.toFixed(2)}</code> · 理論最佳閾值：<code>t* = ${cfp}/(${cfp}+${cfn}) = ${tStar.toFixed(2)}</code></div>
+              <div style="margin-top:5px;">混淆矩陣：<code>TP=${cur.TP}, FP=${cur.FP}, TN=${cur.TN}, FN=${cur.FN}</code></div>
+              <div style="margin-top:4px;">Recall (TPR)=<code>${(cur.tpr*100).toFixed(1)}%</code> · FPR=<code>${(cur.fpr*100).toFixed(1)}%</code> · Precision=<code>${cur.prec !== null ? (cur.prec*100).toFixed(1)+'%' : '未定義 (無警報)'}</code></div>
+              <div style="margin-top:4px;">總決策成本：<code>${cfp}×${cur.FP} + ${cfn}×${cur.FN} = ${totalCost}</code> | <strong>不變量：</strong><code>BCE=${bce.toFixed(3)}, AUC=${auc.toFixed(3)}</code></div>
+            `;
+          }
+          tIn.addEventListener('input', drawCls);
+          cfpIn.addEventListener('input', drawCls);
+          cfnIn.addEventListener('input', drawCls);
+          drawCls();
+        } else {
+          // Week 5 ReLU bends vs Linear collapse + param & step count
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box">
+                <svg id="p2MlpSvg" class="viz-svg" viewBox="0 0 560 275"></svg>
+              </div>
+              <div class="ctrl-box">
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>啟動函數 Activation</span></div>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm btn-primary act-btn" data-act="relu">含 ReLU 啟動函數（折線複合）</button>
+                    <button class="btn btn-sm act-btn" data-act="linear">移除啟動函數（坍縮為單一直線！）</button>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>三角波複合深度 $L$（折點數 $2^L - 1$）</span><span id="p2LVal" class="ctrl-val">2</span></div>
+                  <input id="p2L" type="range" min="1" max="4" step="1" value="2">
+                </div>
+                <div id="p2MlpStats" class="stat-readout"></div>
+                <div class="stat-readout">
+                  <strong>MLP 參數量與步數速算：</strong>
+                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;font-size:12px;">
+                    <label>p=<input id="mpP" type="number" value="4" min="1" style="width:44px;"></label>
+                    <label>M=<input id="mpM" type="number" value="16" min="1" style="width:44px;"></label>
+                    <label>n=<input id="mpN" type="number" value="10" min="1" style="width:44px;"></label>
+                    <label>b=<input id="mpB" type="number" value="4" min="1" style="width:44px;"></label>
+                  </div>
+                  <div id="mpCalcOut" style="margin-top:6px;font-size:12.5px;"></div>
+                </div>
+              </div>
+            </div>
+          `;
+          renderMathInContainer(body);
+
+          let act = 'relu';
+          const lIn = body.querySelector('#p2L');
+          const svg = body.querySelector('#p2MlpSvg');
+          const stats = body.querySelector('#p2MlpStats');
+
+          function tri(x) {
+            return Math.max(0, 2 * Math.max(0, x) - 4 * Math.max(0, x - 0.5));
+          }
+
+          function drawMlp() {
+            const L = parseInt(lIn.value, 10);
+            body.querySelector('#p2LVal').textContent = L;
+
+            let pathD = '';
+            for (let i = 0; i <= 240; i++) {
+              const x = i / 240;
+              let y = x;
+              if (act === 'relu') {
+                for (let l = 0; l < L; l++) y = tri(y);
+              } else {
+                // Without activation: W_L(...(W_1 x + b_1)...) = affine straight line
+                y = 0.2 + 0.65 * x;
+              }
+              const sx = 50 + x * 470;
+              const sy = 235 - y * 185;
+              pathD += (i === 0 ? 'M' : 'L') + `${sx.toFixed(1)},${sy.toFixed(1)} `;
+            }
+
+            svg.innerHTML = `
+              <line x1="50" y1="235" x2="520" y2="235" stroke="#94a3b8"/>
+              <line x1="50" y1="35" x2="50" y2="235" stroke="#94a3b8"/>
+              <text x="250" y="262" font-size="11.5" fill="#475569">輸入 x ∈ [0, 1]</text>
+              <path d="${pathD}" fill="none" stroke="${act === 'relu' ? '#1d4ed8' : '#dc2626'}" stroke-width="2.8"/>
+              <text x="65" y="30" font-size="13" font-weight="700" fill="${act === 'relu' ? '#1d4ed8' : '#dc2626'}">
+                ${act === 'relu' ? `深度 L=${L} 層複合：僅用 ${2*L} 個 ReLU 產生 2^${L}-1 = ${(2**L)-1} 個內部折點！` : '無非線性啟動函數：無論堆疊幾層皆坍縮為單一仿射直線 (0 個折角)！'}
+              </text>
+            `;
+
+            stats.innerHTML = act === 'relu'
+              ? `<div>內部折點 (Bends) 數：<code>2^${L} - 1 = ${(2**L)-1}</code>（單層寬度需 ${2**L - 1} 個 ReLU，深層複合僅需 <code>2L = ${2*L}</code> 個單元）</div>`
+              : `<div><strong>必考鐵律：</strong>$W_2(W_1x+b_1)+b_2 = (W_2W_1)x + (W_2b_1+b_2)$，對單一輸入 $x$ 只能畫直線！</div>`;
+          }
+
+          body.querySelectorAll('.act-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              body.querySelectorAll('.act-btn').forEach(b => b.classList.remove('btn-primary'));
+              btn.classList.add('btn-primary');
+              act = btn.dataset.act;
+              drawMlp();
+              renderMathInContainer(stats);
+            });
+          });
+          lIn.addEventListener('input', drawMlp);
+
+          function updateParamCalc() {
+            const p = parseInt(body.querySelector('#mpP').value, 10) || 1;
+            const M = parseInt(body.querySelector('#mpM').value, 10) || 1;
+            const n = parseInt(body.querySelector('#mpN').value, 10) || 1;
+            const b = parseInt(body.querySelector('#mpB').value, 10) || 1;
+            const params = M * p + 2 * M + 1;
+            const stepsEpoch = Math.ceil(n / b);
+            body.querySelector('#mpCalcOut').innerHTML = `
+              單隱藏層總參數 <code>Mp+2M+1 = ${params}</code>（與 Batch Size b=${b} 無關！）· 每 Epoch 更新 <code>⌈${n}/${b}⌉ = ${stepsEpoch}</code> 次（5 Epochs = ${stepsEpoch*5} 次）
+            `;
+          }
+          ['#mpP','#mpM','#mpN','#mpB'].forEach(sel => body.querySelector(sel).addEventListener('input', updateParamCalc));
+          updateParamCalc();
+          drawMlp();
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // LAB P3: Week 7 (Lloyd's K-means + Outlier + Silhouette & PCA Sign Flip)
+      // -------------------------------------------------------------------------
+      function buildLabP3(mount) {
+        const sub = state.labSubTab.P3 || 'kmeans';
+        mount.innerHTML = `
+          <section class="lab-panel">
+            <div class="lab-header">
+              <div class="lab-title-wrap">
+                <span class="lab-chip">互動實驗室</span>
+                <h3 class="lab-title">Week 7 視覺化驗證：Lloyd's 收斂手算追蹤 · 輪廓係數 · PCA 載荷變號不變性</h3>
+              </div>
+              <div class="lab-tabs">
+                <button class="lab-tab ${sub === 'kmeans' ? 'active' : ''}" data-sub="kmeans">1. K-means 逐步追蹤與離群值/輪廓係數</button>
+                <button class="lab-tab ${sub === 'pca' ? 'active' : ''}" data-sub="pca">2. PCA 正交投影與變號 ($w_1 \\to -w_1$) 不變性</button>
+              </div>
+            </div>
+            <div class="lab-body" id="p3Body"></div>
+          </section>
+        `;
+        mount.querySelectorAll('.lab-tab').forEach(b => {
+          b.addEventListener('click', () => {
+            state.labSubTab.P3 = b.dataset.sub;
+            mountInteractiveLab('P3', mount);
+          });
+        });
+        renderMathInContainer(mount.querySelector('.lab-header'));
+
+        const body = mount.querySelector('#p3Body');
+        if (sub === 'kmeans') {
+          const basePts = [
+            { x: 1.5, y: 2.0 }, { x: 2.1, y: 1.6 }, { x: 2.0, y: 2.7 }, { x: 2.8, y: 2.2 },
+            { x: 6.0, y: 5.8 }, { x: 6.6, y: 6.5 }, { x: 7.1, y: 5.5 }, { x: 6.4, y: 4.9 }
+          ];
+          let includeOutlier = false;
+          let selIdx = 3;
+          let centroids = [{ x: 1.6, y: 5.2 }, { x: 4.5, y: 5.8 }];
+          let labels = new Array(8).fill(0);
+          let phase = '尚未指派（請點選 Step 1: Assign）';
+
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box">
+                <svg id="p3KmSvg" class="viz-svg" viewBox="0 0 560 285"></svg>
+              </div>
+              <div class="ctrl-box">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <button id="kmAssign" class="btn btn-sm btn-primary">Step 1: Assign (指派最近中心)</button>
+                  <button id="kmUpdate" class="btn btn-sm">Step 2: Update (重算群均值)</button>
+                  <button id="kmReset" class="btn btn-sm">重置初始中心</button>
+                </div>
+                <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input id="kmOutlier" type="checkbox"> 加入極端離群值 Outlier (9.8, 1.0) 觀察中心拉偏
+                </label>
+                <div id="p3KmStats" class="stat-readout"></div>
+                <div class="callout-note">
+                  <strong>收斂與輪廓係數雙重陷阱：</strong>① Update 後 Inertia 下降<strong>絕不可直接停止</strong>，必再按一次 Assign 確認標籤不變！② 點擊圖上任一資料點可查看該點 $a(i)$ 與 $b(i)$（到他群<strong>所有點平均距離</strong>，絕非到 Centroid 距離！）。
+                </div>
+              </div>
+            </div>
+          `;
+          renderMathInContainer(body);
+
+          const svg = body.querySelector('#p3KmSvg');
+          const stats = body.querySelector('#p3KmStats');
+
+          function getPts() {
+            return includeOutlier ? [...basePts, { x: 9.8, y: 1.0 }] : [...basePts];
+          }
+
+          function doAssign() {
+            const pts = getPts();
+            let changed = 0;
+            pts.forEach((p, i) => {
+              const d0 = Math.hypot(p.x - centroids[0].x, p.y - centroids[0].y);
+              const d1 = Math.hypot(p.x - centroids[1].x, p.y - centroids[1].y);
+              const next = d0 <= d1 ? 0 : 1;
+              if (labels[i] !== next) changed++;
+              labels[i] = next;
+            });
+            phase = changed === 0 ? 'Assign 檢查完成：0 點變動（正式收斂！）' : `Assign 完成：有 ${changed} 個點改變群標籤`;
+            drawKm();
+          }
+
+          function doUpdate() {
+            const pts = getPts();
+            [0, 1].forEach(k => {
+              const grp = pts.filter((_, i) => labels[i] === k);
+              if (grp.length > 0) {
+                centroids[k] = {
+                  x: grp.reduce((a, p) => a + p.x, 0) / grp.length,
+                  y: grp.reduce((a, p) => a + p.y, 0) / grp.length
+                };
+              }
+            });
+            phase = 'Update 均值完成（注意：須再按 Assign 確認標籤是否變動！）';
+            drawKm();
+          }
+
+          function drawKm() {
+            const pts = getPts();
+            while (labels.length < pts.length) labels.push(1);
+            if (selIdx >= pts.length) selIdx = 0;
+
+            const sx = x => 40 + (x / 10.6) * 490;
+            const sy = y => 255 - (y / 7.5) * 225;
+
+            let inertia = 0;
+            pts.forEach((p, i) => {
+              const c = centroids[labels[i]];
+              inertia += (p.x - c.x) ** 2 + (p.y - c.y) ** 2;
+            });
+
+            // Compute exact Silhouette for selIdx using plain Euclidean distance d(i,j)
+            const myC = labels[selIdx];
+            const same = pts.map((p, j) => ({ p, j })).filter(o => labels[o.j] === myC && o.j !== selIdx);
+            const other = pts.map((p, j) => ({ p, j })).filter(o => labels[o.j] !== myC);
+            const ai = same.length > 0 ? same.reduce((acc, o) => acc + Math.hypot(pts[selIdx].x - o.p.x, pts[selIdx].y - o.p.y), 0) / same.length : 0;
+            const bi = other.length > 0 ? other.reduce((acc, o) => acc + Math.hypot(pts[selIdx].x - o.p.x, pts[selIdx].y - o.p.y), 0) / other.length : 0;
+            const si = Math.max(ai, bi) > 0 ? (bi - ai) / Math.max(ai, bi) : 0;
+
+            // Perpendicular bisector boundary
+            const mx = (centroids[0].x + centroids[1].x) / 2;
+            const my = (centroids[0].y + centroids[1].y) / 2;
+            const dx = centroids[1].x - centroids[0].x;
+            const dy = centroids[1].y - centroids[0].y;
+            const nx = -dy, ny = dx;
+
+            svg.innerHTML = `
+              <line x1="40" y1="255" x2="535" y2="255" stroke="#94a3b8"/>
+              <line x1="40" y1="20" x2="40" y2="255" stroke="#94a3b8"/>
+              <line x1="${sx(mx - nx*3)}" y1="${sy(my - ny*3)}" x2="${sx(mx + nx*3)}" y2="${sy(my + ny*3)}" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+              ${pts.map((p, i) => `
+                <line x1="${sx(p.x)}" y1="${sy(p.y)}" x2="${sx(centroids[labels[i]].x)}" y2="${sy(centroids[labels[i]].y)}" stroke="${labels[i] === 0 ? '#93c5fd' : '#5eead4'}" stroke-width="1.2"/>
+                <circle class="km-pt" data-i="${i}" cx="${sx(p.x)}" cy="${sy(p.y)}" r="${i === selIdx ? 7.5 : 5.5}" fill="${labels[i] === 0 ? '#1d4ed8' : '#0f766e'}" stroke="${i === selIdx ? '#f59e0b' : '#fff'}" stroke-width="${i === selIdx ? 3 : 1.5}" style="cursor:pointer;"/>
+              `).join('')}
+
+              ${centroids.map((c, k) => `
+                <rect x="${sx(c.x)-7}" y="${sy(c.y)-7}" width="14" height="14" rx="2" fill="${k === 0 ? '#1e3a8a' : '#115e59'}" stroke="#fff" stroke-width="2"/>
+                <text x="${sx(c.x)+10}" y="${sy(c.y)+4}" font-size="11.5" font-weight="700" fill="${k === 0 ? '#1e3a8a' : '#115e59'}">μ_${k} (${c.x.toFixed(1)}, ${c.y.toFixed(1)})</text>
+              `).join('')}
+            `;
+
+            svg.querySelectorAll('.km-pt').forEach(el => {
+              el.addEventListener('click', () => {
+                selIdx = parseInt(el.dataset.i, 10);
+                drawKm();
+              });
+            });
+
+            stats.innerHTML = `
+              <div>狀態：<strong>${phase}</strong></div>
+              <div style="margin-top:4px;">組內平方和 Inertia $J$ = <code>${inertia.toFixed(2)}</code></div>
+              <div style="margin-top:4px;">點 #${selIdx + 1} 輪廓係數（未平方歐氏距離）：<code>a(i)=${ai.toFixed(2)}, b(i)=${bi.toFixed(2)} ➔ s(i)=${si.toFixed(3)}</code></div>
+            `;
+            renderMathInContainer(stats);
+          }
+
+          body.querySelector('#kmAssign').addEventListener('click', doAssign);
+          body.querySelector('#kmUpdate').addEventListener('click', doUpdate);
+          body.querySelector('#kmReset').addEventListener('click', () => {
+            centroids = [{ x: 1.6, y: 5.2 }, { x: 4.5, y: 5.8 }];
+            labels = new Array(getPts().length).fill(0);
+            phase = '已重置初始中心';
+            drawKm();
+          });
+          body.querySelector('#kmOutlier').addEventListener('change', (e) => {
+            includeOutlier = e.target.checked;
+            doAssign();
+          });
+          doAssign();
+        } else {
+          // PCA Orthogonal Projection + Sign Ambiguity Flip w1 -> -w1
+          const rawPts = [
+            [1.2, 1.5], [2.0, 2.6], [2.8, 2.2], [3.6, 3.5],
+            [4.5, 3.8], [5.2, 5.1], [6.1, 4.9], [7.0, 6.2]
+          ];
+          const mx = rawPts.reduce((a, p) => a + p[0], 0) / rawPts.length;
+          const my = rawPts.reduce((a, p) => a + p[1], 0) / rawPts.length;
+          const xc = rawPts.map(p => [p[0] - mx, p[1] - my]);
+
+          // Exact 2x2 covariance eigenvector for PC1
+          let sxx = 0, syy = 0, sxy = 0;
+          xc.forEach(([u, v]) => { sxx += u * u; syy += v * v; sxy += u * v; });
+          const theta0 = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+          let signFlip = 1;
+
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box">
+                <svg id="p3PcaSvg" class="viz-svg" viewBox="0 0 560 285"></svg>
+              </div>
+              <div class="ctrl-box">
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>軸方向旋轉角（預設為最佳 PC1）</span><span id="p3AngVal" class="ctrl-val">0°</span></div>
+                  <input id="p3Ang" type="range" min="-60" max="60" step="1" value="0">
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button id="pcaFlipBtn" class="btn btn-sm btn-primary">切換載荷正負號 $w_1 \\to -w_1$</button>
+                  <button id="pcaOptBtn" class="btn btn-sm">回到最佳 PC1</button>
+                </div>
+                <div id="p3PcaStats" class="stat-readout"></div>
+                <div class="callout-ok">
+                  <strong>必考正負號任意性與畢氏分解：</strong>點擊「切換 $w_1 \\to -w_1$」觀察：所有分數 $z_i$ 同步變號，但圖上<strong>綠點重建座標 $\\hat{x}_i = \\bar{x} + z_i w_1$、解釋變異率與殘差平方和 100% 完全不變！</strong>
+                </div>
+              </div>
+            </div>
+          `;
+          renderMathInContainer(body);
+
+          const angIn = body.querySelector('#p3Ang');
+          const svg = body.querySelector('#p3PcaSvg');
+          const stats = body.querySelector('#p3PcaStats');
+
+          function drawPca() {
+            const deg = parseFloat(angIn.value);
+            body.querySelector('#p3AngVal').textContent = `${deg >= 0 ? '+' : ''}${deg}°`;
+            const ang = theta0 + (deg * Math.PI) / 180;
+            const wx = signFlip * Math.cos(ang);
+            const wy = signFlip * Math.sin(ang);
+
+            const totalSq = xc.reduce((a, [u, v]) => a + u * u + v * v, 0);
+            let projSq = 0, errSq = 0;
+            const projs = xc.map(([u, v]) => {
+              const z = u * wx + v * wy;
+              const rx = mx + z * wx;
+              const ry = my + z * wy;
+              projSq += z * z;
+              errSq += (u - z * wx) ** 2 + (v - z * wy) ** 2;
+              return { z, rx, ry };
+            });
+            const evr = projSq / totalSq;
+
+            const sx = x => 55 + (x / 8.5) * 450;
+            const sy = y => 255 - (y / 7.2) * 225;
+
+            svg.innerHTML = `
+              <line x1="55" y1="255" x2="520" y2="255" stroke="#94a3b8"/>
+              <line x1="55" y1="20" x2="55" y2="255" stroke="#94a3b8"/>
+              <line x1="${sx(mx - wx*4.5)}" y1="${sy(my - wy*4.5)}" x2="${sx(mx + wx*4.5)}" y2="${sy(my + wy*4.5)}" stroke="#1d4ed8" stroke-width="2"/>
+
+              <!-- Arrow for w1 direction -->
+              <line x1="${sx(mx)}" y1="${sy(my)}" x2="${sx(mx + wx*1.6)}" y2="${sy(my + wy*1.6)}" stroke="#dc2626" stroke-width="3"/>
+              <circle cx="${sx(mx)}" cy="${sy(my)}" r="5" fill="#dc2626"/>
+              <text x="${sx(mx + wx*1.7)}" y="${sy(my + wy*1.7) - 6}" font-size="12" font-weight="700" fill="#dc2626">${signFlip === 1 ? '+w₁' : '-w₁'}</text>
+
+              ${rawPts.map((p, i) => `
+                <line x1="${sx(p[0])}" y1="${sy(p[1])}" x2="${sx(projs[i].rx)}" y2="${sy(projs[i].ry)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <circle cx="${sx(projs[i].rx)}" cy="${sy(projs[i].ry)}" r="4.5" fill="#0f766e"/>
+                <circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="5" fill="#0f172a"/>
+              `).join('')}
+            `;
+
+            stats.innerHTML = `
+              <div>載荷向量：<code>w₁ = (${wx.toFixed(3)}, ${wy.toFixed(3)})</code>（單位長度 ‖w₁‖₂=1）</div>
+              <div style="margin-top:4px;">第 1 點分數：<code>z₁ = ${projs[0].z.toFixed(3)}</code> ➔ 重建座標：<code>x̂₁ = (${projs[0].rx.toFixed(2)}, ${projs[0].ry.toFixed(2)})</code></div>
+              <div style="margin-top:4px;">畢氏分解：<code>‖X_c‖² (${totalSq.toFixed(2)}) = ‖Z‖² (${projSq.toFixed(2)}) + ‖X - X̂‖² (${errSq.toFixed(2)})</code></div>
+              <div style="margin-top:4px;">該軸解釋變異率：<code>${(evr * 100).toFixed(2)}%</code>（8 筆觀測做 1-comp PCA 分數表為 <code>8×1</code>，絕非剩 1 筆！）</div>
+            `;
+          }
+
+          angIn.addEventListener('input', drawPca);
+          body.querySelector('#pcaFlipBtn').addEventListener('click', () => {
+            signFlip *= -1;
+            drawPca();
+          });
+          body.querySelector('#pcaOptBtn').addEventListener('click', () => {
+            angIn.value = 0;
+            drawPca();
+          });
+          drawPca();
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // LAB P4: Week 8 (Bimodal KDE, 1/h Area=1 Trap, Gap Anomaly 50°C & Threshold)
+      // -------------------------------------------------------------------------
+      function buildLabP4(mount) {
+        const refTemps = [38.8, 39.5, 40.0, 40.3, 41.1, 58.9, 59.6, 60.1, 60.5, 61.2];
+        mount.innerHTML = `
+          <section class="lab-panel">
+            <div class="lab-header">
+              <div class="lab-title-wrap">
+                <span class="lab-chip">互動實驗室</span>
+                <h3 class="lab-title">Week 8 視覺化驗證：雙模態馬達溫度 ($40^\\circ\\text{C} / 60^\\circ\\text{C}$) KDE · $1/h$ 面積鐵律 · 空隙異常 ($50^\\circ\\text{C}$)</h3>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-grid">
+                <div class="viz-box">
+                  <svg id="p4KdeSvg" class="viz-svg" viewBox="0 0 560 290"></svg>
+                </div>
+                <div class="ctrl-box">
+                  <div class="ctrl-row">
+                    <div class="ctrl-label"><span>KDE 頻寬 Bandwidth $h$</span><span id="p4HVal" class="ctrl-val">1.80</span></div>
+                    <input id="p4H" type="range" min="0.25" max="7.5" step="0.05" value="1.80">
+                  </div>
+                  <div class="ctrl-row">
+                    <div class="ctrl-label"><span>測試查詢溫度 $x$ ($^\\circ\\text{C}$)</span><span id="p4XVal" class="ctrl-val">50.0</span></div>
+                    <input id="p4X" type="range" min="28" max="82" step="0.5" value="50.0">
+                  </div>
+                  <div class="ctrl-row">
+                    <div class="ctrl-label"><span>異常閾值 $\\tau$（嚴格不等式 $s(x) &gt; \\tau$）</span><span id="p4TauVal" class="ctrl-val">4.20</span></div>
+                    <input id="p4Tau" type="range" min="1.5" max="8.0" step="0.1" value="4.20">
+                  </div>
+                  <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input id="p4ShowMle" type="checkbox" checked> 疊加顯示「單一高斯 MLE 誤設曲線」（填滿 $50^\\circ\\text{C}$ 谷底！）
+                  </label>
+                  <div id="p4Stats" class="stat-readout"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        renderMathInContainer(mount);
+
+        const hIn = mount.querySelector('#p4H');
+        const xIn = mount.querySelector('#p4X');
+        const tauIn = mount.querySelector('#p4Tau');
+        const mleChk = mount.querySelector('#p4ShowMle');
+        const svg = mount.querySelector('#p4KdeSvg');
+        const stats = mount.querySelector('#p4Stats');
+
+        const muMle = refTemps.reduce((a, b) => a + b, 0) / refTemps.length;
+        const varMle = refTemps.reduce((a, b) => a + (b - muMle) ** 2, 0) / refTemps.length;
+        const sdMle = Math.sqrt(varMle);
+
+        function kdeAt(x, h) {
+          const inv = 1 / (refTemps.length * h * Math.sqrt(2 * Math.PI));
+          let s = 0;
+          for (const xi of refTemps) {
+            const u = (x - xi) / h;
+            s += Math.exp(-0.5 * u * u);
+          }
+          return inv * s;
+        }
+
+        function drawKde() {
+          const h = parseFloat(hIn.value);
+          const xq = parseFloat(xIn.value);
+          const tau = parseFloat(tauIn.value);
+          mount.querySelector('#p4HVal').textContent = h.toFixed(2);
+          mount.querySelector('#p4XVal').textContent = xq.toFixed(1) + '°C';
+          mount.querySelector('#p4TauVal').textContent = tau.toFixed(2);
+
+          // Sample curve across [25, 85]
+          const xs = [];
+          let maxF = 0.12;
+          for (let i = 0; i <= 180; i++) {
+            const xv = 25 + (60 * i) / 180;
+            const fv = kdeAt(xv, h);
+            if (fv > maxF) maxF = fv;
+            xs.push({ xv, fv });
+          }
+
+          const sx = x => 48 + ((x - 25) / 60) * 485;
+          const sy = f => 250 - (f / (maxF * 1.12)) * 215;
+
+          const kdePath = xs.map((o, i) => `${i === 0 ? 'M' : 'L'}${sx(o.xv).toFixed(1)},${sy(o.fv).toFixed(1)}`).join(' ');
+          const mlePath = xs.map((o, i) => {
+            const fm = (1 / (sdMle * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * ((o.xv - muMle) / sdMle) ** 2);
+            return `${i === 0 ? 'M' : 'L'}${sx(o.xv).toFixed(1)},${sy(fm).toFixed(1)}`;
+          }).join(' ');
+
+          const fCut = Math.exp(-tau);
+          const fq = kdeAt(xq, h);
+          const sq = -Math.log(Math.max(fq, 1e-300));
+          const flagged = sq > tau; // STRICT inequality s(x) > tau
+
+          svg.innerHTML = `
+            <line x1="48" y1="250" x2="533" y2="250" stroke="#94a3b8"/>
+            <line x1="48" y1="25" x2="48" y2="250" stroke="#94a3b8"/>
+            ${fCut <= maxF * 1.12 ? `
+              <line x1="48" y1="${sy(fCut)}" x2="533" y2="${sy(fCut)}" stroke="#dc2626" stroke-dasharray="4 3"/>
+              <text x="54" y="${sy(fCut) - 4}" font-size="10.5" fill="#dc2626">警報密度門檻 e^(-τ) = ${fCut.toFixed(4)}</text>
+            ` : ''}
+
+            ${mleChk.checked ? `<path d="${mlePath}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
+            <path d="${kdePath}" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+
+            ${refTemps.map(t => `<line x1="${sx(t)}" y1="244" x2="${sx(t)}" y2="254" stroke="#0f172a" stroke-width="2"/>`).join('')}
+
+            <line x1="${sx(xq)}" y1="25" x2="${sx(xq)}" y2="250" stroke="${flagged ? '#dc2626' : '#0f766e'}" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <circle cx="${sx(xq)}" cy="${sy(fq)}" r="6" fill="${flagged ? '#dc2626' : '#0f766e'}" stroke="#fff" stroke-width="2"/>
+            <text x="225" y="276" font-size="11.5" fill="#475569">馬達溫度 x (°C) — 正常態位於 40°C 怠速與 60°C 負載</text>
+          `;
+
+          stats.innerHTML = `
+            <div>密度估計：<code>f̂(${xq.toFixed(1)}) = ${fq.toExponential(3)} (°C)⁻¹</code> ${fq > 1 ? '<span class="inline-badge-calc">密度高度 &gt; 1 完全合法！</span>' : ''}</div>
+            <div style="margin-top:4px;">異常分數：<code>s(x) = -ln f̂(x) = ${sq.toFixed(3)}</code> ${sq < 0 ? '（f̂ &gt; 1 故 s &lt; 0 合法！）' : ''}</div>
+            <div style="margin-top:4px;">警報判定 <code>s(x) &gt; τ (${tau.toFixed(2)})</code>：<strong style="color:${flagged ? 'var(--trap-ink)' : 'var(--accent)'};">${flagged ? 'Flag = Yes (觸發異常警報！)' : 'Flag = No (正常 / 未超標)'}</strong></div>
+            <div style="margin-top:4px;font-size:12px;color:var(--muted);">若漏除以 h，總積分面積會變成 h = ${h.toFixed(2)} ≠ 1！且 s(x) 絕非故障機率 P(A=1|X=x)。</div>
+          `;
+        }
+
+        [hIn, xIn, tauIn, mleChk].forEach(el => el.addEventListener('input', drawKde));
+        drawKde();
+      }
+
+      // -------------------------------------------------------------------------
+      // LAB P5: Week 9 (2D Sliding Conv Hand-Calc, Pooling Order Trap & CNN Shape)
+      // -------------------------------------------------------------------------
+      function buildLabP5(mount) {
+        let winIdx = 0;
+        let bias = 0;
+        mount.innerHTML = `
+          <section class="lab-panel">
+            <div class="lab-header">
+              <div class="lab-title-wrap">
+                <span class="lab-chip">互動實驗室</span>
+                <h3 class="lab-title">Week 9 視覺化驗證：2D 滑動卷積手算例 · 池化順序陷阱 · <code>Conv2d</code> 空間維度與參數計算機</h3>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-grid">
+                <div class="viz-box" style="display:flex;flex-direction:column;gap:14px;">
+                  <div style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                      <strong style="font-size:13.5px;">考卷手算例：輸入 $X$ ($2\\times 3$) $*$ 濾波器 $K$ ($2\\times 2$, 不翻轉！) $+ b$</strong>
+                      <div style="display:flex;gap:6px;">
+                        <button class="btn btn-sm btn-primary w-step" data-w="0">① 左視窗 (col 0..1)</button>
+                        <button class="btn btn-sm w-step" data-w="1">② 右視窗 (col 1..2)</button>
+                      </div>
+                    </div>
+                    <div id="p5ConvTables" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;"></div>
+                    <div id="p5ConvFormula" style="margin-top:10px;font-size:13px;" class="stat-readout"></div>
+                  </div>
+
+                  <div style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px;">
+                    <strong style="font-size:13.5px;">致命陷阱驗證：直接 Global Avg Pool vs 先 $2\\times 2$ MaxPool 再 Global Avg</strong>
+                    <div id="p5PoolTrap" style="margin-top:8px;font-size:13px;"></div>
+                  </div>
+                </div>
+
+                <div class="ctrl-box">
+                  <div class="ctrl-row">
+                    <div class="ctrl-label"><span>濾波器 Bias $b$</span><span id="p5BVal" class="ctrl-val">0</span></div>
+                    <input id="p5Bias" type="range" min="-3" max="3" step="1" value="0">
+                  </div>
+                  <div class="stat-readout">
+                    <strong><code>nn.Conv2d</code> 輸出形狀與參數量秒殺計算機：</strong>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;font-size:12px;">
+                      <label>N=<input id="cN" type="number" value="5" min="1" style="width:48px;"></label>
+                      <label>C_in=<input id="cCin" type="number" value="1" min="1" style="width:48px;"></label>
+                      <label>C_out=<input id="cCout" type="number" value="6" min="1" style="width:48px;"></label>
+                      <label>H=W=<input id="cH" type="number" value="12" min="1" style="width:48px;"></label>
+                      <label>k=<input id="cK" type="number" value="3" min="1" style="width:48px;"></label>
+                      <label>S=<input id="cS" type="number" value="1" min="1" style="width:48px;"></label>
+                      <label>P=<input id="cP" type="number" value="1" min="0" style="width:48px;"></label>
+                    </div>
+                    <div id="p5ShapeOut" style="margin-top:8px;font-size:12.5px;"></div>
+                  </div>
+                  <div class="callout-note">
+                    <strong>必考防呆：</strong>改變 Batch <code>N</code> 或影像高寬 <code>H, W</code> <strong>完全不改變</strong>卷積層可訓練參數量；且 <code>ReLU</code>、<code>MaxPool</code>、<code>AvgPool</code>、<code>Flatten</code> 參數量皆為 <strong>0</strong>！
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        renderMathInContainer(mount);
+
+        const X = [[1, 2, 5], [1, 3, 4]];
+        const K = [[-1, 1], [-1, 1]];
+
+        function renderConv() {
+          bias = parseInt(mount.querySelector('#p5Bias').value, 10);
+          mount.querySelector('#p5BVal').textContent = bias;
+
+          const z0 = bias + K[0][0]*X[0][0] + K[0][1]*X[0][1] + K[1][0]*X[1][0] + K[1][1]*X[1][1];
+          const z1 = bias + K[0][0]*X[0][1] + K[0][1]*X[0][2] + K[1][0]*X[1][1] + K[1][1]*X[1][2];
+          const outs = [z0, z1];
+          const maxP = Math.max(z0, z1);
+          const avgP = (z0 + z1) / 2;
+
+          mount.querySelector('#p5ConvTables').innerHTML = `
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">輸入 X (2×3)</div>
+              <table class="mini-table" style="width:auto;">
+                ${X.map(row => `<tr>${row.map((v, c) => `<td class="${(c === winIdx || c === winIdx + 1) ? 'cell-active' : ''}" style="width:34px;">${v}</td>`).join('')}</tr>`).join('')}
+              </table>
+            </div>
+            <div style="font-weight:700;font-size:16px;">*</div>
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">Filter K (2×2)</div>
+              <table class="mini-table" style="width:auto;">
+                ${K.map(row => `<tr>${row.map(v => `<td style="width:34px;">${v}</td>`).join('')}</tr>`).join('')}
+              </table>
+            </div>
+            <div style="font-weight:700;font-size:14px;">+ (${bias}) =</div>
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">特徵圖 Z (1×2)</div>
+              <table class="mini-table" style="width:auto;">
+                <tr>
+                  <td class="${winIdx === 0 ? 'cell-ok' : ''}" style="width:40px;">${z0}</td>
+                  <td class="${winIdx === 1 ? 'cell-ok' : ''}" style="width:40px;">${z1}</td>
+                </tr>
+              </table>
+            </div>
+          `;
+
+          const c = winIdx;
+          mount.querySelector('#p5ConvFormula').innerHTML = `
+            <div>視窗 #${c + 1} 逐項乘加：<code>(${bias}) + (-1)(${X[0][c]}) + (1)(${X[0][c+1]}) + (-1)(${X[1][c]}) + (1)(${X[1][c+1]}) = <strong>${outs[c]}</strong></code></div>
+            <div style="margin-top:4px;">接續 <code>1×2</code> 池化手算：<strong>MaxPool</strong> = <code>max(${z0}, ${z1}) = ${maxP}</code> · <strong>AvgPool</strong> = <code>(${z0}+${z1})/2 = ${avgP.toFixed(1)}</code></div>
+          `;
+
+          // 4x4 pooling order comparison
+          const grid4 = [
+            [0, 8, 1, 10],
+            [1, 2, 0,  2],
+            [0, 6, 2, 12],
+            [0, 1, 1,  2]
+          ];
+          const directGap = grid4.flat().reduce((a, b) => a + b, 0) / 16; // 48/16 = 3.0
+          const mp2 = [8, 10, 6, 12];
+          const maxThenGap = mp2.reduce((a, b) => a + b, 0) / 4; // 36/4 = 9.0
+          mount.querySelector('#p5PoolTrap').innerHTML = `
+            對 4×4 特徵圖（4 個 2×2 區塊局部最大值為 <code>[8, 10, 6, 12]</code>，其餘小響應總和為 12）：<br>
+            • 直接做 <strong>Global Avg Pool</strong>：16 格等權平均 = <code>48 / 16 = <strong>${directGap.toFixed(1)}</strong></code><br>
+            • 先做 <strong>2×2 MaxPool 再 Global Avg</strong>：丟棄小值只平均局部最大 = <code>(8+10+6+12) / 4 = <strong>${maxThenGap.toFixed(1)}</strong></code>（顯著變大且完全不同！）
+          `;
+        }
+
+        function renderShapeCalc() {
+          const N = Math.max(1, parseInt(mount.querySelector('#cN').value, 10) || 1);
+          const Cin = Math.max(1, parseInt(mount.querySelector('#cCin').value, 10) || 1);
+          const Cout = Math.max(1, parseInt(mount.querySelector('#cCout').value, 10) || 1);
+          const H = Math.max(1, parseInt(mount.querySelector('#cH').value, 10) || 1);
+          const k = Math.max(1, parseInt(mount.querySelector('#cK').value, 10) || 1);
+          const S = Math.max(1, parseInt(mount.querySelector('#cS').value, 10) || 1);
+          const P = Math.max(0, parseInt(mount.querySelector('#cP').value, 10) || 0);
+          const Hout = Math.floor((H + 2 * P - k) / S) + 1;
+          const convParams = (Cin * k * k + 1) * Cout;
+          const denseParams = (Cin * H * H + 1) * Cout;
+          mount.querySelector('#p5ShapeOut').innerHTML = Hout > 0 ? `
+            <div>輸入 <code>(${N}, ${Cin}, ${H}, ${H})</code> ➔ 輸出 <code>(${N}, ${Cout}, ${Hout}, ${Hout})</code></div>
+            <div style="margin-top:3px;">空間公式：<code>⌊(${H} + 2×${P} - ${k})/${S}⌋ + 1 = ${Hout}</code></div>
+            <div style="margin-top:3px;">卷積參數量：<code>(${Cin}×${k}×${k} + 1)×${Cout} = <strong>${convParams}</strong></code>（對比全連接同單元數需 ${denseParams}）</div>
+          ` : `<div style="color:var(--trap-ink);">視窗 k=${k} 大於補零後尺寸 ${H + 2*P}！</div>`;
+        }
+
+        mount.querySelectorAll('.w-step').forEach(btn => {
+          btn.addEventListener('click', () => {
+            mount.querySelectorAll('.w-step').forEach(b => b.classList.remove('btn-primary'));
+            btn.classList.add('btn-primary');
+            winIdx = parseInt(btn.dataset.w, 10);
+            renderConv();
+          });
+        });
+        mount.querySelector('#p5Bias').addEventListener('input', renderConv);
+        ['#cN','#cCin','#cCout','#cH','#cK','#cS','#cP'].forEach(sel => mount.querySelector(sel).addEventListener('input', renderShapeCalc));
+        renderConv();
+        renderShapeCalc();
+      }
+
+      // -------------------------------------------------------------------------
+      // LAB P6: Week 10 (Directed Graph Receiver-Row / Sender-Col A -> M & GNN)
+      // -------------------------------------------------------------------------
+      function buildLabP6(mount) {
+        // 4 nodes A(0), B(1), C(2), D(3) matching exact cheat-sheet 1-line example!
+        // A->B, A->C, A->D, B->C with x_A=6, x_B=4, x_C=1, x_D=2
+        const nodeNames = ['A (0)', 'B (1)', 'C (2)', 'D (3)'];
+        const nodePos = [
+          { x: 110, y: 85 },
+          { x: 310, y: 55 },
+          { x: 390, y: 195 },
+          { x: 145, y: 225 }
+        ];
+        // A[receiver i][sender j] = 1 iff j -> i
+        let A = [
+          [0, 0, 0, 0], // into A
+          [1, 0, 0, 0], // into B: A->B
+          [1, 1, 0, 0], // into C: A->C, B->C
+          [1, 0, 0, 0]  // into D: A->D
+        ];
+        const xFeat = [6, 4, 1, 2];
+        let permuteMode = false;
+
+        mount.innerHTML = `
+          <section class="lab-panel">
+            <div class="lab-header">
+              <div class="lab-title-wrap">
+                <span class="lab-chip">互動實驗室</span>
+                <h3 class="lab-title">Week 10 視覺化驗證：鄰接矩陣 SOP（橫列 Receiver $i$ / 直行 Sender $j$）· 訊息平分 $M_{ij}=A_{ij}/d_j$ · 置換等變性</h3>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-grid">
+                <div class="viz-box">
+                  <svg id="p6GraphSvg" class="viz-svg" viewBox="0 0 520 270"></svg>
+                </div>
+                <div class="ctrl-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <strong style="font-size:12.5px;">點擊下方矩陣格子可切換有向邊 $j \\to i$：</strong>
+                    <button id="p6PermBtn" class="btn btn-sm">切換節點重編號 $P$ (A↔C)</button>
+                  </div>
+                  <div id="p6Matrices" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+                  <div id="p6MsgReadout" class="stat-readout"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        renderMathInContainer(mount);
+
+        const svg = mount.querySelector('#p6GraphSvg');
+        const matBox = mount.querySelector('#p6Matrices');
+        const msgBox = mount.querySelector('#p6MsgReadout');
+        const permBtn = mount.querySelector('#p6PermBtn');
+
+        function renderGraphLab() {
+          // Permutation order: either [0,1,2,3] or swapped [2,1,0,3] (new 0 <- old 2)
+          const ord = permuteMode ? [2, 1, 0, 3] : [0, 1, 2, 3];
+          const curA = ord.map(r => ord.map(c => A[r][c]));
+          const curX = ord.map(idx => xFeat[idx]);
+          const curNames = ord.map(idx => nodeNames[idx]);
+
+          // Out-degree d_j = column sum of column j!
+          const dj = [0, 1, 2, 3].map(j => curA.reduce((s, row) => s + row[j], 0));
+          const M = curA.map(row => row.map((v, j) => (dj[j] > 0 ? v / dj[j] : 0)));
+
+          // Aggregate m_i = sum_j M_ij * x_j, update h_i = max(0, 2*x_i + m_i)
+          const mAgg = [0, 1, 2, 3].map(i => [0, 1, 2, 3].reduce((s, j) => s + M[i][j] * curX[j], 0));
+          const hOut = [0, 1, 2, 3].map(i => Math.max(0, 2 * curX[i] + mAgg[i]));
+
+          // edge_index [src; dst]
+          const srcs = [], dsts = [];
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 4; j++) {
+              if (curA[i][j] === 1) { srcs.push(j); dsts.push(i); }
+            }
+          }
+
+          // Draw SVG arrows
+          let edgesSvg = `
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="23" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+              </marker>
+            </defs>
+          `;
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 4; j++) {
+              if (curA[i][j] === 1) {
+                const pSrc = nodePos[j], pDst = nodePos[i];
+                const mx = (pSrc.x + pDst.x) / 2, my = (pSrc.y + pDst.y) / 2;
+                const msgVal = (M[i][j] * curX[j]).toFixed(2).replace(/\.00$/, '');
+                edgesSvg += `
+                  <line x1="${pSrc.x}" y1="${pSrc.y}" x2="${pDst.x}" y2="${pDst.y}" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr)"/>
+                  <rect x="${mx - 20}" y="${my - 10}" width="40" height="17" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+                  <text x="${mx}" y="${my + 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">${msgVal}</text>
+                `;
+              }
+            }
+          }
+
+          const nodesSvg = [0, 1, 2, 3].map(idx => {
+            const p = nodePos[idx];
+            return `
+              <circle cx="${p.x}" cy="${p.y}" r="24" fill="#fff" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="${p.x}" y="${p.y - 3}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${curNames[idx]}</text>
+              <text x="${p.x}" y="${p.y + 12}" text-anchor="middle" font-size="10.5" fill="#0f766e" font-weight="700">x=${curX[idx]} → h=${hOut[idx].toFixed(1).replace(/\.0$/,'')}</text>
+            `;
+          }).join('');
+
+          svg.innerHTML = edgesSvg + nodesSvg;
+
+          matBox.innerHTML = `
+            <div>
+              <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">鄰接矩陣 A（列 i=收, 行 j=發）</div>
+              <table class="mini-table">
+                <tr><th>i \\ j</th>${[0,1,2,3].map(j => `<th>${curNames[j][0]}</th>`).join('')}</tr>
+                ${curA.map((row, i) => `
+                  <tr>
+                    <th>${curNames[i][0]}</th>
+                    ${row.map((v, j) => `<td class="a-toggle ${v ? 'cell-active' : ''}" data-i="${ord[i]}" data-j="${ord[j]}" style="cursor:${i===j?'not-allowed':'pointer'};">${v}</td>`).join('')}
+                  </tr>
+                `).join('')}
+                <tr><th>d_j</th>${dj.map(d => `<td style="background:#fef3c7;font-weight:700;">${d}</td>`).join('')}</tr>
+              </table>
+            </div>
+            <div>
+              <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">權重 M_{ij} = A_{ij} / d_j（除以直行和！）</div>
+              <table class="mini-table">
+                <tr><th>i \\ j</th>${[0,1,2,3].map(j => `<th>${curNames[j][0]}</th>`).join('')}</tr>
+                ${M.map((row, i) => `
+                  <tr>
+                    <th>${curNames[i][0]}</th>
+                    ${row.map(v => `<td class="${v > 0 ? 'cell-ok' : ''}">${v === 0 ? '0' : v.toFixed(2).replace(/\.00$/,'')}</td>`).join('')}
+                  </tr>
+                `).join('')}
+                <tr><th>∑行</th>${dj.map(d => `<td style="font-size:11px;color:var(--muted);">${d > 0 ? '1.0' : '0'}</td>`).join('')}</tr>
+              </table>
+            </div>
+          `;
+
+          matBox.querySelectorAll('.a-toggle').forEach(td => {
+            td.addEventListener('click', () => {
+              const oi = parseInt(td.dataset.i, 10);
+              const oj = parseInt(td.dataset.j, 10);
+              if (oi === oj) return;
+              A[oi][oj] = A[oi][oj] ? 0 : 1;
+              renderGraphLab();
+            });
+          });
+
+          const cPos = ord.indexOf(2); // node C position
+          msgBox.innerHTML = `
+            <div><code>edge_index</code> (第 0 列 src $j$，第 1 列 dst $i$)：<code>[[${srcs.join(', ')}], [${dsts.join(', ')}]]</code></div>
+            <div style="margin-top:4px;">節點 C 更新手算：聚合訊息 <code>m_C = ${mAgg[cPos].toFixed(2)}</code>，<code>h_C = max(0, 2x_C + m_C) = max(0, 2(${curX[cPos]}) + ${mAgg[cPos].toFixed(2)}) = <strong>${hOut[cPos].toFixed(2)}</strong></code></div>
+            <div style="margin-top:4px;font-size:12px;color:var(--muted);">置換等變性驗證：切換 A↔C 重編號時，$A'=PAP^T, M'=PMP^T$，節點 C 的輸出 $h_C$ 始終跟著節點 C 移動 ($Z'=PZ$)！</div>
+          `;
+          renderMathInContainer(msgBox);
+        }
+
+        permBtn.addEventListener('click', () => {
+          permuteMode = !permuteMode;
+          permBtn.classList.toggle('btn-primary', permuteMode);
+          renderGraphLab();
+        });
+        renderGraphLab();
+      }
+
+      // -------------------------------------------------------------------------
+      // LAB P7: Week 11 (Chronological Window Split Trap, Baselines & RNN Shapes)
+      // -------------------------------------------------------------------------
+      function buildLabP7(mount) {
+        // Hours 08:00 .. 20:00 (13 hours), validation starts at 16:00!
+        const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+        const vals  = [2.1, 2.5, 3.2, 3.8, 4.1, 3.9, 3.4, 3.0, 2.7, 2.9, 3.6, 4.2, 3.9];
+        const prevDaySameHour = [2.0, 2.4, 3.0, 3.7, 4.0, 3.8, 3.3, 2.9, 2.6, 2.8, 3.5, 4.0, 3.8];
+        const valStartHour = 16;
+
+        mount.innerHTML = `
+          <section class="lab-panel">
+            <div class="lab-header">
+              <div class="lab-title-wrap">
+                <span class="lab-chip">互動實驗室</span>
+                <h3 class="lab-title">Week 11 視覺化驗證：預測原點與跨邊界視窗丟棄防呆 · 三大基線對比 · Direct RNN 形狀追蹤</h3>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-grid">
+                <div class="viz-box">
+                  <svg id="p7TsSvg" class="viz-svg" viewBox="0 0 560 280"></svg>
+                </div>
+                <div class="ctrl-box">
+                  <div class="ctrl-row">
+                    <div class="ctrl-label"><span>預測原點 Forecast Origin $t$（輸入 $L=3$, 預測 $K=3$）</span><span id="p7OrigVal" class="ctrl-val">14:00</span></div>
+                    <input id="p7Orig" type="range" min="10" max="17" step="1" value="14">
+                  </div>
+                  <div id="p7SplitStatus" class="stat-readout"></div>
+                  <div class="stat-readout">
+                    <strong>Direct Multi-output <code>ForecastRNN</code> 形狀秒殺器：</strong>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;font-size:12px;">
+                      <label>B=<input id="rB" type="number" value="4" min="1" style="width:42px;"></label>
+                      <label>L=<input id="rL" type="number" value="6" min="1" style="width:42px;"></label>
+                      <label>p=<input id="rP" type="number" value="1" min="1" style="width:42px;"></label>
+                      <label>H=<input id="rH" type="number" value="8" min="1" style="width:42px;"></label>
+                    </div>
+                    <div id="p7RnnOut" style="margin-top:6px;font-size:12.5px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+        renderMathInContainer(mount);
+
+        const origIn = mount.querySelector('#p7Orig');
+        const svg = mount.querySelector('#p7TsSvg');
+        const statusBox = mount.querySelector('#p7SplitStatus');
+
+        const trainMean = vals.filter((_, i) => hours[i] < valStartHour).reduce((a, b) => a + b, 0) / 8;
+
+        function drawTs() {
+          const origH = parseInt(origIn.value, 10);
+          mount.querySelector('#p7OrigVal').textContent = `${origH}:00`;
+
+          const inHours = [origH - 2, origH - 1, origH];
+          const tgtHours = [origH + 1, origH + 2, origH + 3];
+
+          const allTrain = tgtHours.every(h => h < valStartHour);
+          const allVal = tgtHours.every(h => h >= valStartHour) && inHours.every(h => h >= 8);
+          // Notice: in chronological split, validation window CAN use historical lags before 16:00 as input, as long as ALL target horizons fall inside Validation (>= 16:00)! Cross-boundary means targets straddle <16:00 and >=16:00!
+          const crossBoundary = !allTrain && !allVal;
+
+          const sx = h => 42 + ((h - 8) / 12) * 485;
+          const sy = v => 235 - ((v - 1.5) / 3.2) * 185;
+
+          const splitX = sx(valStartHour - 0.5);
+          const origIdx = hours.indexOf(origH);
+          const naiveVal = vals[origIdx];
+
+          svg.innerHTML = `
+            <rect x="42" y="25" width="${splitX - 42}" height="210" fill="#f8fafc"/>
+            <rect x="${splitX}" y="25" width="${527 - splitX}" height="210" fill="#f0fdf4"/>
+            <line x1="${splitX}" y1="25" x2="${splitX}" y2="242" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="52" y="42" font-size="11.5" font-weight="700" fill="#475569">Train 區 (&lt; 16:00)</text>
+            <text x="${splitX + 8}" y="42" font-size="11.5" font-weight="700" fill="#0f766e">Validation 區 (≥ 16:00)</text>
+
+            <!-- Highlight input window & target window -->
+            <rect x="${sx(inHours[0]) - 14}" y="52" width="${sx(inHours[2]) - sx(inHours[0]) + 28}" height="178" rx="6" fill="#dbeafe" opacity="0.55" stroke="#3b82f6"/>
+            <rect x="${sx(tgtHours[0]) - 14}" y="52" width="${sx(tgtHours[2]) - sx(tgtHours[0]) + 28}" height="178" rx="6" fill="${crossBoundary ? '#ffe4e6' : '#fef3c7'}" opacity="0.7" stroke="${crossBoundary ? '#e11d48' : '#d97706'}"/>
+
+            <line x1="42" y1="235" x2="527" y2="235" stroke="#94a3b8"/>
+            <polyline fill="none" stroke="#0f172a" stroke-width="2.4" points="${hours.map((h, i) => `${sx(h)},${sy(vals[i])}`).join(' ')}"/>
+
+            <!-- Baselines on target horizon -->
+            <line x1="${sx(tgtHours[0])}" y1="${sy(trainMean)}" x2="${sx(tgtHours[2])}" y2="${sy(trainMean)}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+            <line x1="${sx(tgtHours[0])}" y1="${sy(naiveVal)}" x2="${sx(tgtHours[2])}" y2="${sy(naiveVal)}" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 2"/>
+            <polyline fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="2 2" points="${tgtHours.map(th => {
+              const idx = hours.indexOf(th);
+              return `${sx(th)},${sy(prevDaySameHour[idx])}`;
+            }).join(' ')}"/>
+
+            ${hours.map((h, i) => `
+              <circle cx="${sx(h)}" cy="${sy(vals[i])}" r="${h === origH ? 6.5 : 4.2}" fill="${h === origH ? '#1d4ed8' : (tgtHours.includes(h) ? '#d97706' : '#0f172a')}" stroke="#fff" stroke-width="1.5"/>
+              <text x="${sx(h)}" y="254" text-anchor="middle" font-size="10.5" fill="#475569">${h}:00</text>
+            `).join('')}
+
+            <text x="48" y="273" font-size="10.5" fill="#475569">藍框=輸入視窗 {${inHours.map(h=>h+':00').join(',')}} | 黃/紅框=目標 {${tgtHours.map(h=>h+':00').join(',')}} | 藍虛線=Naive(y_t) | 綠點線=Seasonal Naive(昨日同小時)</text>
+          `;
+
+          let badgeHtml = '';
+          if (crossBoundary) {
+            badgeHtml = `<span class="inline-badge-trap">跨邊界視窗：必須丟棄 (DISCARD)！</span> 目標 <code>{${tgtHours.map(h=>h+':00').join(', ')}}</code> 橫跨 Train (&lt;16:00) 與 Validation (≥16:00)！`;
+          } else if (allTrain) {
+            badgeHtml = `<span style="color:var(--brand);font-weight:700;">合法 Train 視窗：</span>全部目標時間皆在 16:00 前。`;
+          } else {
+            badgeHtml = `<span style="color:var(--accent);font-weight:700;">合法 Validation 視窗：</span>全部目標時間 <code>{${tgtHours.map(h=>h+':00').join(', ')}}</code> 皆 ≥ 16:00！`;
+          }
+
+          const t1Idx = hours.indexOf(origH + 1);
+          statusBox.innerHTML = `
+            <div>${badgeHtml}</div>
+            <div style="margin-top:5px;">單步 ($t+1=${origH+1}:00$) 三大基線對照：<code>Train Mean=${trainMean.toFixed(2)}</code> · <code>Naive (y_t)=${naiveVal.toFixed(2)}</code> · <code>Seasonal Naive (昨日同小時 y_{t-23})=${prevDaySameHour[t1Idx].toFixed(2)}</code></div>
+          `;
+        }
+
+        function updateRnnShape() {
+          const B = Math.max(1, parseInt(mount.querySelector('#rB').value, 10) || 1);
+          const L = Math.max(1, parseInt(mount.querySelector('#rL').value, 10) || 1);
+          const p = Math.max(1, parseInt(mount.querySelector('#rP').value, 10) || 1);
+          const H = Math.max(1, parseInt(mount.querySelector('#rH').value, 10) || 1);
+          mount.querySelector('#p7RnnOut').innerHTML = `
+            輸入 <code>(${B}, ${L}, ${p})</code> ➔ <code>rnn(x)</code> 得 <code>states (${B}, ${L}, ${H})</code> ➔ 取末步 <code>states[:, -1, :] (${B}, ${H})</code> ➔ <code>Linear(${H}, 3)</code> 一次輸出 <code><strong>(${B}, 3)</strong></code>（不把預測塞回 RNN！）
+          `;
+        }
+
+        origIn.addEventListener('input', drawTs);
+        ['#rB','#rL','#rP','#rH'].forEach(sel => mount.querySelector(sel).addEventListener('input', updateRnnShape));
+        drawTs();
+        updateRnnShape();
+      }
+
+      // -------------------------------------------------------------------------
+      // LAB P8: Week 12–13 (Shifted Targets + Causal Mask & Generative Sampling)
+      // -------------------------------------------------------------------------
+      function buildLabP8(mount) {
+        const sub = state.labSubTab.P8 || 'attn';
+        mount.innerHTML = `
+          <section class="lab-panel">
+            <div class="lab-header">
+              <div class="lab-title-wrap">
+                <span class="lab-chip">互動實驗室</span>
+                <h3 class="lab-title">Week 12–13 視覺化驗證：位移監督與因果自注意力遮罩 · KDE / 三次映射抽樣 · 條件生成控制變因 $G(Z, c)$</h3>
+              </div>
+              <div class="lab-tabs">
+                <button class="lab-tab ${sub === 'attn' ? 'active' : ''}" data-sub="attn">1. 位移目標與因果自注意力遮罩 (Week 12)</button>
+                <button class="lab-tab ${sub === 'gen' ? 'active' : ''}" data-sub="gen">2. KDE 抽樣與條件生成 $G(Z, c)$ 控制變因 (Week 13)</button>
+              </div>
+            </div>
+            <div class="lab-body" id="p8Body"></div>
+          </section>
+        `;
+        mount.querySelectorAll('.lab-tab').forEach(b => {
+          b.addEventListener('click', () => {
+            state.labSubTab.P8 = b.dataset.sub;
+            mountInteractiveLab('P8', mount);
+          });
+        });
+        renderMathInContainer(mount.querySelector('.lab-header'));
+
+        const body = mount.querySelector('#p8Body');
+        if (sub === 'attn') {
+          const rawScores = [
+            [ 1.2, -0.4,  0.8,  1.5, -0.2],
+            [ 0.5,  1.4, -0.3,  0.9,  1.1],
+            [-0.2,  0.9,  1.6, -0.5,  0.7],
+            [ 0.3,  1.1,  0.4,  1.3,  2.0],
+            [ 0.1, -0.6,  1.0,  0.8,  1.5]
+          ];
+          const baseV = [1.0, 2.0, 0.5, 3.0, 1.5];
+
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box" style="display:flex;flex-direction:column;gap:12px;">
+                <div style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px;">
+                  <strong style="font-size:13px;">考卷切片手算例：<code>ids = [0 (&lt;bos&gt;), 7, 9, 1 (&lt;eos&gt;)]</code></strong>
+                  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-family:var(--mono);font-size:12.5px;">
+                    <span>inputs = ids[:-1] = <strong>[0, 7, 9]</strong></span>
+                    <span>targets = ids[1:] = <strong>[7, 9, 1]</strong></span>
+                    <span style="color:var(--brand);font-weight:700;">配對：(0→7), (7→9), (9→1)</span>
+                  </div>
+                </div>
+                <div style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;">
+                  <strong style="font-size:13px;">5×5 因果自注意力權重矩陣 $A = \\text{softmax}_{\\text{row}}(\\text{mask}(QK^T/\\sqrt{d_k}))$</strong>
+                  <div id="p8MaskTable" style="margin-top:8px;"></div>
+                </div>
+              </div>
+              <div class="ctrl-box">
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>檢視 Query 位置 $t$（預測位置 $t+1$）</span><span id="p8QPosVal" class="ctrl-val">t = 3</span></div>
+                  <input id="p8QPos" type="range" min="0" max="4" step="1" value="3">
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-label"><span>What-If：將 Value 向量 $V$ 乘上倍率</span><span id="p8VScaleVal" class="ctrl-val">1.0×</span></div>
+                  <input id="p8VScale" type="range" min="0.5" max="3.0" step="0.5" value="1.0">
+                </div>
+                <div id="p8AttnStats" class="stat-readout"></div>
+                <div class="callout-ok">
+                  <strong>雙必考驗證：</strong>① Query 在位置 $t=3$ 時，$j=2 \\le 3$ 被允許，而未來位置 $j=4 &gt; 3$ 在 Softmax 前設為 $-\\infty$，權重<strong>精確為 0</strong>！② 拖動上方 $V$ 倍率滑桿：注意力權重 $A$ <strong>完全不變</strong>，僅混合輸出 $y_t = \\sum_{j\\le t} a_{tj} v_j$ 隨之縮放！
+                </div>
+              </div>
+            </div>
+          `;
+          renderMathInContainer(body);
+
+          const qIn = body.querySelector('#p8QPos');
+          const vIn = body.querySelector('#p8VScale');
+          const tblBox = body.querySelector('#p8MaskTable');
+          const stats = body.querySelector('#p8AttnStats');
+
+          function drawAttn() {
+            const tSel = parseInt(qIn.value, 10);
+            const vScale = parseFloat(vIn.value);
+            body.querySelector('#p8QPosVal').textContent = `t = ${tSel}`;
+            body.querySelector('#p8VScaleVal').textContent = `${vScale.toFixed(1)}×`;
+
+            const A = rawScores.map((row, t) => {
+              const allowed = row.slice(0, t + 1);
+              const m = Math.max(...allowed);
+              const exps = allowed.map(s => Math.exp(s - m));
+              const sumE = exps.reduce((a, b) => a + b, 0);
+              return [0, 1, 2, 3, 4].map(j => (j <= t ? exps[j] / sumE : 0));
+            });
+
+            tblBox.innerHTML = `
+              <table class="mini-table">
+                <tr><th>Query t \\ Key j</th>${[0,1,2,3,4].map(j => `<th>Key j=${j}</th>`).join('')}<th>列總和</th></tr>
+                ${A.map((row, t) => `
+                  <tr style="${t === tSel ? 'outline:2px solid #1d4ed8;' : ''}">
+                    <th>Query t=${t}</th>
+                    ${row.map((w, j) => j > t
+                      ? `<td class="cell-masked">0 (-∞ 遮罩)</td>`
+                      : `<td class="${t === tSel ? 'cell-active' : ''}">${w.toFixed(3)}</td>`
+                    ).join('')}
+                    <td>1.000</td>
+                  </tr>
+                `).join('')}
+              </table>
+            `;
+
+            const yt = A[tSel].reduce((acc, w, j) => acc + w * (baseV[j] * vScale), 0);
+            stats.innerHTML = `
+              <div>Query <code>t = ${tSel}</code> 可見範圍：<code>j ∈ {0..${tSel}}</code>（依分數分配不等權重，絕非等權重！）</div>
+              <div style="margin-top:4px;">混合輸出：<code>y_${tSel} = ∑ a_${tSel},j (v_j × ${vScale.toFixed(1)}) = <strong>${yt.toFixed(3)}</strong></code></div>
+            `;
+          }
+          qIn.addEventListener('input', drawAttn);
+          vIn.addEventListener('input', drawAttn);
+          drawAttn();
+        } else {
+          // Week 13: KDE sampling + Cubic z^3-3z + Conditional Image Generator G(Z, c)
+          let curClass = 8;
+          let curSeed = 101;
+          let kdeBatch = [];
+
+          body.innerHTML = `
+            <div class="lab-grid">
+              <div class="viz-box" style="display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:center;">
+                <div style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:10px;">
+                  <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">KDE 抽樣 $X_{\\text{new}} = x_J + hZ$（中心 40°C / 60°C）</div>
+                  <svg id="p8KdeSampSvg" class="viz-svg" viewBox="0 0 310 195"></svg>
+                </div>
+                <div style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:10px;text-align:center;">
+                  <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">條件生成器 $G(Z, c)$</div>
+                  <svg id="p8DigitSvg" viewBox="0 0 140 140" style="width:140px;height:140px;border:1px solid var(--border);border-radius:6px;background:#0f172a;margin:0 auto;display:block;"></svg>
+                  <div id="p8GenCaption" style="font-size:11.5px;color:var(--muted);margin-top:6px;"></div>
+                </div>
+              </div>
+              <div class="ctrl-box">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <button id="btnResampleZ" class="btn btn-sm btn-primary">固定類別 $c$，重抽隨機 $Z$ (換 Seed)</button>
+                  <button id="btnSwitchC" class="btn btn-sm">固定同一個 $Z$，切換類別 $c$ (8 ↔ 3)</button>
+                </div>
+                <button id="btnDrawKde" class="btn btn-sm">從固定 KDE 重新抽取 60 筆連續樣本 ($x_J + hZ$)</button>
+                <div id="p8GenStats" class="stat-readout"></div>
+                <div class="callout-note">
+                  <strong>控制變因必考：</strong>固定 $c$ 重抽 $Z$ ➔ 同一數字但筆跡傾斜/粗細細節改變（<strong>絕非像素完全相同！</strong>）；固定 $Z$ 改 $c$ ➔ 改為生成新請求數字！每次生成<strong>不需重訓模型</strong>。
+                </div>
+              </div>
+            </div>
+          `;
+          renderMathInContainer(body);
+
+          // Deterministic PRNG from seed
+          function mulberry32(a) {
+            return function() {
+              let t = a += 0x6D2B79F5;
+              t = Math.imul(t ^ (t >>> 15), t | 1);
+              t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+              return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+          }
+          function randn(rng) {
+            const u1 = Math.max(1e-7, rng());
+            const u2 = rng();
+            return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+          }
+
+          function sampleKdeBatch(seed) {
+            const rng = mulberry32(seed);
+            const centers = [40, 60];
+            const h = 2.2;
+            kdeBatch = [];
+            for (let i = 0; i < 60; i++) {
+              const J = rng() < 0.5 ? 0 : 1;
+              const Z = randn(rng);
+              kdeBatch.push({ c: centers[J], val: centers[J] + h * Z });
+            }
+          }
+
+          function renderGen() {
+            // Render KDE sample histogram/rug
+            const kSvg = body.querySelector('#p8KdeSampSvg');
+            const bins = new Array(16).fill(0); // 30 to 70, width 2.5
+            kdeBatch.forEach(s => {
+              const b = Math.floor((s.val - 30) / 2.5);
+              if (b >= 0 && b < 16) bins[b]++;
+            });
+            const maxB = Math.max(8, ...bins);
+            const near40 = kdeBatch.filter(s => s.val < 50).length;
+            const near60 = kdeBatch.length - near40;
+
+            kSvg.innerHTML = `
+              <line x1="24" y1="162" x2="296" y2="162" stroke="#94a3b8"/>
+              ${bins.map((cnt, i) => {
+                const bh = (cnt / maxB) * 120;
+                const bx = 26 + i * 16.8;
+                return `<rect x="${bx}" y="${162 - bh}" width="14.5" height="${bh}" fill="${i < 8 ? '#3b82f6' : '#0f766e'}" rx="2"/>`;
+              }).join('')}
+              <text x="82" y="180" font-size="10.5" fill="#1d4ed8" font-weight="700">~40°C (${near40}筆)</text>
+              <text x="195" y="180" font-size="10.5" fill="#0f766e" font-weight="700">~60°C (${near60}筆)</text>
+            `;
+
+            // Render procedural digit G(Z, c) on 140x140 canvas using Z derived solely from curSeed!
+            const rng = mulberry32(curSeed);
+            const z1 = randn(rng), z2 = randn(rng), z3 = randn(rng), z4 = randn(rng);
+            const slant = z1 * 9;
+            const sxScale = 1 + z2 * 0.14;
+            const syScale = 1 + z3 * 0.12;
+            const strokeW = Math.max(7, Math.min(16, 11.5 + z4 * 2.2));
+
+            const dSvg = body.querySelector('#p8DigitSvg');
+            let glyph = '';
+            if (curClass === 8) {
+              glyph = `
+                <ellipse cx="70" cy="46" rx="${22 * sxScale}" ry="${19 * syScale}" fill="none" stroke="#f8fafc" stroke-width="${strokeW}"/>
+                <ellipse cx="70" cy="92" rx="${25 * sxScale}" ry="${22 * syScale}" fill="none" stroke="#f8fafc" stroke-width="${strokeW}"/>
+              `;
+            } else {
+              glyph = `
+                <path d="M ${46} ${34} C ${96*sxScale} ${22}, ${98*sxScale} ${66}, ${64} ${68} C ${102*sxScale} ${72}, ${100*sxScale} ${118*syScale}, ${44} ${108}" fill="none" stroke="#38bdf8" stroke-width="${strokeW}" stroke-linecap="round"/>
+              `;
+            }
+            dSvg.innerHTML = `<g transform="skewX(${slant.toFixed(1)}) translate(${(-slant*0.6).toFixed(1)}, 0)">${glyph}</g>`;
+
+            body.querySelector('#p8GenCaption').innerHTML = `條件 <code>c = ${curClass}</code> · 隨機種子 <code>Seed = ${curSeed}</code>`;
+            body.querySelector('#p8GenStats').innerHTML = `
+              <div>當前潛在向量前 3 維：<code>Z = (${z1.toFixed(2)}, ${z2.toFixed(2)}, ${z3.toFixed(2)}, ...)</code></div>
+              <div style="margin-top:4px;">KDE 樣本驗證：首 3 筆生成值為連續實數 <code>[${kdeBatch.slice(0,3).map(s=>s.val.toFixed(2)).join(', ')}]</code>（絕非只有 40 或 60！）</div>
+              <div style="margin-top:4px;font-size:12px;color:var(--muted);">三次映射 $x = z^3 - 3z$：在導數 $3z^2-3=0$ 的轉折點 $z=\\pm 1$ 處最平坦，對應 $x=\\pm 2$ 產生雙峰！</div>
+            `;
+            renderMathInContainer(body.querySelector('#p8GenStats'));
+          }
+
+          sampleKdeBatch(2025);
+          body.querySelector('#btnResampleZ').addEventListener('click', () => {
+            curSeed += 17;
+            renderGen();
+          });
+          body.querySelector('#btnSwitchC').addEventListener('click', () => {
+            curClass = curClass === 8 ? 3 : 8;
+            renderGen();
+          });
+          body.querySelector('#btnDrawKde').addEventListener('click', () => {
+            sampleKdeBatch(Math.floor(Math.random() * 100000));
+            renderGen();
+          });
+          renderGen();
+        }
+      }
+
+      // Wire topbar search & filter pills
+      const searchInput = document.getElementById('searchInput');
+      const searchClear = document.getElementById('searchClear');
+
+      searchInput.addEventListener('input', () => {
+        state.query = searchInput.value.trim();
+        searchClear.classList.toggle('visible', state.query.length > 0);
+        renderMain();
+      });
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        state.query = '';
+        searchClear.classList.remove('visible');
+        renderMain();
+      });
+
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.filter = btn.dataset.filter;
+          renderMain();
+        });
+      });
+
+      // Re-render KaTeX once scripts finish loading
+      window.addEventListener('load', () => {
+        renderMathInContainer(document.body);
+      });
+
+      renderNav();
+      renderMain();
+    })();
+  </script>
+</body>
+</html>

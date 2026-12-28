@@ -1,0 +1,3640 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DASC3120 Data Structures & Algorithms — 全學期一體化總複習</title>
+<style>
+:root {
+  --bg: #f7f5ef;
+  --surface: #ffffff;
+  --surface-2: #f1ede3;
+  --ink: #1a2430;
+  --muted: #5a6a7b;
+  --line: #ded7c6;
+  --navy: #0b3a66;
+  --navy-2: #124d85;
+  --gold: #c99a1e;
+  --gold-soft: #fff6dc;
+  --red: #c0392b;
+  --red-soft: #fdeaea;
+  --green: #227849;
+  --green-soft: #e4f6ec;
+  --blue-soft: #e9f2fc;
+  --code-bg: #0f1927;
+  --code-ink: #dce7f5;
+  --kw: #7db5ff;
+  --fn: #ffd479;
+  --num: #89e3b2;
+  --str: #f6a4a4;
+  --cm: #7187a0;
+  --shadow: 0 3px 12px rgba(15, 30, 50, 0.06);
+  --sidebar-w: 295px;
+  --topbar-h: 62px;
+}
+
+body.dark {
+  --bg: #0e141c;
+  --surface: #151e29;
+  --surface-2: #1b2634;
+  --ink: #e4ecf5;
+  --muted: #93a6ba;
+  --line: #293748;
+  --navy: #6db3ff;
+  --navy-2: #8ec5ff;
+  --gold: #e4b840;
+  --gold-soft: rgba(228, 184, 64, 0.14);
+  --red: #ff786b;
+  --red-soft: rgba(255, 100, 88, 0.15);
+  --green: #5bd18e;
+  --green-soft: rgba(91, 209, 142, 0.14);
+  --blue-soft: rgba(109, 179, 255, 0.13);
+  --code-bg: #09101a;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+  font-size: 15.5px;
+}
+
+/* Top Utility Bar */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
+  background: #082746; color: #eef4fb;
+  display: flex; align-items: center; gap: 12px; padding: 0 18px;
+  z-index: 1000; border-bottom: 2px solid var(--gold);
+  box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.menu-toggle {
+  display: none; background: transparent; border: 1px solid rgba(255,255,255,.3);
+  color: #fff; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 16px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
+.brand-chip {
+  background: rgba(228, 184, 64, .18); border: 1px solid rgba(228, 184, 64, .7);
+  color: #f6d36b; padding: 2px 9px; border-radius: 999px; font-size: 12px; letter-spacing: .06em;
+}
+.brand-title { font-size: 16px; letter-spacing: .01em; }
+.search-wrap { flex: 1; max-width: 390px; position: relative; margin-left: 8px; }
+.search-wrap input {
+  width: 100%; padding: 7px 34px 7px 12px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.1);
+  color: #fff; font-size: 13.5px; outline: none;
+}
+.search-wrap input::placeholder { color: #b7c8da; }
+.search-wrap input:focus { border-color: #f6d36b; background: rgba(255,255,255,.15); }
+.search-kbd {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font-size: 11px; color: #b8c9db; border: 1px solid rgba(255,255,255,.25);
+  border-radius: 4px; padding: 0 5px; pointer-events: none;
+}
+.search-results {
+  position: absolute; top: 108%; left: 0; right: 0; max-height: 360px; overflow-y: auto;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.22); display: none; z-index: 1100;
+}
+.search-results.open { display: block; }
+.sr-item {
+  padding: 9px 12px; border-bottom: 1px solid var(--line); cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.sr-item:hover { background: var(--gold-soft); }
+.sr-item .sr-title { font-weight: 600; font-size: 13.5px; color: var(--navy); }
+.sr-item .sr-sub { font-size: 12px; color: var(--muted); }
+
+.top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.pill-btn {
+  border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.08);
+  color: #eef4fb; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  font-size: 13px; font-weight: 600; white-space: nowrap; transition: .15s;
+}
+.pill-btn:hover { background: rgba(255,255,255,.18); }
+.pill-btn.active { background: #e4b840; color: #0b243f; border-color: #e4b840; }
+
+.progress-pill {
+  display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #d5e2ef;
+  background: rgba(255,255,255,.07); padding: 4px 10px; border-radius: 999px;
+}
+.prog-bar { width: 64px; height: 7px; background: rgba(255,255,255,.2); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; background: #5bd18e; width: 0%; transition: width .25s; }
+
+/* Layout */
+.layout { display: flex; padding-top: var(--topbar-h); min-height: 100vh; }
+.sidebar {
+  position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--line);
+  overflow-y: auto; padding: 14px 12px 32px; z-index: 900;
+}
+.nav-group-label {
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); font-weight: 700; margin: 14px 8px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 9px;
+  border-radius: 8px; color: var(--ink); text-decoration: none;
+  font-size: 13.5px; line-height: 1.35; cursor: pointer; transition: .12s;
+}
+.nav-item:hover { background: var(--surface-2); }
+.nav-item.active { background: var(--blue-soft); color: var(--navy); font-weight: 600; }
+.nav-item.pre-midterm.dimmed { opacity: 0.35; }
+.nav-chk {
+  width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; flex-shrink: 0;
+}
+.badge {
+  font-size: 10.5px; padding: 1px 6px; border-radius: 999px; font-weight: 700;
+  margin-left: auto; white-space: nowrap;
+}
+.badge-exam { background: var(--red-soft); color: var(--red); border: 1px solid rgba(192,57,43,.3); }
+.badge-pre { background: var(--surface-2); color: var(--muted); }
+.badge-soon { background: var(--gold-soft); color: #8c6609; border: 1px solid rgba(201,154,30,.4); }
+body.dark .badge-soon { color: var(--gold); }
+
+.main {
+  margin-left: var(--sidebar-w); flex: 1; min-width: 0;
+  padding: 26px 34px 80px; max-width: calc(100vw - var(--sidebar-w));
+}
+.container { max-width: 1100px; margin: 0 auto; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #0b3a66 0%, #07223e 68%, #041324 100%);
+  color: #eef4fb; border-radius: 16px; padding: 26px 30px; margin-bottom: 26px;
+  border: 1px solid rgba(228,184,64,.4); box-shadow: var(--shadow);
+}
+.hero h1 { font-size: 28px; line-height: 1.25; margin: 8px 0; }
+.hero p { color: #c9d7e6; font-size: 15px; max-width: 820px; }
+.hero-meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px; margin-top: 18px;
+}
+.meta-box {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px; padding: 10px 13px; font-size: 13.5px;
+}
+.meta-box b { color: #f6d36b; display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+
+/* Sections */
+.module-section {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 24px 26px; margin-bottom: 26px; box-shadow: var(--shadow);
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+.module-section.exam-hidden { display: none; }
+.mod-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding-bottom: 12px; border-bottom: 2px solid var(--line); margin-bottom: 18px;
+}
+.mod-kicker {
+  font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--gold); font-weight: 700; display: block;
+}
+.mod-head h2 { font-size: 22px; color: var(--navy); line-height: 1.25; }
+.mod-head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.done-btn {
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.done-btn.checked { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+
+h3.sub {
+  font-size: 17px; color: var(--navy); margin: 20px 0 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+h3.sub::before {
+  content: ""; width: 4px; height: 17px; background: var(--gold); border-radius: 2px; display: inline-block;
+}
+h4.mini { font-size: 15px; color: var(--navy); margin: 12px 0 6px; }
+p { margin-bottom: 10px; }
+ul.clean, ol.clean { padding-left: 22px; margin-bottom: 12px; }
+ul.clean li, ol.clean li { margin: 5px 0; }
+code.inl {
+  font-family: Consolas, "Cascadia Code", Menlo, monospace; font-size: 0.9em;
+  background: var(--surface-2); padding: 1px 6px; border-radius: 5px;
+  border: 1px solid var(--line); color: var(--navy);
+}
+.math {
+  font-family: "Cambria Math", "Times New Roman", Consolas, serif;
+  background: var(--surface-2); padding: 1px 6px; border-radius: 5px;
+  font-size: 0.98em;
+}
+
+/* Callouts & Cards */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 12px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0; }
+.card {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+}
+.card.gold { background: var(--gold-soft); border-color: rgba(201,154,30,.5); }
+.card.warn { background: var(--red-soft); border-color: rgba(192,57,43,.45); }
+.card.good { background: var(--green-soft); border-color: rgba(34,120,73,.45); }
+.card.info { background: var(--blue-soft); border-color: rgba(11,58,102,.3); }
+.card h4 { font-size: 14.5px; color: var(--navy); margin-bottom: 6px; }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; margin: 12px 0; border-radius: 10px; border: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; font-size: 13.8px; background: var(--surface); }
+th { background: #0b3a66; color: #fff; text-align: left; padding: 9px 12px; font-weight: 600; white-space: nowrap; }
+td { padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+tr:nth-child(even) td { background: rgba(128,128,128,.03); }
+.o-fast { color: var(--green); font-weight: 700; }
+.o-mid { color: #b57407; font-weight: 700; }
+body.dark .o-mid { color: #f0b649; }
+.o-slow { color: var(--red); font-weight: 700; }
+
+/* Code Blocks */
+.code-card {
+  margin: 12px 0; border-radius: 10px; overflow: hidden;
+  border: 1px solid #243448; background: var(--code-bg);
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 12px; background: #162436; color: #b9cde2; font-size: 12.5px;
+  font-family: Consolas, monospace; border-bottom: 1px solid #25384e;
+}
+.copy-btn {
+  background: rgba(255,255,255,.1); color: #eef4fb; border: 1px solid rgba(255,255,255,.22);
+  padding: 2px 9px; border-radius: 5px; font-size: 11.5px; cursor: pointer;
+}
+.copy-btn:hover { background: rgba(255,255,255,.2); }
+pre.py {
+  margin: 0; padding: 12px 14px; overflow-x: auto; color: var(--code-ink);
+  font-family: Consolas, "Cascadia Code", Menlo, monospace; font-size: 13px; line-height: 1.5;
+}
+.code-line { display: block; padding: 0 4px; border-radius: 3px; }
+.code-line.hl { background: rgba(228,184,64,.22); box-shadow: inset 3px 0 0 #e4b840; }
+.kw{color:var(--kw)} .fn{color:var(--fn)} .num{color:var(--num)} .str{color:var(--str)} .cm{color:var(--cm)}
+
+/* Details / Collapsible Answers */
+details.sol {
+  margin: 10px 0; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); overflow: hidden;
+}
+details.sol summary {
+  padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--navy);
+  user-select: none; list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.sol summary::before { content: "▸"; color: var(--gold); transition: .15s; font-size: 14px; }
+details.sol[open] summary::before { transform: rotate(90deg); }
+details.sol .sol-body {
+  padding: 12px 16px 14px; border-top: 1px solid var(--line); background: var(--surface);
+}
+
+/* Interactive Workbench */
+.lab {
+  margin: 14px 0; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--surface-2); padding: 14px 16px;
+}
+.lab-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.lab-title { font-weight: 700; color: var(--navy); font-size: 15px; margin-right: auto; }
+.lab-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.lab-controls input, .lab-controls select {
+  padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-size: 13px;
+}
+.btn {
+  padding: 5px 11px; border-radius: 7px; border: 1px solid var(--navy);
+  background: var(--surface); color: var(--navy); font-size: 12.8px; font-weight: 600;
+  cursor: pointer; transition: .12s;
+}
+.btn:hover { background: var(--navy); color: #fff; }
+body.dark .btn:hover { color: #081829; }
+.btn.primary { background: #0b3a66; color: #fff; border-color: #0b3a66; }
+.btn.primary:hover { background: #145089; }
+.btn.sm { padding: 3px 9px; font-size: 12px; }
+.btn.active { background: var(--gold); border-color: var(--gold); color: #1a1400; }
+
+.lab-stage {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px; overflow-x: auto;
+}
+.step-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 12px;
+}
+.step-note { flex: 1; font-size: 13.5px; min-width: 220px; }
+.step-cnt { font-size: 12px; color: var(--muted); font-family: Consolas, monospace; }
+
+/* Array / Hash / Graph Bars & Cells */
+.cell-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+.cell-box {
+  min-width: 46px; border: 1.5px solid var(--line); border-radius: 7px;
+  background: var(--surface-2); text-align: center; padding: 4px 6px;
+  font-family: Consolas, monospace; font-size: 13px;
+}
+.cell-box .idx { font-size: 10.5px; color: var(--muted); display: block; border-bottom: 1px dashed var(--line); margin-bottom: 2px; }
+.cell-box.hi { border-color: var(--gold); background: var(--gold-soft); font-weight: 700; }
+.cell-box.ok { border-color: var(--green); background: var(--green-soft); font-weight: 700; }
+.cell-box.bad { border-color: var(--red); background: var(--red-soft); font-weight: 700; }
+
+.sort-bars {
+  display: flex; align-items: flex-end; gap: 5px; height: 155px; padding: 8px 4px 2px;
+}
+.s-bar {
+  flex: 1; min-width: 18px; background: #3b7cc4; color: #fff; border-radius: 5px 5px 0 0;
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 3px;
+  font-size: 11.5px; font-weight: 700; font-family: Consolas, monospace; transition: height .15s;
+}
+.s-bar.cmp { background: #d49b17; color: #111; }
+.s-bar.swp { background: #c93b2b; }
+.s-bar.sorted { background: #268450; }
+.s-bar.run-alt { background: #5a67b8; }
+
+.space-hud {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 8px 11px; margin-bottom: 10px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--line); font-size: 12.8px;
+}
+.space-badge {
+  padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px;
+}
+.space-badge.o1 { background: var(--green-soft); color: var(--green); border: 1px solid rgba(34,120,73,.4); }
+.space-badge.on { background: var(--gold-soft); color: #8c6609; border: 1px solid rgba(201,154,30,.45); }
+body.dark .space-badge.on { color: var(--gold); }
+.mem-meter {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+  font-family: Consolas, monospace; font-size: 12.2px;
+}
+.mem-bar { width: 90px; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.mem-bar-fill { height: 100%; background: var(--gold); transition: width .2s; }
+
+.aux-box {
+  margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+  background: var(--surface-2); border: 1px dashed var(--line);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px;
+}
+.reg-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+  border-radius: 6px; background: var(--surface); border: 1.5px solid var(--navy);
+  font-family: Consolas, monospace; font-size: 12.5px;
+}
+.reg-chip.active { border-color: var(--gold); background: var(--gold-soft); font-weight: 700; }
+
+/* Merge Sort Recursion Tree & Subarrays */
+.ms-wrap { display: flex; flex-direction: column; gap: 12px; }
+.ms-tree {
+  display: flex; flex-direction: column; gap: 10px; padding: 10px;
+  border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line);
+  overflow-x: auto;
+}
+.ms-level { display: flex; justify-content: center; gap: 10px; flex-wrap: nowrap; min-width: max-content; }
+.ms-node {
+  border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface);
+  padding: 4px 7px; font-family: Consolas, monospace; font-size: 12px;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: .15s;
+}
+.ms-node .ms-tag { font-size: 10px; color: var(--muted); }
+.ms-node .ms-cells { display: flex; gap: 3px; }
+.ms-node .ms-c {
+  min-width: 22px; height: 22px; line-height: 20px; text-align: center;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); font-weight: 700;
+}
+.ms-node.state-active { border-color: var(--gold); background: var(--gold-soft); box-shadow: 0 0 0 2px rgba(201,154,30,.2); }
+.ms-node.state-merging { border-color: var(--navy); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(11,58,102,.2); }
+.ms-node.state-done { border-color: var(--green); background: var(--green-soft); }
+.ms-node.state-freed { opacity: 0.36; border-style: dashed; }
+.ms-node.state-pending { opacity: 0.45; }
+
+.ms-work {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px; padding: 10px 12px; border-radius: 9px;
+  border: 1.5px solid var(--navy); background: var(--surface);
+}
+.ms-pane-title { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 5px; font-family: Consolas, monospace; }
+
+/* SVG Canvas */
+svg.viz { width: 100%; height: auto; display: block; font-family: "Segoe UI", Arial, sans-serif; }
+.svg-scroll { overflow-x: auto; }
+
+/* Stack & Console */
+.split-pane { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stack-box {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;
+  padding: 10px; min-height: 170px; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
+}
+.stack-frame {
+  padding: 5px 10px; border-radius: 6px; border: 1.5px solid var(--muted); background: var(--surface);
+  font-family: Consolas, monospace; font-size: 13px; display: flex; justify-content: space-between;
+}
+.stack-frame.top { border-color: var(--gold); background: var(--gold-soft); font-weight: 700; }
+
+/* Tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tab-btn {
+  padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.tab-btn.active { background: #0b3a66; color: #fff; border-color: #0b3a66; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Placeholder Card */
+.placeholder-box {
+  border: 2px dashed var(--gold); border-radius: 12px; padding: 28px 22px;
+  text-align: center; background: var(--gold-soft);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .menu-toggle { display: inline-block; }
+  .sidebar { transform: translateX(-100%); transition: transform .2s; }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,.3); }
+  .main { margin-left: 0; max-width: 100vw; padding: 18px 14px 60px; }
+  .grid-2, .grid-3, .split-pane { grid-template-columns: 1fr; }
+  .progress-pill { display: none; }
+}
+
+@media print {
+  .topbar, .sidebar, .lab-controls, .step-bar, .done-btn, .copy-btn { display: none !important; }
+  .main { margin-left: 0; max-width: 100%; padding: 0; }
+  .module-section { break-inside: avoid-page; box-shadow: none; border-color: #bbb; }
+  details.sol { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+  <div class="brand">
+    <span class="brand-chip">DASC3120</span>
+    <span class="brand-title">全學期一體化總複習</span>
+  </div>
+  <div class="search-wrap">
+    <input id="global-search" type="search" placeholder="搜尋概念、Big O、AVL、Quadratic、代碼..." autocomplete="off">
+    <span class="search-kbd">Ctrl+K</span>
+    <div class="search-results" id="search-results"></div>
+  </div>
+  <div class="top-actions">
+    <div class="progress-pill" title="複習進度">
+      <span>進度</span>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+      <span id="prog-txt">0/15</span>
+    </div>
+    <button class="pill-btn" id="exam-mode-btn">只看期末考範圍</button>
+    <button class="pill-btn" id="theme-btn">深色</button>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+  <div class="nav-group-label">Part I · 期中前基礎 (L1–L7)</div>
+  <a class="nav-item pre-midterm" href="#mod1"><input class="nav-chk" type="checkbox" data-for="mod1"><span>1. 導論與記憶體管理</span><span class="badge badge-pre">L1</span></a>
+  <a class="nav-item" href="#mod2"><input class="nav-chk" type="checkbox" data-for="mod2"><span>2. 計算複雜度 Big O</span><span class="badge badge-exam">EXAM</span></a>
+  <a class="nav-item pre-midterm" href="#mod3"><input class="nav-chk" type="checkbox" data-for="mod3"><span>3. 遞迴與 Call Stack</span><span class="badge badge-pre">L3</span></a>
+  <a class="nav-item pre-midterm" href="#mod4"><input class="nav-chk" type="checkbox" data-for="mod4"><span>4. Arrays 與 NumPy</span><span class="badge badge-pre">L4</span></a>
+  <a class="nav-item pre-midterm" href="#mod5"><input class="nav-chk" type="checkbox" data-for="mod5"><span>5. Lists, Stacks &amp; Queues</span><span class="badge badge-pre">L5</span></a>
+  <a class="nav-item pre-midterm" href="#mod6"><input class="nav-chk" type="checkbox" data-for="mod6"><span>6. POOP 與 Linked Lists</span><span class="badge badge-pre">L6-7</span></a>
+
+  <div class="nav-group-label">Part II · 期末核心範圍 (L8–L17)</div>
+  <a class="nav-item" href="#mod7"><input class="nav-chk" type="checkbox" data-for="mod7"><span>7. Dict &amp; Hash Tables</span><span class="badge badge-exam">EXAM</span></a>
+  <a class="nav-item" href="#mod8"><input class="nav-chk" type="checkbox" data-for="mod8"><span>8. Search Algorithms</span><span class="badge badge-exam">EXAM</span></a>
+  <a class="nav-item" href="#mod9"><input class="nav-chk" type="checkbox" data-for="mod9"><span>9. 7 Sorting Algorithms</span><span class="badge badge-exam">EXAM</span></a>
+  <a class="nav-item" href="#mod10"><input class="nav-chk" type="checkbox" data-for="mod10"><span>10. BST, AVL, 2-3, 2-3-4</span><span class="badge badge-exam">核心</span></a>
+  <a class="nav-item" href="#mod11"><input class="nav-chk" type="checkbox" data-for="mod11"><span>11. Graphs, DFS &amp; BFS</span><span class="badge badge-exam">EXAM</span></a>
+
+  <div class="nav-group-label">Part III · 總結、代碼庫與練習</div>
+  <a class="nav-item" href="#cheatsheet"><input class="nav-chk" type="checkbox" data-for="cheatsheet"><span>12. 全學期對照速查表</span></a>
+  <a class="nav-item" href="#codevault"><input class="nav-chk" type="checkbox" data-for="codevault"><span>13. Python 程式碼總庫</span></a>
+  <a class="nav-item" href="#quiz"><input class="nav-chk" type="checkbox" data-for="quiz"><span>14. 自測題庫 (隱藏解答)</span></a>
+  <a class="nav-item" href="#mock-diag"><input class="nav-chk" type="checkbox" data-for="mock-diag"><span>15. 模擬排雷預留區</span><span class="badge badge-soon">未實裝</span></a>
+</aside>
+
+<main class="main">
+  <div class="container">
+
+<!-- ==================== HERO BANNER ==================== -->
+<div class="hero">
+  <span class="brand-chip">HKUST · DASC3120 · Fall 2026/2027 · Instructor: Dr. Wilson Woon</span>
+  <h1>Data Structures for Data Analytics in Science — 全學期一體化總複習</h1>
+  <p>整合第 1–17 講課件、`Lecture Codes/` 原始碼、手寫 `Instructor Notes` 規則、`Tutorials 1–7`、`Problem Sets 1–2` 與 7 大互動演算法／樹結構模擬器。繁體中文詳解對照英文課程術語，支援「全學期模式」與「期末考重點過濾」。</p>
+  <div class="hero-meta">
+    <div class="meta-box"><b>Final Exam 時間與地點</b>2026-12-09 (Wed) · 12:30–15:30<br>Venue: Room 5403 &amp; 5404</div>
+    <div class="meta-box"><b>考試形式與規則</b>閉卷 (Closed-book) · 禁電子設備<br>可帶科學計算機 · 無作弊紙 (No cheat sheet)</div>
+    <div class="meta-box"><b>Final 考綱核心範圍</b>Hash Table 起至 Graphs (L8–L17)<br>Big O 必考 · Search 有少量手寫編碼題</div>
+    <div class="meta-box"><b>題型與高分關鍵</b>MCQs + 理論手寫推演與比較題<br>強調「如何運作、為何選用、優缺與複雜度」</div>
+  </div>
+</div>
+
+<!-- ==================== MODULE 1: MEMORY MANAGEMENT ==================== -->
+<section class="module-section pre-midterm" id="mod1" data-mod="mod1" data-keywords="Memory Management PyObject Reference Count Garbage Collector del Local Global">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lecture 1 · 期中前基礎</span><h2>1. 課程導論與 Python 記憶體管理 (Memory Management)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-pre">期中範圍</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card info">
+      <h4>課程主軸 (Two Parts)</h4>
+      <ul class="clean">
+        <li><b>Data Structures</b>：高效管理大量資料的儲存結構（Array, List, Stack, Queue, Linked List, Hash Table, Trees, Graphs）。</li>
+        <li><b>Algorithms</b>：在資料結構上執行的步驟化操作（Searching, Sorting, Traversal），重點評估 <b>Big O 時間／空間複雜度</b>與適用場景。</li>
+        <li>主記憶體 (Main Memory / RAM) 為揮發性：程式關閉或關機即釋放。</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>Python 變數與物件本質 (Everything is an Object)</h4>
+      <ul class="clean">
+        <li>變數不是「裝數值的盒子」，而是指向 Heap 中 <code class="inl">PyObject</code> 的<b>名稱標籤 / 引用 (Reference)</b>。</li>
+        <li><code class="inl">y = x</code> 不會複製資料，而是讓 <code class="inl">y</code> 指向同一個物件，使 <b>Reference Count + 1</b>。</li>
+        <li><code class="inl">del x</code> <b>只移除變數名稱標籤</b>（RefCount − 1）；當 <b>RefCount = 0</b> 時，Python <b>Garbage Collector (GC)</b> 會週期性回收該記憶體。</li>
+        <li><b>Local vs Global Variables</b>：函式內部宣告為 Local（函式結束即銷毀），外部宣告為 Global。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head"><span class="lab-title">互動模擬 1：Python Reference Count 與 <code class="inl">del</code> 記憶體變化</span></div>
+    <div class="lab-stage" id="mem-stage"></div>
+    <div class="step-bar">
+      <button class="btn sm" id="mem-reset">⟲ 重置</button>
+      <button class="btn sm" id="mem-prev">‹ 上一步</button>
+      <button class="btn sm primary" id="mem-next">下一步 ›</button>
+      <span class="step-note" id="mem-note"></span>
+      <span class="step-cnt" id="mem-cnt"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 2: COMPUTATIONAL COMPLEXITY ==================== -->
+<section class="module-section" id="mod2" data-mod="mod2" data-keywords="Big O Computational Complexity Worst Case Best Case Average Case Growth Rate">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lecture 2 · 期末考重點關聯</span><h2>2. 計算複雜度與 Big O 表示法 (Computational Complexity)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">EXAM 必考</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <p><b>Big O 核心定義：</b>衡量演算法「隨著輸入規模 <span class="math">n</span> 成長，執行步驟或時間如何變慢」的漸近趨勢（Asymptotic Growth）。</p>
+  <div class="grid-3">
+    <div class="card good"><h4>三大分析規則</h4><ul class="clean"><li>課程預設分析 <b>Worst-case（最壞情況）</b>。</li><li><b>捨棄常數係數</b>：<span class="math">O(n/2) = O(n)</span>、<span class="math">O(2n) = O(n)</span>。</li><li><b>捨棄低階項</b>：<span class="math">O(n² + n + 5) = O(n²)</span>。</li></ul></div>
+    <div class="card info"><h4>複雜度階級由快到慢</h4><p style="font-family:Consolas,monospace;font-size:13.5px;line-height:1.8;"><b>綠區 (極佳)：</b><span class="o-fast">O(1) &lt; O(log n)</span><br><b>黃區 (可接受)：</b><span class="o-mid">O(√n) &lt; O(n)</span><br><b>紅區 (隨 n 飆升)：</b><span class="o-slow">O(n log n) &lt; O(n²) &lt; O(2ⁿ) &lt; O(n!)</span></p></div>
+    <div class="card gold"><h4>輸入倍增 (<span class="math">n → 2n</span>) 實驗倍率</h4><ul class="clean"><li><span class="math">O(n)</span>：<span class="math">T(2n) / T(n) ≈ 2</span></li><li><span class="math">O(n log n)</span>：<span class="math">T(2n) / T(n) ≈ 2.1 ~ 2.2</span></li><li><span class="math">O(n²)</span>：<span class="math">T(2n) / T(n) ≈ 4</span>（Tutorial 5 核心實驗！）</li></ul></div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-head"><span>Lecture 2 Class Exercises — Big O 判讀範例</span><button class="copy-btn">複製代碼</button></div>
+    <pre class="py">
+# 例 1: O(1) — 無論 n 多大皆固定常數步
+x = 5 + (15 * 20)
+
+# 例 2: O(n) — 單層迴圈走訪 n 個元素
+for item in arr:
+    print(item)
+
+# 例 3: O(n^2) — 雙層巢狀迴圈 (n * n)
+def nested_loop(n):
+    for i in range(n):
+        for j in range(n):
+            print(i, j)</pre>
+  </div>
+
+  <details class="sol">
+    <summary>課堂高頻問答 &amp; Problem Set 1 Q1 詳解：為何 <span class="math">O(n/2)</span> 寫作 <span class="math">O(n)</span>？實測時間與 Big O 為何會有偏差？</summary>
+    <div class="sol-body">
+      <ul class="clean">
+        <li><b>為何不是 <span class="math">O(n/2)</span>（Midterm Revision p.38）</b>：Big O 關注的是「輸入規模成長率（線性 vs 平方）」，而非精確秒數；係數 <span class="math">1/2</span> 受硬體與語言實作影響，屬於常數倍差異，線性成長曲線依然是直線，故化簡為 <span class="math">O(n)</span>。</li>
+        <li><b>為何兩種 <span class="math">O(n log n)</span> 演算法（Merge Sort vs TimSort）實測耗時差幾十倍？</b>Big O 只描述漸近階級，忽略<b>常數因子</b>。Python 的 <code class="inl">sorted()</code> (TimSort) 底層以 C 語言撰寫且能重用既有的有序區段 (Runs)，而手寫 Python <code class="inl">merge_sort</code> 每層都需建立新 list 與大量 Python 函式呼叫。</li>
+        <li><b>Problem Set 1 Q1 (concentration_data.csv)</b>：讀取 30 筆資料進 list 並加總為 <span class="math">O(n)</span>，主要影響因子為資料列數 <span class="math">n</span> 與檔案 I/O；實作應包含 <code class="inl">FileNotFoundError</code>、空檔案與 <code class="inl">ValueError</code> 例外處理。</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 3: RECURSION & CALL STACK ==================== -->
+<section class="module-section pre-midterm" id="mod3" data-mod="mod3" data-keywords="Recursion Call Stack Base Case Recursive Step Factorial RecursionError">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lecture 3 + Tutorial 1 · 期中前基礎</span><h2>3. 遞迴與呼叫堆疊 (Recursion &amp; the Call Stack)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-pre">期中範圍</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card info">
+      <h4>遞迴兩大要素與執行規則</h4>
+      <ul class="clean">
+        <li><b>Base Case (終止條件)</b>：沒有 Base Case 會無限推進，觸發 Python <code class="inl">RecursionError</code>（預設深度上限約 1000 層，可用 <code class="inl">sys.setrecursionlimit()</code> 調整）。</li>
+        <li><b>Recursive Step (遞迴步驟)</b>：將問題縮小並呼叫自身，每次呼叫都將新的 Stack Frame 推入 Call Stack。</li>
+        <li><b>黃金口訣（Tutorial 1）</b>：寫在遞迴呼叫<b>之前</b>的程式碼在「去程 (Way Down / Push)」執行；寫在<b>之後</b>的程式碼在「回程 (Way Back Up / Pop)」執行！</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>Iterative vs Recursive 對比</h4>
+      <ul class="clean">
+        <li><b>Iteration (迴圈)</b>：空間通常 <span class="math">O(1)</span>，無 Stack Frame 額外開銷，不怕深度限制。</li>
+        <li><b>Recursion (遞迴)</b>：邏輯簡潔，天然契合樹 (BST/AVL/Merge Sort) 結構；但每次呼叫佔用 Stack 空間，深度 <span class="math">d</span> 時空間為 <span class="math">O(d)</span>。</li>
+        <li><b>Factorial</b>：<code class="inl">n!</code> 兩者時間皆為 <span class="math">O(n)</span>，遞迴版額外消耗 <span class="math">O(n)</span> Call Stack 空間。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head">
+      <span class="lab-title">互動模擬 2：遞迴 Call Stack 推疊與回傳追蹤器（源自 Tutorial 1）</span>
+      <div class="lab-controls" style="margin:0;">
+        <select id="rec-preset">
+          <option value="fun1">Example 1: fun1(3)（呼叫前 print → 3 2 1）</option>
+          <option value="fun2">Example 2: fun2(3)（呼叫後 print → 1 2 3）</option>
+          <option value="fact">Factorial: fact(4)（回傳值於 Pop 時計算）</option>
+          <option value="exA">Tutorial 1 Ex A: m(3)（去程與回程皆印 → 3 2 1 1 2 3）</option>
+        </select>
+      </div>
+    </div>
+    <div class="lab-stage">
+      <div class="split-pane">
+        <div>
+          <pre class="py" id="rec-code" style="border-radius:8px;"></pre>
+          <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#081120;color:#89e3b2;font-family:Consolas,monospace;font-size:13px;"><b>Console Output：</b><span id="rec-out"></span></div>
+        </div>
+        <div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;"><b>Call Stack（頂端正在執行，由下往上生長）</b></div>
+          <div class="stack-box" id="rec-stack"></div>
+        </div>
+      </div>
+    </div>
+    <div class="step-bar">
+      <button class="btn sm" id="rec-reset">⟲ 重置</button>
+      <button class="btn sm" id="rec-prev">‹ 上一步</button>
+      <button class="btn sm primary" id="rec-next">下一步 ›</button>
+      <span class="step-note" id="rec-note"></span>
+      <span class="step-cnt" id="rec-cnt"></span>
+    </div>
+  </div>
+
+  <details class="sol">
+    <summary>Tutorial 1 練習 &amp; Problem Set 1 Q2（遞迴階乘）標準解答</summary>
+    <div class="sol-body">
+      <p><b>Tutorial 1 Exercise B：</b><code class="inl">s(n)</code> 當 <code class="inl">n==0</code> 回傳 <code class="inl">0</code>，否則回傳 <code class="inl">s(n-1) + n</code> → <code class="inl">s(4) = 10</code>（計算 <span class="math">1 + 2 + … + n</span>）。</p>
+      <div class="code-card">
+        <div class="code-head"><span>Problem Set 1 Q2 — Recursive Factorial（Time: O(n), Space: O(n)）</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+def factorial(n: int) -> int:
+    if n < 0:
+        raise ValueError("Factorial is not defined for negative numbers.")
+    if n == 0 or n == 1:  # Base case
+        return 1
+    return n * factorial(n - 1)  # Recursive step -> O(n) calls</pre>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 4: ARRAYS & NUMPY ==================== -->
+<section class="module-section pre-midterm" id="mod4" data-mod="mod4" data-keywords="Array NumPy Contiguous Memory Homogeneous buffer_info view copy insert delete">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lecture 4 + Problem Set 1 Q3 · 期中前基礎</span><h2>4. 陣列與 NumPy 陣列 (Arrays &amp; NumPy Arrays)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-pre">期中範圍</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card info">
+      <h4>標準 Array 三大核心特徵</h4>
+      <ol class="clean">
+        <li><b>Fixed size (固定大小)</b>：初始化時即決定長度；插入／刪除需搬移元素（或重建陣列）。</li>
+        <li><b>Homogeneous (同質性)</b>：所有元素必須相同資料型態（Python <code class="inl">array</code> 模組甚至不支援字串陣列，需用 <code class="inl">numpy</code> 或 <code class="inl">list</code>）。</li>
+        <li><b>Contiguous memory (連續記憶體)</b>：知道起始位址即可用公式 <span class="math">addr + i × size</span> 在 <b>O(1)</b> 直接跳至任意索引！</li>
+      </ol>
+    </div>
+    <div class="card gold">
+      <h4>NumPy 陣列關鍵考點</h4>
+      <ul class="clean">
+        <li><b>Insert / Delete 是 O(n) 原因</b>：NumPy 大小固定，<code class="inl">np.insert()</code> 與 <code class="inl">np.delete()</code> <b>會配置全新的記憶體陣列並把舊元素全部複製過去</b>（不會就地修改原陣列）。</li>
+        <li><b>View vs Copy</b>：<code class="inl">arr.view()</code> 共用同一塊底層資料（改 copy 會影響 original）；<code class="inl">arr.copy()</code> 建立獨立複本。</li>
+        <li><b>同質型態自動升級</b>：<code class="inl">np.array([-64, 5, True])</code> → <code class="inl">int</code>；加入浮點數 <code class="inl">5.98</code> → 全轉 <code class="inl">float64</code>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>操作</th><th>標準 Array / NumPy Array</th><th>背後的機制差異</th></tr>
+      <tr><td>Access（索引存取）</td><td class="o-fast">O(1)</td><td>連續記憶體位址直接計算跳轉</td></tr>
+      <tr><td>Search（未排序搜尋）</td><td class="o-mid">O(n)</td><td>需線性檢查（<code class="inl">np.where()</code> 回傳索引 tuple）</td></tr>
+      <tr><td>Insert / Delete</td><td class="o-mid">O(n)</td><td>傳統固定陣列需向右／左位移元素；NumPy 需建立全新陣列並複製元素</td></tr>
+    </table>
+  </div>
+
+  <div class="code-card">
+    <div class="code-head"><span>4. Arrays/Lecture Codes — 核心 API 精選（addressing / view vs copy / insert &amp; delete）</span><button class="copy-btn">複製代碼</button></div>
+    <pre class="py">
+from array import array
+import numpy as np
+
+# 1. Python array 模組 & 記憶體位址 (array_addressing.py)
+scores = array('H', [80, 71, 55])
+print(scores.buffer_info())  # (起始記憶體位址, 元素個數)
+
+# 2. NumPy 建立、View vs Copy (numpy_copy_array.py / v2)
+orig = np.array([1, 2, 3, 4, 5])
+v = orig.view(); v[0] = 10   # orig[0] 也變成 10！
+c = orig.copy(); c[0] = 99   # orig 不受影響
+
+# 3. NumPy 插入與刪除皆回傳「新陣列」(O(n))
+new_ins = np.insert(orig, 2, 10)   # 在 index 2 插入 10
+new_del = np.delete(orig, [2])     # 刪除 index 2，原 orig 不變
+idx = np.where(orig == 3)[0]       # 回傳符合條件的索引陣列</pre>
+  </div>
+
+  <details class="sol">
+    <summary>Problem Set 1 Q3（measurement_data.csv 移除 N/A 並附加平均值）參考解法</summary>
+    <div class="sol-body">
+      <div class="code-card">
+        <div class="code-head"><span>Problem Set 1 Q3 — NumPy 清理 N/A 並計算平均</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+import csv
+import numpy as np
+
+def clean_and_append_avg(csv_path="measurement_data.csv"):
+    valid_vals = []
+    with open(csv_path, "r", newline="") as f:
+        reader = csv.reader(f)
+        header = next(reader, None)
+        for row in reader:
+            if len(row) >= 2 and row[1].strip().upper() != "N/A":
+                valid_vals.append(float(row[1]))
+    if not valid_vals:
+        return np.array([], dtype=float)
+    arr = np.array(valid_vals, dtype=float)
+    avg = float(np.mean(arr))
+    return np.append(arr, avg)  # 建立新 NumPy array 並附上平均值</pre>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 5: LISTS, STACKS & QUEUES ==================== -->
+<section class="module-section pre-midterm" id="mod5" data-mod="mod5" data-keywords="List Stack Queue PriorityQueue LIFO FIFO Amortized Dynamic Resizing">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lecture 5 + Tutorial 2 · 期中前基礎</span><h2>5. 串列、堆疊、佇列與優先佇列 (Lists, Stacks &amp; Queues)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-pre">期中範圍</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card info">
+      <h4>Python List vs Array 核心差異</h4>
+      <ul class="clean">
+        <li><b>Dynamic Size (動態大小)</b>：初始化會預先配置額外連續槽位；快滿時自動配置更大新串列並搬移舊元素（<b>Resizing</b>）。</li>
+        <li><b>Heterogeneous (異質性)</b>：可混合存放 <code class="inl">int</code>, <code class="inl">float</code>, <code class="inl">str</code> 等（實際儲存指向各 PyObject 的指標）。</li>
+        <li><b>複雜度陷阱（Midterm Revision 重點）</b>：
+          <br>• Access: <span class="o-fast">O(1)</span>；Search (<code class="inl">in</code> / <code class="inl">.index()</code>): <span class="o-mid">O(n)</span>
+          <br>• Front / Middle Insert &amp; Delete: <span class="o-mid">O(n)</span>（需位移後續元素）
+          <br>• End Append / Pop: <b>Amortized <span class="o-fast">O(1)</span></b>；偶發 Resize 時 Worst Case 為 <span class="o-slow">O(n)</span>。
+        </li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>Stack / Queue / PriorityQueue 核心觀念</h4>
+      <ul class="clean">
+        <li><b>Stack (LIFO 後進先出)</b>：<code class="inl">push</code> (<code class="inl">append</code>) <span class="o-fast">O(1)</span>、<code class="inl">pop()</code> <span class="o-fast">O(1)</span>、<code class="inl">peek()</code> (<code class="inl">stack[-1]</code>) <span class="o-fast">O(1)</span>。</li>
+        <li><b>Queue (FIFO 先進先出)</b>：若用 Python <code class="inl">list.pop(0)</code> 實作 <code class="inl">dequeue</code>，前端移除會造成 <span class="o-mid">O(n)</span> 位移（用 <code class="inl">collections.deque.popleft()</code> 才為 <span class="o-fast">O(1)</span>）。Python <code class="inl">queue.Queue</code> <b>無內建 <code class="inl">search()</code> 與 <code class="inl">peek()</code></b>。</li>
+        <li><b>PriorityQueue (<code class="inl">queue.PriorityQueue</code>)</b>：預設依數值<b>由小到大</b>出隊（1 比 2 高優先）；若優先度相同，依 tuple 下一欄位（如次優先度 <code class="inl">(1, 3)</code> 早於 <code class="inl">(1, 5)</code>，或字串字典序）決定順序。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-head"><span>5. Lists, Stacks &amp; Queues/Lecture Codes — Stack / Queue / PriorityQueue 課程範例</span><button class="copy-btn">複製代碼</button></div>
+    <pre class="py" data-hl="10,20,25">
+import queue
+
+class Stack:
+    def __init__(self): self.stack = []
+    def is_empty(self): return len(self.stack) == 0
+    def push(self, item): self.stack.append(item)         # Amortized O(1)
+    def pop(self): return "Stack is empty" if self.is_empty() else self.stack.pop()  # O(1)
+    def peek(self): return "Stack is empty" if self.is_empty() else self.stack[-1]  # O(1)
+
+class Queue:
+    def __init__(self): self.queue = []
+    def enqueue(self, item): self.queue.append(item)      # O(1) amortized
+    def dequeue(self): return "Queue is empty" if not self.queue else self.queue.pop(0)  # list.pop(0) -> O(n)!
+
+# PriorityQueueWithMultiplePriorities.py：多重優先分數
+pq = queue.PriorityQueue()
+pq.put(((3, 2), 'Apple'))
+pq.put(((1, 5), 'Banana'))
+pq.put(((1, 3), 'Orange'))
+print(pq.get())  # 輸出 ((1, 3), 'Orange')，因為 1==1 且 3 < 5</pre>
+  </div>
+
+  <details class="sol">
+    <summary>Class Exercise 3 (反轉 DNA 序列) &amp; Tutorial 2 完整詳解</summary>
+    <div class="sol-body">
+      <p><b>Tutorial 2 重點問答：</b></p>
+      <ul class="clean">
+        <li><b>Q1c (對 NumPy array 使用擴增／附加會否違反固定大小屬性？)</b>：不會真正擴充原陣列，因為 Python/NumPy 會建立一個包含新元素的<b>全新陣列物件</b>。</li>
+        <li><b>Q1e (移除元素對複雜度的影響)</b>：無論 <code class="inl">array</code> 位移還是 <code class="inl">np.delete</code> 複製重建，時間複雜度皆為 <span class="math">O(n)</span>。</li>
+        <li><b>Q3 &amp; Q4</b>：Stack 為 LIFO（同一端進出），Queue 為 FIFO（尾進頭出）。以動態 list 實作 Stack，push 為 Amortized <span class="math">O(1)</span>（Worst <span class="math">O(n)</span>），pop 與 peek 皆為 <span class="math">O(1)</span>。</li>
+      </ul>
+      <div class="code-card">
+        <div class="code-head"><span>Class Exercise 3 — 使用 Stack 反轉 DNA 序列（不使用 slicing / reversed）</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+dna = input("Enter DNA sequence: ")
+stack = []
+for base in dna:
+    stack.append(base)
+rev = ""
+while stack:
+    rev += stack.pop()
+print("Reversed DNA:", rev)</pre>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 6: POOP & LINKED LISTS ==================== -->
+<section class="module-section pre-midterm" id="mod6" data-mod="mod6" data-keywords="POOP Composition Singly Linked List Doubly Linked List Head Tail Node">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lectures 6–7 + Tutorial 3 + Problem Set 1 Q4 · 期中前基礎</span><h2>6. Python OOP 組合與鏈結串列 (POOP &amp; Linked Lists)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-pre">期中範圍</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card info">
+      <h4>POOP 與 Composition（組合）</h4>
+      <ul class="clean">
+        <li><b>Composition (has-a 關係)</b>：如 <code class="inl">Employee</code> 內部實例化並擁有 <code class="inl">Salary</code>（或 <code class="inl">LinkedList</code> 擁有 <code class="inl">Node</code>）。當外部物件被 <code class="inl">del</code> 銷毀時，內部專屬物件的 Reference Count 歸 0 並連帶被回收（見 <code class="inl">composition_v4.py</code>）。</li>
+        <li><b>Linked List 特徵</b>：非連續記憶體、無固定上限、不支援 <span class="math">O(1)</span> 索引隨機存取，透過 <code class="inl">next</code>（與 <code class="inl">prev</code>）指標串接。</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>單向 vs 雙向鏈結串列複雜度（Class Ex 4–6 必背）</h4>
+      <ul class="clean">
+        <li><b>Singly LL（無 tail 指標）</b>：Front 增刪 <span class="o-fast">O(1)</span>；Middle / End / <code class="inl">insert_after</code> 皆須從 <code class="inl">head</code> 走訪，為 <span class="o-mid">O(n)</span>。</li>
+        <li><b>Doubly LL（有 head 與 tail 指標）</b>：Front 與 End 增刪皆為 <span class="o-fast">O(1)</span>（因有 <code class="inl">tail</code> 與 <code class="inl">prev</code>）；但搜尋、Middle 增刪、依值刪除仍為 <span class="o-mid">O(n)</span>。</li>
+        <li><b>插入指標順序鐵律</b>：必須先 <code class="inl">new_node.next = current.next</code>，再 <code class="inl">current.next = new_node</code>，否則後續節點會失聯斷鏈！</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head">
+      <span class="lab-title">互動模擬 3：Singly / Doubly Linked List 指標重接動畫器</span>
+      <div class="lab-controls" style="margin:0;">
+        <select id="ll-mode">
+          <option value="singly">Singly Linked List (無 tail)</option>
+          <option value="doubly">Doubly Linked List (含 head/tail/prev)</option>
+        </select>
+        <input id="ll-val" type="number" value="25" style="width:68px;" title="新值 / 刪除值">
+        <input id="ll-tgt" type="number" value="20" style="width:68px;" title="insert_after 的 target">
+        <button class="btn sm" id="ll-front">插頭 Front</button>
+        <button class="btn sm" id="ll-end">插尾 End</button>
+        <button class="btn sm" id="ll-after">insert_after(tgt, val)</button>
+        <button class="btn sm" id="ll-del">刪除 Delete(val)</button>
+        <button class="btn sm" id="ll-reset-list">重置串列</button>
+      </div>
+    </div>
+    <div class="lab-stage svg-scroll"><svg class="viz" id="ll-svg" viewBox="0 0 660 150"></svg></div>
+    <div class="step-bar">
+      <button class="btn sm" id="ll-prev">‹ 上一步</button>
+      <button class="btn sm primary" id="ll-next">下一步 ›</button>
+      <span class="step-note" id="ll-note"></span>
+      <span class="step-cnt" id="ll-cnt"></span>
+    </div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-head"><span>6–7. Lecture Codes — Singly &amp; Doubly Linked List 核心方法對照</span><button class="copy-btn">複製代碼</button></div>
+    <pre class="py" data-hl="10-12,24-28">
+# Singly Linked List 關鍵操作 (singlyLinkedList_Full_Code.py)
+class Node:
+    def __init__(self, data=None):
+        self.data = data
+        self.next = None
+
+def insert_after(self, target, data):
+    current = self.head
+    while current:
+        if current.data == target:
+            new_node = Node(data)
+            new_node.next = current.next   # 1. 先接後面，避免斷鏈！
+            current.next = new_node        # 2. 再把 current 指向新節點
+            return
+        current = current.next
+
+# Doubly Linked List 刪除任意節點 (consolidatedDoubleLinkedList.py)
+def delete_element(self, value):
+    current = self.head
+    while current:
+        if current.data == value:
+            if current.prev: current.prev.next = current.next
+            else: self.head = current.next
+            if current.next: current.next.prev = current.prev
+            else: self.tail = current.prev
+            self.length -= 1
+            break
+        current = current.next</pre>
+  </div>
+
+  <details class="sol">
+    <summary>Class Exercises 4–6 &amp; Tutorial 3 &amp; Problem Set 1 Q4 完整參考解答</summary>
+    <div class="sol-body">
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>操作位置</th><th>Singly LL (無 tail) · Ex 4 &amp; 5</th><th>Doubly LL (有 head &amp; tail) · Ex 6</th></tr>
+          <tr><td>Front 增／刪</td><td class="o-fast">O(1)（直接更新 head）</td><td class="o-fast">O(1)（更新 head 與 prev）</td></tr>
+          <tr><td>End 增／刪</td><td class="o-mid">O(n)（無 tail 須從 head 走到尾端）</td><td class="o-fast">O(1)（透過 tail 與 tail.prev 直接修改！）</td></tr>
+          <tr><td>Middle 增／刪 / insert_after</td><td class="o-mid">O(n)（須從 head 走訪定位目標節點）</td><td class="o-mid">O(n)（同樣須從頭或尾走訪至中間／目標）</td></tr>
+        </table>
+      </div>
+      <div class="code-card">
+        <div class="code-head"><span>Tutorial 3 Q2 — Doubly Linked List 含 count_items() 與 print_backward()</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+class DNode:
+    def __init__(self, data):
+        self.data = data; self.prev = None; self.next = None
+
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = None; self.tail = None
+
+    def append(self, val):
+        node = DNode(val)
+        if not self.head: self.head = self.tail = node
+        else: node.prev = self.tail; self.tail.next = node; self.tail = node
+
+    def print_forward(self):
+        cur, items = self.head, []
+        while cur: items.append(str(cur.data)); cur = cur.next
+        print(" -> ".join(items))
+
+    def count_items(self):
+        cur, cnt = self.head, 0
+        while cur: cnt += 1; cur = cur.next
+        print(cnt)
+
+    def print_backward(self):
+        cur, items = self.tail, []
+        while cur: items.append(str(cur.data)); cur = cur.prev
+        print(" -> ".join(items))</pre>
+      </div>
+    </div>
+  </details>
+</section>
+
+
+<!-- ==================== MODULE 7: DICTIONARIES & HASH TABLES ==================== -->
+<section class="module-section" id="mod7" data-mod="mod7" data-keywords="Dictionary Hash Table Collision Chaining Linear Quadratic Probing Double Hashing Load Factor Birthday Paradox">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lectures 8–9 + Tutorial 4 Q1 + Problem Set 2 Q1 · 期末核心</span><h2>7. 字典與雜湊表 (Dictionaries &amp; Hash Tables)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">EXAM 核心</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card info">
+      <h4>Python Dictionary 與雜湊基礎</h4>
+      <ul class="clean">
+        <li>平均情況 Insert / Access / Delete / Search 皆為 <span class="o-fast">O(1)</span>；大量碰撞或 Resize 最壞情況為 <span class="o-slow">O(n)</span>。</li>
+        <li><b>什麼能當 Dict Key？</b>必須是 <b>Hashable（通常為 Immutable 不可變型態）</b>，如 <code class="inl">str</code>, <code class="inl">int</code>, <code class="inl">tuple</code>；<code class="inl">list</code> 為可變型態會拋出 <code class="inl">TypeError: unhashable type: 'list'</code>。</li>
+        <li><b>Load Factor 與 Birthday Paradox</b>：約在填充率 <b>16.44%</b> 時即高機率出現首次碰撞；但為避免浪費太多空間，實務以 <b>Load Factor α = 0.5（50% 滿）</b> 作為擴容門檻，亦是保證 Quadratic Probing 成功的條件。</li>
+        <li><b>Dynamic Resizing（動態擴容）</b>：建立更大的新表並對所有舊元素重新計算 <span class="math">key % new_size</span>（Rehash，見 Class Ex 7）。</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>碰撞處理方法與課程標準公式（Tutorial 4 考點）</h4>
+      <ul class="clean">
+        <li><b>Open Hashing (Separate Chaining)</b>：每個槽位是一個串列／鏈結串列，碰撞直接串在同一個桶裡。缺點：若某桶過長，查詢退化為 <span class="math">O(n)</span>。</li>
+        <li><b>Closed Hashing (Open Addressing)</b>：發生碰撞時依公式尋找下一個空槽（<span class="math">i = 0, 1, 2, …</span> 為嘗試次數）：
+          <br>• <b>Linear Probing</b>：<span class="math">h(k, i) = (h(k) + i) mod m</span>（缺點：容易產生 <b>Primary Clustering 群聚效應</b>，搜尋變慢）
+          <br>• <b>Quadratic Probing</b>：<span class="math">h(k, i) = (h(k) + i²) mod m</span>（拉開間隔解群聚；須滿足 <b>Table size m 為質數且 α &lt; 0.5</b>，否則可能永遠找不到空位！）
+          <br>• <b>Double Hashing</b>：<span class="math">h(k, i) = (h(k) + i × h₂(k)) mod m</span>，其中 <span class="math">h₂(k) = P − (k mod P)</span>，<b>P 為最接近且小於表長 m 的質數</b>。
+        </li>
+        <li><b>搜尋與刪除規則</b>：Open Addressing 搜尋時遇到<b>空槽即可立刻停止</b>（代表目標一定不在表中）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head">
+      <span class="lab-title">互動模擬 4：Hash Table 碰撞與探測公式計算器</span>
+      <div class="lab-controls" style="margin:0;">
+        <select id="hash-preset">
+          <option value="ex8">Class Ex 8 (m=10, Linear: 2,3,4,8,13,35)</option>
+          <option value="ex9">Class Ex 9 (m=10, Quadratic: 2,3,4,8,13,35)</option>
+          <option value="ex10">Class Ex 10 (m=10, Double: 11,21,32,52)</option>
+          <option value="tut4a">Tutorial 4 Q1a (m=11: 23,34,45,12,56)</option>
+          <option value="tut4b">Tutorial 4 Q1b 循環陷阱 (m=8: 16,24,32,40)</option>
+        </select>
+      </div>
+    </div>
+    <div class="lab-controls">
+      <label>Size m: <input id="hash-size" type="number" value="10" min="3" max="23" style="width:58px;"></label>
+      <label>Prime P: <input id="hash-prime" type="number" value="7" min="2" max="22" style="width:58px;"></label>
+      <select id="hash-method">
+        <option value="linear">Linear Probing</option>
+        <option value="quadratic">Quadratic Probing</option>
+        <option value="double">Double Hashing</option>
+        <option value="chaining">Separate Chaining</option>
+      </select>
+      <label style="flex:1;min-width:180px;">Keys: <input id="hash-keys" type="text" value="2, 3, 4, 8, 13, 35" style="width:76%;"></label>
+      <button class="btn sm primary" id="hash-run">執行模擬</button>
+    </div>
+    <div class="lab-stage" id="hash-stage"></div>
+    <div class="step-bar">
+      <button class="btn sm" id="hash-reset">⟲ 重置</button>
+      <button class="btn sm" id="hash-prev">‹ 上一步</button>
+      <button class="btn sm primary" id="hash-next">下一步 ›</button>
+      <span class="step-note" id="hash-note"></span>
+      <span class="step-cnt" id="hash-cnt"></span>
+    </div>
+  </div>
+
+  <details class="sol">
+    <summary>Class Exercises 7–10 &amp; Tutorial 4 Q1 &amp; Problem Set 2 Q1 完整逐步推演與解答</summary>
+    <div class="sol-body">
+      <ul class="clean">
+        <li><b>Class Ex 7（擴容 Rehash）</b>：擴容後（如容量 10 變 20），不可直接把元素放在原索引！必須對每個舊 key 重新套用新的雜湊函式 <span class="math">key % new_capacity</span> 映射到新表對應位置，才能確保日後 <code class="inl">get()</code> 找得到。</li>
+        <li><b>Tutorial 4 Q1a (m=11, 插入 23, 34, 45, 12, 56)</b>：五個數對 11 取餘皆為 <b>1</b>（<span class="math">23%11=1, 34%11=1, 45%11=1, 12%11=1, 56%11=1</span>）！
+          <br>• 若選 <b>Linear Probing</b>：23→<b>1</b>；34→(1+1)=<b>2</b>；45→(1+2)=<b>3</b>；12→(1+3)=<b>4</b>；56→(1+4)=<b>5</b>。
+          <br>• 若選 <b>Quadratic Probing</b>：23→<b>1</b>；34→(1+1²)=<b>2</b>；45→(1+2²)=<b>5</b>；12→(1+3²)=<b>10</b>；56→(1+4²) mod 11 = 17 mod 11 = <b>6</b>。</li>
+        <li><b>Tutorial 4 Q1b (m=8, 插入 16, 24, 32, 40)</b>：全部 <span class="math">k mod 8 = 0</span>！
+          <br>• <b>Linear Probing</b>：16→<b>0</b>；24→<b>1</b>；32→<b>2</b>；40→<b>3</b>。雖全部成功插入，但形成嚴重 <b>Primary Clustering</b>（連續佔滿 0..3）。
+          <br>• <b>Quadratic Probing</b>：16→<b>0</b>；24 (i=1)→(0+1)%8=<b>1</b>；32 (i=2)→(0+4)%8=<b>4</b>；<b>40 陷入無限循環</b>（i=1→1, i=2→4, i=3→1, i=4→0, i=5→1, i=6→4, i=7→1, i=8→0... 永遠只踩到 {0,1,4}，無法插入！原因：m=8 非質數且 α 達 0.5）。
+          <br>• <b>Double Hashing</b>（最接近且小於 8 的質數 <b>P = 7</b>）：<span class="math">h₂(k) = 7 − (k mod 7)</span>。
+            16→<b>0</b>；
+            24：<span class="math">h₂(24)=7−(24%7)=7−3=4</span> → i=1: (0+4)%8 = <b>4</b>；
+            32：<span class="math">h₂(32)=7−(32%7)=7−4=3</span> → i=1: (0+3)%8 = <b>3</b>；
+            40：<span class="math">h₂(40)=7−(40%7)=7−5=2</span> → i=1: (0+2)%8 = <b>2</b>。結果：全部成功分散（0:16, 2:40, 3:32, 4:24）！</li>
+      </ul>
+      <div class="code-card">
+        <div class="code-head"><span>Problem Set 2 Q1 — POOP HashTable 參考實作（Chaining / Open Addressing）</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+class HashTable:
+    def __init__(self, size=10):
+        self.size = size
+        self.table = [[] for _ in range(size)]  # Separate Chaining
+
+    def _hash(self, key: int) -> int:
+        return key % self.size
+
+    def insert(self, exp_id: int, measurement: float):
+        idx = self._hash(exp_id)
+        for i, (k, _) in enumerate(self.table[idx]):
+            if k == exp_id:
+                self.table[idx][i] = (exp_id, measurement)
+                return
+        self.table[idx].append((exp_id, measurement))
+
+    def retrieve(self, exp_id: int):
+        idx = self._hash(exp_id)
+        for k, v in self.table[idx]:
+            if k == exp_id:
+                return v
+        return None
+# Worst-case: 若所有 key 碰撞至同一個桶，insert 與 retrieve 皆退化為 O(n)；平均為 O(1)。</pre>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 8: SEARCH ALGORITHMS ==================== -->
+<section class="module-section" id="mod8" data-mod="mod8" data-keywords="Search Linear Binary Jump Search bisect sqrt(n) Complexity">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lecture 10 + Tutorial 4 Q2 + Problem Set 2 Q2 · 含少量編碼考題</span><h2>8. 搜尋演算法 (Search Algorithms: Linear, Binary, Jump)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">EXAM 必考＋寫碼</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>演算法</th><th>Big O (Worst/Avg)</th><th>前提條件</th><th>核心機制</th><th>優點與缺點</th></tr>
+      <tr>
+        <td><b>Linear Search</b></td><td class="o-mid">O(n) <span style="font-weight:400;">(Best O(1))</span></td><td>無須排序</td><td>從頭到尾逐一比對</td>
+        <td>優：不需排序、適用 Linked List、小資料快<br>缺：大資料極慢</td>
+      </tr>
+      <tr>
+        <td><b>Binary Search</b></td><td class="o-fast">O(log n)</td><td><b>必須已排序</b><br>且支援索引存取</td><td>每次檢查 <code class="inl">mid</code>，淘汰一半搜尋空間</td>
+        <td>優：大資料集極快<br>缺：必須先排序（否則會出錯或增加 <span class="math">O(n log n)</span> 排序成本）</td>
+      </tr>
+      <tr>
+        <td><b>Jump Search</b></td><td class="o-mid">O(√n)</td><td><b>必須已排序</b></td><td>固定步長 <span class="math">m = ⌊√n⌋</span> 跳躍比對區塊尾端，找到區間再回頭線性搜尋</td>
+        <td>速度介於 Linear 與 Binary 之間；不需像 Binary 反覆往回跳太多隨機位址；共約 <span class="math">n/m + m</span> 步</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card gold">
+    <h4>考點推導：為何 Jump Search 最佳步長 <span class="math">m = √n</span> 且複雜度為 <span class="math">O(√n)</span>？</h4>
+    <p style="margin-bottom:0;">將長度 <span class="math">n</span> 的陣列切成每塊大小 <span class="math">m</span>，最多跳躍 <span class="math">n/m</span> 次到達目標所在區塊，並在該區塊內最多線性比對 <span class="math">m</span> 次 → 總比較次數為 <span class="math">f(m) = n/m + m</span>。對 <span class="math">m</span> 微分令其為 0：<span class="math">-n/m² + 1 = 0 ⇒ m = √n</span>，代回得最小總步數 <span class="math">2√n = O(√n)</span>！</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head">
+      <span class="lab-title">互動模擬 5：Linear / Binary / Jump Search 同步步進比較</span>
+      <div class="lab-controls" style="margin:0;">
+        <select id="srch-alg">
+          <option value="jump">Jump Search (m = ⌊√n⌋)</option>
+          <option value="binary">Binary Search (對半搜尋)</option>
+          <option value="linear">Linear Search (線性掃描)</option>
+        </select>
+        <input id="srch-arr" type="text" value="0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610" style="width:270px;">
+        <label>Target: <input id="srch-tgt" type="number" value="21" style="width:66px;"></label>
+        <button class="btn sm primary" id="srch-run">開始搜尋</button>
+      </div>
+    </div>
+    <div class="lab-stage" id="srch-stage"></div>
+    <div class="step-bar">
+      <button class="btn sm" id="srch-reset">⟲ 重置</button>
+      <button class="btn sm" id="srch-prev">‹ 上一步</button>
+      <button class="btn sm primary" id="srch-next">下一步 ›</button>
+      <span class="step-note" id="srch-note"></span>
+      <span class="step-cnt" id="srch-cnt"></span>
+    </div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-head"><span>Lecture 10 完整課程代碼 — Linear / Binary (含 bisect 與手寫) / Jump Search</span><button class="copy-btn">複製代碼</button></div>
+    <pre class="py" data-hl="12-23,31-42">
+import bisect, math
+
+# 1. Linear Search (Implementation v2)
+def linear_search(arr, target):
+    for i in range(len(arr)):
+        if arr[i] == target:
+            return i
+    return -1
+
+# 2a. Binary Search - 手寫版 (Without Bisect)
+def binary_search(sorted_list, target):
+    low = 0
+    high = len(sorted_list) - 1
+    while low <= high:
+        middle = low + (high - low) // 2
+        value = sorted_list[middle]
+        if value < target:
+            low = middle + 1
+        elif value > target:
+            high = middle - 1
+        else:
+            return middle
+    return -1
+
+# 2b. Binary Search - bisect 函式庫版
+def binary_search_bisect(sorted_list, target):
+    index = bisect.bisect_left(sorted_list, target)
+    if index < len(sorted_list) and sorted_list[index] == target:
+        return index
+    return -1
+
+# 3. Jump Search (修正投影片邊界後的安全實作)
+def jump_search(sorted_list, target):
+    n = len(sorted_list)
+    if n == 0: return -1
+    block_size = max(1, int(math.sqrt(n)))
+    prev = 0
+    current = block_size
+    while sorted_list[min(current, n) - 1] < target:  # 檢查當前區塊最後一格
+        prev = current
+        current += block_size
+        if prev >= n:
+            return -1
+    for i in range(prev, min(current, n)):            # 在鎖定區塊內線性搜尋
+        if sorted_list[i] == target:
+            return i
+    return -1</pre>
+  </div>
+
+  <div class="card warn">
+    <h4>Lecture 10 Jump Search 投影片邊界細節提醒</h4>
+    <p style="margin-bottom:0;">Lecture 10 p.11 原圖使用 <code class="inl">while current &lt; n and sorted_list[current] &lt; target</code> 配合 <code class="inl">for i in range(prev, min(current, n))</code>。若恰好 <code class="inl">target == sorted_list[current]</code>，迴圈會提前跳出而漏掉 <code class="inl">current</code> 那一格！實作時應寫成上方 <code class="inl">sorted_list[min(current, n) - 1] &lt; target</code>（對齊投影片 p.4 文字「compare the last element of each block with the target」）。</p>
+  </div>
+
+  <details class="sol">
+    <summary>Tutorial 4 Q2 實測數據對照（1,000 ~ 2,000,000 筆資料）</summary>
+    <div class="sol-body">
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>演算法</th><th>1,000 numbers</th><th>500,000 numbers</th><th>1,000,000 numbers</th><th>2,000,000 numbers</th></tr>
+          <tr><td>Linear Search <span class="math">O(n)</span></td><td>0.000022460 s</td><td>0.006316860 s</td><td>0.008539480 s</td><td>0.023535800 s</td></tr>
+          <tr><td>Binary Search <span class="math">O(log n)</span></td><td>0.000001420 s</td><td>0.000004900 s</td><td>0.000015620 s</td><td>0.000004180 s</td></tr>
+          <tr><td>Jump Search <span class="math">O(√n)</span></td><td>0.000003960 s</td><td>0.000029920 s</td><td>0.000063480 s</td><td>0.000141620 s</td></tr>
+        </table>
+      </div>
+      <p class="small">（註：以上為於課程 CSV 檔以固定隨機種子實測 5 次平均秒數；200 萬筆時 Binary 比 Linear 快數千倍，Jump 穩定介於兩者之間。）</p>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 9: SORTING ALGORITHMS ==================== -->
+<section class="module-section" id="mod9" data-mod="mod9" data-keywords="Sort Bubble Insertion Selection Merge TimSort Counting Radix Growth Ratio">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lectures 12–13 + Tutorial 5 Q1 + Problem Set 2 Q3 · 期末核心</span><h2>9. 排序演算法大全 (7 Sorting Algorithms)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">EXAM 核心</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>演算法</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>核心特性與考點比較</th></tr>
+      <tr><td><b>Bubble Sort</b></td><td class="o-slow">O(n²) <span class="small">(無旗標)</span></td><td class="o-slow">O(n²)</td><td class="o-slow">O(n²)</td><td class="o-fast">O(1)</td><td>相鄰兩兩比較交換，每輪將最大元素「浮」到最右。</td></tr>
+      <tr><td><b>Insertion Sort</b></td><td class="o-fast">O(n)</td><td class="o-slow">O(n²)</td><td class="o-slow">O(n²)</td><td class="o-fast">O(1)</td><td><b>已排序／近乎排序極快 (Best O(n))</b>！Tutoral 5 Exp 3 實測 8000 筆排序過僅 0.0005s vs 隨機 0.81s。</td></tr>
+      <tr><td><b>Selection Sort</b></td><td class="o-slow">O(n²)</td><td class="o-slow">O(n²)</td><td class="o-slow">O(n²)</td><td class="o-fast">O(1)</td><td>每輪找未排序區最小值與前端交換；即使已排序仍須掃完 <span class="math">O(n²)</span>。</td></tr>
+      <tr><td><b>Merge Sort</b></td><td class="o-mid">O(n log n)</td><td class="o-mid">O(n log n)</td><td class="o-mid">O(n log n)</td><td class="o-mid">O(n)</td><td>Divide &amp; Conquer，穩定表現但每層需配置額外陣列合併（空間 <span class="math">O(n)</span>）。</td></tr>
+      <tr><td><b>TimSort</b></td><td class="o-fast">O(n)</td><td class="o-mid">O(n log n)</td><td class="o-mid">O(n log n)</td><td class="o-mid">O(n)</td><td>Python <code class="inl">sort()</code>/<code class="inl">sorted()</code> 底層：<b>Merge Sort + Insertion Sort 混合</b>（小於 min_run=32 用 Insertion Sort，再 Merge 各 Run）。因以 C 實作且善用自然 Run，實測比純 Python Merge Sort 快非常多！</td></tr>
+      <tr><td><b>Counting Sort</b></td><td class="o-fast">O(n + m)</td><td class="o-fast">O(n + m)</td><td class="o-fast">O(n + m)</td><td class="o-mid">O(m)</td><td><b>非比較排序</b>，<span class="math">m</span> 為值域最大值；只適用小範圍整數，遇極端大值（如只排 8 個數最大 99）極浪費空間，不直接支援浮點/字串。</td></tr>
+      <tr><td><b>Radix Sort</b></td><td class="o-fast">O(dn)</td><td class="o-fast">O(dn)</td><td class="o-fast">O(dn)</td><td class="o-mid">O(n + k)</td><td>依位數（個、十、百…）分桶，<span class="math">d</span> 為位數（常數時可視為 <span class="math">O(n)</span>）；比 Counting Sort 更省記憶體，且<b>可排序字元與單字</b>！</td></tr>
+    </table>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head">
+      <span class="lab-title">互動模擬 6：7 種排序演算法動態過程（時間步驟 ＋ 空間複雜度／記憶體配置即時視覺化）</span>
+      <div class="lab-controls" style="margin:0;">
+        <select id="sort-alg">
+          <option value="bubble">1. Bubble Sort · Space O(1)</option>
+          <option value="insertion">2. Insertion Sort · Space O(1)</option>
+          <option value="selection">3. Selection Sort · Space O(1)</option>
+          <option value="merge">4. Merge Sort (遞迴分裂樹 + left/right/merged) · Space O(n)</option>
+          <option value="tim">5. TimSort (Runs + Merge Buffer) · Space O(n)</option>
+          <option value="counting">6. Counting Sort (countArray + 輸出陣列) · Space O(n+m)</option>
+          <option value="radix">7. Radix Sort (0–9 分桶) · Space O(n+k)</option>
+        </select>
+        <input id="sort-arr" type="text" value="3, 7, 8, 5, 4, 2, 6, 1" style="width:200px;">
+        <button class="btn sm primary" id="sort-run">載入陣列</button>
+      </div>
+    </div>
+    <div class="lab-stage" id="sort-stage"></div>
+    <div class="step-bar">
+      <button class="btn sm" id="sort-prev">‹ 上一步</button>
+      <button class="btn sm primary" id="sort-play">▶ 自動播放／暫停</button>
+      <button class="btn sm" id="sort-next">下一步 ›</button>
+      <button class="btn sm" id="sort-reset">⟲ 重置</button>
+      <span class="step-note" id="sort-note"></span>
+      <span class="step-cnt" id="sort-cnt"></span>
+    </div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-head"><span>Lectures 12–13 課程標準代碼 — Bubble / Insertion / Selection / Merge / Counting Sort</span><button class="copy-btn">複製代碼</button></div>
+    <pre class="py">
+def bubble_sort(array):
+    n = len(array)
+    for i in range(n - 1):
+        for j in range(n - i - 1):
+            if array[j] > array[j + 1]:           # 改為 < 即為降序 (Class Ex 12)
+                array[j], array[j + 1] = array[j + 1], array[j]
+
+def insertion_sort(array):
+    n = len(array)
+    for i in range(1, n):
+        key = array[i]
+        j = i - 1
+        while j >= 0 and array[j] > key:          # 改為 array[j] < key 即為降序
+            array[j + 1] = array[j]
+            j -= 1
+        array[j + 1] = key
+
+def selection_sort(array):
+    n = len(array)
+    for i in range(n - 1):
+        min_index = i
+        for j in range(i + 1, n):
+            if array[j] < array[min_index]:       # 改為 > 即找最大值 (降序)
+                min_index = j
+        array[i], array[min_index] = array[min_index], array[i]
+
+def merge(left, right):
+    merged, left_idx, right_idx = [], 0, 0
+    while left_idx < len(left) and right_idx < len(right):
+        if left[left_idx] < right[right_idx]:
+            merged.append(left[left_idx]); left_idx += 1
+        else:
+            merged.append(right[right_idx]); right_idx += 1
+    merged.extend(left[left_idx:])
+    merged.extend(right[right_idx:])
+    return merged
+
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left_half = merge_sort(arr[:mid])
+    right_half = merge_sort(arr[mid:])
+    return merge(left_half, right_half)
+
+def counting_sort(arr):
+    max_element = max(arr)
+    count = [0] * (max_element + 1)
+    for num in arr:
+        count[num] += 1
+    sorted_arr = []
+    for i in range(len(count)):
+        sorted_arr.extend([i] * count[i])
+    return sorted_arr</pre>
+  </div>
+
+  <details class="sol">
+    <summary>Tutorial 5 Q1 實驗數據、倍增分析與 Radix Sort 字串範例詳解</summary>
+    <div class="sol-body">
+      <ul class="clean">
+        <li><b>實測成長倍率 (Tutorial 5 Q1d i)</b>：於 4,000 → 8,000 筆實測：Bubble (0.450s → 2.028s, ×4.5)、Insertion (0.182s → 0.859s, ×4.7)、Selection (0.193s → 0.833s, ×4.3)，皆符合 <span class="math">O(n²)</span> 倍增約 4 倍預測（微幅超出通常因快取／系統背景負載）。</li>
+        <li><b>估算 Bubble Sort 排 2,000,000 筆耗時 (Q1d ii)</b>：<span class="math">2,000,000 / 8,000 = 250</span> 倍規模；依 <span class="math">O(n²)</span> 估算需 <span class="math">250² × 2.0s = 62,500 × 2.0s ≈ 125,000 秒 ≈ 34.7 小時</span>！因此大型資料集實驗無法跑 <span class="math">O(n²)</span> 演算法。</li>
+        <li><b>Radix Sort 排單字 Take Home Exercise (Lecture 13-4 p.10)</b>：將 <code class="inl">["Dad", "Dog", "House", "Cat", "Walk"]</code> 依相同長度補齊尾部空白（如長度 5），從最右字母（LSD）到最左字母依 27 個桶（空白 + A–Z）逐輪分桶收回，得 <code class="inl">["Cat", "Dad", "Dog", "House", "Walk"]</code>。</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 10: TREES (BST, AVL, 2-3, 2-3-4) ==================== -->
+<section class="module-section" id="mod10" data-mod="mod10" data-keywords="Tree BST AVL Balance Factor LL RR LR RL 2-3 Tree 2-3-4 Tree Borrow Merge Right-bias Left-bias">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lectures 14, 15, 17 + Tutorial 5 Q2 + Tutorial 7 + PS2 Q4 · 期末重中之重</span><h2>10. 樹結構全攻略：BST、AVL、2-3 Tree、2-3-4 Tree</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">EXAM 最重點</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="card info">
+    <h4>課程嚴格定義（切勿與部分外部教材混淆！）</h4>
+    <ul class="clean" style="margin-bottom:0;">
+      <li><b>Height (樹高)</b>：從 root 到最遠 leaf 路徑上的 <b>Edge（邊）數量</b>。單節點樹 <span class="math">height = 0</span>；空樹（<code class="inl">None</code>）<span class="math">height = -1</span>。</li>
+      <li><b>AVL Balance Factor (BF)</b>：<span class="math">BF(node) = height(left) − height(right)</span>，合法範圍為 <b>{-1, 0, +1}</b>。</li>
+    </ul>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>1. BST (Binary Search Tree)</h4>
+      <ul class="clean">
+        <li>左子樹所有值 &lt; 父節點 &lt; 右子樹所有值；Insert / Search / Delete 平均 <span class="o-fast">O(log n)</span>，若依排序插入形成傾斜樹 (height = n−1) 則退化為 <span class="o-slow">O(n)</span>。</li>
+        <li><b>刪除三種情境</b>：
+          <br>1. <b>無子節點 (Leaf)</b>：直接設為 <code class="inl">None</code>。
+          <br>2. <b>僅單邊子樹</b>：以該子節點直接取代。
+          <br>3. <b>兩個子節點</b>：找<b>右子樹最小值 (Inorder Successor)</b> 或<b>左子樹最大值 (Inorder Predecessor)</b> 覆蓋當前節點值，再遞迴刪除該替換節點。</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>2. AVL Tree（自平衡二元搜尋樹）</h4>
+      <ul class="clean">
+        <li>Insert / Delete / Search 最壞保證 <span class="o-fast">O(log n)</span>（樹高 ≤ <span class="math">1.44 log₂ n</span>）。</li>
+        <li><b>旋轉規則（永遠針對從底部向上第一個失衡節點與其較高側子節點處理）</b>：
+          <br>• <b>LL</b>：A 的 <code class="inl">BF = +2</code>、左子 B 的 <code class="inl">BF = +1 或 0</code> → <code class="inl">rotate_right(A)</code>
+          <br>• <b>LR</b>：A 的 <code class="inl">BF = +2</code>、左子 B 的 <code class="inl">BF = -1</code> → 先 <code class="inl">rotate_left(B)</code> 再 <code class="inl">rotate_right(A)</code>
+          <br>• <b>RR</b>：A 的 <code class="inl">BF = -2</code>、右子 B 的 <code class="inl">BF = -1 或 0</code> → <code class="inl">rotate_left(A)</code>
+          <br>• <b>RL</b>：A 的 <code class="inl">BF = -2</code>、右子 B 的 <code class="inl">BF = +1</code> → 先 <code class="inl">rotate_right(B)</code> 再 <code class="inl">rotate_left(A)</code>
+        </li>
+        <li><b>刪除注意事項</b>：插入最多只需旋轉 1 次；但<b>刪除沿途回溯時可能需要在多個祖先節點連續觸發旋轉</b>！且左子／右子 <code class="inl">BF == 0</code> 時必須視為單旋轉（LL / RR），不能做雙旋轉。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>3. 2-3 Tree（3-way B-Tree · 依 Instructor Notes）</h4>
+      <ul class="clean">
+        <li><b>性質</b>：Degree m=3，每個內部節點至少有 <span class="math">⌈3/2⌉ = 2</span> 個子節點（1 或 2 個 key）；所有葉節點必在同一層；BST 向下生長，<b>2-3 Tree 向上生長 (Grow upward)</b>。</li>
+        <li><b>插入 (Split)</b>：節點放入第 3 個 key（無空間）→ 分裂成左右各 1 key，<b>中間鍵向上提升</b>（若上層也滿則連鎖分裂）。</li>
+        <li><b>刪除（關鍵優先順序！）</b>：
+          <br>• 若刪除內部節點鍵：依講義手寫筆記，可由<b>左子樹最大鍵 (Predecessor)</b> 替換後在葉節點刪除。
+          <br>• 若節點變空 (Vacant)：
+            <br>1. <b>Case 3: Borrow (最高優先！)</b> — 若相鄰左或右兄弟有 2 個鍵，父鍵下來填補空位，兄弟將相鄰鍵推上父節點（並將該鍵原本的內側子樹過戶給空節點一邊！）。
+            <br>2. <b>Case 2: Merge</b> — 兄弟皆只有 1 鍵無法借時，將父鍵拉下與左或右兄弟合併；若父節點因此變空，繼續向上 Borrow 或 Merge。</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>4. 2-3-4 Tree（Degree 4 B-Tree · 依 Instructor Notes）</h4>
+      <ul class="clean">
+        <li><b>性質</b>：每個節點可容納 1–3 個 key（最多 4 個子節點），內部節點最少 <span class="math">⌈4/2⌉ = 2</span> 個子節點，所有葉節點同層。</li>
+        <li><b>滿 4 鍵溢位分裂（偶數鍵的 Bias 約定！）</b>：
+          <br>當節點累積 4 個 key（如 <code class="inl">[10 | 20 | 30 | 40]</code>）時，無絕對唯一「正中間」：
+          <br>• <b>Right-bias（手寫講義採用的預設）</b>：右邊留較多鍵 → 提升第 2 個鍵 <b>20</b>，左留 <code class="inl">[10]</code>、右留 <code class="inl">[30 | 40]</code>。
+          <br>• <b>Left-bias</b>：左邊留較多鍵 → 提升第 3 個鍵 <b>30</b>，左留 <code class="inl">[10 | 20]</code>、右留 <code class="inl">[40]</code>。
+        </li>
+        <li><b>刪除規則</b>：與 2-3 Tree 相同，優先向有 ≥ 2 鍵的相鄰兄弟 <b>Borrow</b>（經過父鍵輪轉，並把內側子樹留在原分割鍵對應側），無法借時才拉下父鍵 <b>Merge</b>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4-in-1 Tree Workbench -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="lab-title">互動模擬 7：四合一樹結構 SVG 視覺化推演工作台（BST / AVL / 2-3 / 2-3-4）</span>
+      <div class="tabs" style="margin:0;">
+        <button class="tab-btn tree-tab" data-type="bst">BST</button>
+        <button class="tab-btn tree-tab active" data-type="avl">AVL Tree</button>
+        <button class="tab-btn tree-tab" data-type="t23">2-3 Tree</button>
+        <button class="tab-btn tree-tab" data-type="t234">2-3-4 Tree</button>
+      </div>
+    </div>
+    <div class="lab-controls">
+      <select id="tree-preset">
+        <option value="">-- 選擇課程經典案例 --</option>
+        <option value="avl_t2">AVL Test 2 (60,30,70,10,40,80,20,50 刪 80)</option>
+        <option value="avl_q3a">AVL Tutorial 7 Q3a (40,20,60,10,30,50,70,5,7,3)</option>
+        <option value="bst_ex13">BST Class Ex 13 (5,3,7,2,4,1,6,8,9,10 刪 2,5)</option>
+        <option value="bst_skew">BST 最壞傾斜樹 (1,2,3,4,5,6,7)</option>
+        <option value="t23_notes">2-3 Tree 講義插入+刪90,80 (Instructor Notes)</option>
+        <option value="t23_full_del">2-3 Tree 講義連續刪除 (刪60,20,50,40)</option>
+        <option value="t234_notes">2-3-4 Tree 講義案例 (10..100 刪100,70,30,80)</option>
+      </select>
+      <label>Insert: <input id="tree-ins" type="text" value="60, 30, 70, 10, 40, 80, 20, 50" style="width:195px;"></label>
+      <label>Delete: <input id="tree-del" type="text" value="80" style="width:95px;"></label>
+      <label id="tree-succ-wrap" style="display:none;align-items:center;gap:4px;">雙子刪除:
+        <select id="tree-succ"><option value="succ">右子樹最小 Successor</option><option value="pred">左子樹最大 Predecessor</option></select>
+      </label>
+      <label id="tree-bias-wrap" style="display:none;align-items:center;gap:4px;">分裂偏好:
+        <select id="tree-bias"><option value="right">Right-bias (講義預設)</option><option value="left">Left-bias</option></select>
+      </label>
+      <button class="btn sm primary" id="tree-run">生成推演步驟</button>
+    </div>
+    <div class="lab-stage svg-scroll">
+      <svg class="viz" id="tree-svg" viewBox="0 0 680 240"></svg>
+      <div id="tree-info" style="font-size:12.5px;color:var(--muted);margin-top:6px;font-family:Consolas,monospace;"></div>
+    </div>
+    <div class="step-bar">
+      <button class="btn sm" id="tree-start">⟲ 第一步</button>
+      <button class="btn sm" id="tree-prev">‹ 上一步</button>
+      <button class="btn sm primary" id="tree-next">下一步 ›</button>
+      <span class="step-note" id="tree-note"></span>
+      <span class="step-cnt" id="tree-cnt"></span>
+    </div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-head"><span>Tutorial 7 AVLSkeleton.py 完整參考解答（含 rotate_left / rebalance RR&amp;RL / delete_from_avl）</span><button class="copy-btn">複製代碼</button></div>
+    <pre class="py" data-hl="12-18,28-36,48-65">
+def update_height(node):
+    node.height = 1 + max(height(node.left), height(node.right))
+
+def balance_factor(node):
+    return height(node.left) - height(node.right)
+
+def rotate_right(a):
+    b = a.left; a.left = b.right; b.right = a
+    update_height(a); update_height(b)   # 必須先更新下方的 a，再更新上方的 b！
+    return b
+
+def rotate_left(a):                      # Q1 a) 解答
+    b = a.right
+    a.right = b.left
+    b.left = a
+    update_height(a)                     # 同樣先更新下方 a，再更新 b
+    update_height(b)
+    return b
+
+def rebalance(node):
+    bf = balance_factor(node)
+    if bf > 1:
+        if balance_factor(node.left) >= 0:       # LL (注意 >= 0！包含 0)
+            rotations["LL"] += 1
+            return rotate_right(node)
+        else:                                    # LR
+            rotations["LR"] += 1
+            node.left = rotate_left(node.left)
+            return rotate_right(node)
+    if bf < -1:                                  # Q1 b) 解答
+        if balance_factor(node.right) <= 0:      # RR (注意 <= 0！包含 0)
+            rotations["RR"] += 1
+            return rotate_left(node)
+        else:                                    # RL
+            rotations["RL"] += 1
+            node.right = rotate_right(node.right)
+            return rotate_left(node)
+    return node
+
+def delete_from_avl(root, val):                  # Q1 c) 解答
+    if root is None:
+        return root
+    if val < root.val:
+        root.left = delete_from_avl(root.left, val)
+    elif val > root.val:
+        root.right = delete_from_avl(root.right, val)
+    else:
+        if root.left is None and root.right is None:
+            return None                          # 直接 return None，不可對 None 呼叫 update_height！
+        elif root.left is None:
+            return root.right
+        elif root.right is None:
+            return root.left
+        else:
+            succ = find_successor(root.right)
+            root.val = succ.val
+            root.right = delete_from_avl(root.right, succ.val)  # 必須遞迴呼叫 delete_from_avl！
+    update_height(root)
+    return rebalance(root)</pre>
+  </div>
+
+  <details class="sol">
+    <summary>Tutorial 5 Q2 &amp; Tutorial 7 Q2/Q3（含兩大經典 Bug 解析）完整實測解答</summary>
+    <div class="sol-body">
+      <ul class="clean">
+        <li><b>Tutorial 5 Q2 (`BSTSkeleton.py`)</b>：
+          <br>• <code class="inl">bst_height(root)</code>：<code class="inl">if root is None: return -1; return 1 + max(bst_height(root.left), bst_height(root.right))</code>。
+          <br>• 1..7 最小高度（height=2）：<code class="inl">[4, 2, 6, 1, 3, 5, 7]</code>；最大高度非升／降序（height=6）：如 <code class="inl">[1, 7, 2, 6, 3, 5, 4]</code>（Z 字形）。
+          <br>• <code class="inl">1000_numbers.csv</code> 實測：隨機序 height = <b>24</b>（~0.00096s），升序 height = <b>999</b>（~0.04896s）；設 <code class="inl">sys.setrecursionlimit(500)</code> 時，升序樹深度達 1000 觸發 <code class="inl">RecursionError</code>，隨機樹僅深 ~25 不會報錯。</li>
+        <li><b>Tutorial 7 Q2 (`AVLSkeleton.py` 實測於 `1000_numbers.csv`)</b>：
+          <br>• BST (file order) height = <b>24</b>；BST (sorted order) height = <b>999</b>；AVL (file order) height = <b>11</b>（LL=125, RR=124, LR=117, RL=129）；AVL (sorted order) height = <b>9</b>（<b>LL=0, RR=990, LR=0, RL=0</b> — 因為升序永遠往右插入，只會向右傾斜觸發 RR 左旋！）。
+          <br>• 刪除前 500 筆後：BST 高度 24→19；AVL 高度 11→10（LL=21, RR=53, LR=23, RL=41）。</li>
+        <li><b>Tutorial 7 Q3a（在 `[40,20,60,10,30,50,70,5,7]` 中插入 `3`）</b>：
+          <br>• 插入 7 時在 10 觸發 LR 旋轉使 7 成為 20 的左子。插入 3 時到達空位前的 Call Stack（由底至頂）：<code class="inl">40 → 20 → 7 → 5 → None</code>。
+          <br>• 回程第一個遇到 <span class="math">|BF| = 2</span> 的節點是 <b>20</b>（BF = +2，其較高左子 <b>7</b> 的 BF = +1 → <b>LL Case</b> → <code class="inl">rotate_right(20)</code>）。旋轉後新根為 <b>7</b>，並由呼叫幀 <code class="inl">root = 40</code> 透過 <code class="inl">root.left = insert_into_avl(root.left, 3)</code> 接回。</li>
+        <li><b>Tutorial 7 Q3b（後繼誤呼叫 `delete_from_bst` 之 Bug）</b>：
+          <br>• 第一個失敗的是 <b>Test 3</b>：<code class="inl">PROBLEM: node 40 stores height 1, but its real height is 0</code>。原因：<code class="inl">delete_from_bst</code> 刪除後繼 30 後沒有沿途 <code class="inl">update_height</code> 與 <code class="inl">rebalance</code>，導致節點 40 的儲存高度停留在過時的 1。</li>
+        <li><b>Tutorial 7 Q3c（將 `balance_factor(node.left) &gt;= 0` 錯改為 `&gt; 0` 之 Bug）</b>：
+          <br>• 第一個失敗的是 <b>Test 2</b>：<code class="inl">PROBLEM: node 30 has BF = 2</code>。刪除 80 後，節點 60 的 BF=+2 而左子 <b>30 的 BF = 0</b>；改用 <code class="inl">&gt; 0</code> 會錯誤走進 <b>LR 分支</b>，先把 30 左旋（將 40 拉上、30 壓到左邊帶著 [10,20] 且右子為空），再右旋 60，最終讓 <b>30 的左樹高 1、右空 (-1) → BF = +2</b> 破壞平衡！</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 11: GRAPHS, DFS & BFS ==================== -->
+<section class="module-section" id="mod11" data-mod="mod11" data-keywords="Graph Directed Undirected Adjacency Matrix Adjacency List DFS BFS Stack Queue">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Lecture 16 (Part 1 &amp; 2) · 期末核心</span><h2>11. 圖結構與遍歷演算法 (Graphs, DFS &amp; BFS)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">EXAM 核心</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card info">
+      <h4>圖的表示法：Adjacency Matrix vs Adjacency List</h4>
+      <ul class="clean">
+        <li><b>Adjacency Matrix（鄰接矩陣）</b>：以 <span class="math">V × V</span> 二維陣列存 0/1（或權重）。
+          <br>• 查兩點是否有邊：<span class="o-fast">O(1)</span>（<code class="inl">matrix[src][dst] == 1</code>）。
+          <br>• 空間複雜度：<span class="o-slow">O(V²)</span>，適合稠密圖；稀疏圖浪費大量 0 空間。</li>
+        <li><b>Adjacency List（鄰接串列）</b>：List of lists，每點只記錄自己連出去的鄰居。
+          <br>• 空間複雜度：<span class="o-fast">O(V + E)</span>，稀疏圖首選。
+          <br>• 查某兩點是否有邊：<span class="o-mid">O(degree(V))</span>。</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <h4>DFS vs BFS（依 Lecture 16 Part 2 實作邏輯）</h4>
+      <ul class="clean">
+        <li><b>Depth First Search (DFS)</b>：使用 <b>Stack (LIFO)</b>，一條路走到底遇到死路或已拜訪節點才回溯 (Backtrack)。時間 <span class="math">O(V²)</span>（使用鄰接矩陣掃描列）或 <span class="math">O(V + E)</span>（使用鄰接串列）。</li>
+        <li><b>Breadth First Search (BFS)</b>：使用 <b>Queue (<code class="inl">deque</code>, FIFO)</b>，由近到遠<b>逐層 (Level-by-level)</b> 擴散搜尋；適合找無權圖最短路徑步數。</li>
+        <li><b>課程程式碼走訪細節</b>：每次先從 Stack / Queue 取出並檢查 <code class="inl">if not visited[vertex]</code>，再將鄰居依索引升序 <code class="inl">0..4</code> 放入；因此從 A(0) 出發的講義標準圖，<b>DFS 輸出為 <code class="inl">A → B → E → C → D</code></b>，<b>BFS 輸出為 <code class="inl">A → B → C → E → D</code></b>！</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head">
+      <span class="lab-title">互動模擬 8：Adjacency Matrix / List 聯動與 DFS / BFS 追蹤器（點擊矩陣格子可增刪邊！）</span>
+      <div class="lab-controls" style="margin:0;">
+        <select id="grp-alg">
+          <option value="dfs">DFS (Stack · LIFO)</option>
+          <option value="bfs">BFS (Queue · FIFO)</option>
+        </select>
+        <label>起點：<select id="grp-start"><option value="0">A (0)</option><option value="1">B (1)</option><option value="2">C (2)</option><option value="3">D (3)</option><option value="4">E (4)</option></select></label>
+        <button class="btn sm" id="grp-reset-graph">還原講義預設圖</button>
+      </div>
+    </div>
+    <div class="lab-stage">
+      <div class="grid-3" style="align-items:start;">
+        <div><svg class="viz" id="grp-svg" viewBox="0 0 470 250"></svg></div>
+        <div><div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Adjacency Matrix（點擊切換 0/1）</div><div id="grp-mat"></div></div>
+        <div><div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Adjacency List（即時同步）</div><div id="grp-list" style="border:1px solid var(--line);border-radius:8px;background:var(--surface-2);"></div></div>
+      </div>
+      <div id="grp-trace" style="margin-top:10px;padding:10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);"></div>
+    </div>
+    <div class="step-bar">
+      <button class="btn sm" id="grp-reset">⟲ 重置</button>
+      <button class="btn sm" id="grp-prev">‹ 上一步</button>
+      <button class="btn sm primary" id="grp-next">下一步 ›</button>
+      <span class="step-note" id="grp-note"></span>
+      <span class="step-cnt" id="grp-cnt"></span>
+    </div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-head"><span>Lecture 16 完整課程代碼 — Graph Adjacency Matrix + DFS + BFS + Adjacency List</span><button class="copy-btn">複製代碼</button></div>
+    <pre class="py" data-hl="16-26,28-38">
+from collections import deque
+
+class Node:
+    def __init__(self, data):
+        self.data = data
+
+class GraphMatrix:
+    def __init__(self, size):
+        self.nodes = []
+        self.matrix = [[0] * size for _ in range(size)]
+    def add_node(self, node): self.nodes.append(node)
+    def add_edge(self, src, dst): self.matrix[src][dst] = 1
+    def check_edge(self, src, dst): return self.matrix[src][dst] == 1
+
+    def dfs(self, start):
+        visited = [False] * len(self.nodes)
+        stack = [start]
+        while stack:
+            vertex = stack.pop()
+            if not visited[vertex]:
+                print(self.nodes[vertex].data, end=" ")
+                visited[vertex] = True
+            for i in range(len(self.matrix[vertex])):
+                if self.matrix[vertex][i] == 1 and not visited[i]:
+                    stack.append(i)
+
+    def bfs(self, start):
+        visited = [False] * len(self.nodes)
+        queue = deque([start])
+        while queue:
+            vertex = queue.popleft()
+            if not visited[vertex]:
+                print(self.nodes[vertex].data, end=" ")
+                visited[vertex] = True
+            for i in range(len(self.matrix[vertex])):
+                if self.matrix[vertex][i] == 1 and not visited[i]:
+                    queue.append(i)
+
+class GraphAdjList:
+    def __init__(self):
+        self.nodes = []
+        self.adjacency_list = []
+    def add_node(self, node):
+        self.nodes.append(node); self.adjacency_list.append([])
+    def add_edge(self, src, dst):
+        self.adjacency_list[src].append(dst)
+    def check_edge(self, src, dst):
+        return dst in self.adjacency_list[src]</pre>
+  </div>
+</section>
+
+
+<!-- ==================== MODULE 12: MASTER CHEAT SHEET ==================== -->
+<section class="module-section" id="cheatsheet" data-mod="cheatsheet" data-keywords="Cheat Sheet Big O Comparison Table Array List Stack Queue Linked List Hash Tree">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Cross-Topic Synthesis · 考前 10 分鐘總覽</span><h2>12. 全學期資料結構與演算法總對照表 (Master Cheat Sheet)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">必背總表</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <h3 class="sub">一、全學期資料結構橫向對比（呼應 Midterm Revision &amp; Final Review 框架）</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr>
+        <th>資料結構</th><th>結構特性</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>適用場景 / 考點備註</th>
+      </tr>
+      <tr>
+        <td><b>Array / NumPy</b></td><td>固定大小、同質、連續記憶體</td>
+        <td class="o-fast">O(1)</td><td class="o-mid">O(n)</td><td class="o-mid">O(n)</td><td class="o-mid">O(n)</td>
+        <td>索引已知的固定感測器數值、影像像素；不適合頻繁增刪（NumPy 會複製整份新陣列）。</td>
+      </tr>
+      <tr>
+        <td><b>Python List</b></td><td>動態擴容、異質、連續指標</td>
+        <td class="o-fast">O(1)</td><td class="o-mid">O(n)</td>
+        <td class="o-mid">頭/中 O(n)<br><span class="o-fast">尾 Amort. O(1)</span></td>
+        <td class="o-mid">頭/中 O(n)<br><span class="o-fast">尾 O(1)</span></td>
+        <td>通用動態序列、讀入 CSV；尾端偶發 Resize 擴容為 Worst O(n)。</td>
+      </tr>
+      <tr>
+        <td><b>Stack (LIFO)</b></td><td>同端進出（<code class="inl">push / pop / peek</code>）</td>
+        <td>僅頂端 O(1)</td><td class="o-mid">O(n)</td><td class="o-fast">push O(1)*</td><td class="o-fast">pop O(1)</td>
+        <td>遞迴 Call Stack、DFS、字串/DNA 反轉、Undo 復原。</td>
+      </tr>
+      <tr>
+        <td><b>Queue (FIFO)</b></td><td>尾進頭出（<code class="inl">enqueue / dequeue</code>）</td>
+        <td>僅頭 O(1)</td><td class="o-mid">O(n)</td><td class="o-fast">O(1)*</td><td><code class="inl">list.pop(0)</code> O(n)<br><span class="o-fast"><code class="inl">deque</code> O(1)</span></td>
+        <td>BFS 逐層遍歷、排程緩衝區；<code class="inl">queue.Queue</code> 無內建 <code class="inl">peek/search</code>。</td>
+      </tr>
+      <tr>
+        <td><b>Singly LL</b><br><span class="small">(無 tail)</span></td><td>單向指標、非連續記憶體</td>
+        <td class="o-mid">O(n)</td><td class="o-mid">O(n)</td>
+        <td><span class="o-fast">頭 O(1)</span><br>中/尾 O(n)</td>
+        <td><span class="o-fast">頭 O(1)</span><br>中/尾 O(n)</td>
+        <td>大小不定且常在前端插入；不支援隨機存取。</td>
+      </tr>
+      <tr>
+        <td><b>Doubly LL</b><br><span class="small">(有 head &amp; tail)</span></td><td>雙向 <code class="inl">prev/next</code>、可反向走訪</td>
+        <td class="o-mid">O(n)</td><td class="o-mid">O(n)</td>
+        <td class="o-fast">頭/尾 O(1)<br><span style="font-weight:400;color:var(--ink);">中 O(n)</span></td>
+        <td class="o-fast">頭/尾 O(1)<br><span style="font-weight:400;color:var(--ink);">中/依值 O(n)</span></td>
+        <td>需雙向瀏覽或頻繁在頭尾兩端增刪（如瀏覽器歷史、播放清單）。</td>
+      </tr>
+      <tr>
+        <td><b>Hash Table / Dict</b></td><td>Key-Value 雜湊映射</td>
+        <td class="o-fast">Avg O(1)<br><span class="o-slow">Worst O(n)</span></td>
+        <td class="o-fast">Avg O(1)<br><span class="o-slow">Worst O(n)</span></td>
+        <td class="o-fast">Avg O(1)<br><span class="o-slow">Worst O(n)</span></td>
+        <td class="o-fast">Avg O(1)<br><span class="o-slow">Worst O(n)</span></td>
+        <td>依唯一鍵極速查詢與聚合統計；Key 必須 Hashable；碰撞與 Resize 會降速。</td>
+      </tr>
+      <tr>
+        <td><b>BST</b></td><td>左 &lt; 根 &lt; 右（無自動平衡）</td>
+        <td>—</td>
+        <td><span class="o-fast">Avg O(log n)</span><br><span class="o-slow">Worst O(n)</span></td>
+        <td><span class="o-fast">Avg O(log n)</span><br><span class="o-slow">Worst O(n)</span></td>
+        <td><span class="o-fast">Avg O(log n)</span><br><span class="o-slow">Worst O(n)</span></td>
+        <td>依已排序輸入建立會退化成鏈狀傾斜樹（height = n−1）。</td>
+      </tr>
+      <tr>
+        <td><b>AVL Tree</b></td><td>嚴格自平衡（BF ∈ {-1,0,1}）</td>
+        <td>—</td><td class="o-fast">O(log n)</td><td class="o-fast">O(log n)</td><td class="o-fast">O(log n)</td>
+        <td>透過 LL/RR/LR/RL 保證任何輸入順序維持對數高度，查詢極穩。</td>
+      </tr>
+      <tr>
+        <td><b>2-3 / 2-3-4 Tree</b></td><td>多路平衡樹（所有葉同層）</td>
+        <td>—</td><td class="o-fast">O(log n)</td><td class="o-fast">O(log n)</td><td class="o-fast">O(log n)</td>
+        <td>B-Tree / DBMS 索引原型；單節點可存多鍵直接讀取鄰鍵，樹高更矮。</td>
+      </tr>
+    </table>
+  </div>
+
+  <h3 class="sub">二、計算機考前速記公式卡（Final 可帶科學計算機）</h3>
+  <div class="grid-3">
+    <div class="card gold">
+      <h4>Hash Table 公式</h4>
+      <p style="font-size:13.5px;margin:0;">
+        • <span class="math">h(k) = k mod m</span><br>
+        • Linear：<span class="math">(h(k) + i) mod m</span><br>
+        • Quadratic：<span class="math">(h(k) + i²) mod m</span><br>
+        • Double：<span class="math">(h(k) + i × (P − (k mod P))) mod m</span><br>
+        • Load Factor：<span class="math">α = n / m</span>（建議 &lt; 0.5）
+      </p>
+    </div>
+    <div class="card info">
+      <h4>Search &amp; Tree 高度公式</h4>
+      <p style="font-size:13.5px;margin:0;">
+        • Jump 區塊大小：<span class="math">m = ⌊√n⌋</span><br>
+        • Binary 最大比較步數：<span class="math">≈ ⌊log₂ n⌋ + 1</span><br>
+        • 樹高 (Edges)：單節點 <b>0</b>、空樹 <b>-1</b><br>
+        • m-way 最少子節點數：<span class="math">⌈m / 2⌉</span>（2-3 樹與 2-3-4 樹皆 ≥ 2）
+      </p>
+    </div>
+    <div class="card good">
+      <h4>時間倍增估算公式</h4>
+      <p style="font-size:13.5px;margin:0;">
+        • <span class="math">O(n)</span>：<span class="math">T(kn) ≈ k · T(n)</span><br>
+        • <span class="math">O(n²)</span>：<span class="math">T(kn) ≈ k² · T(n)</span><br>
+        • <span class="math">O(n log n)</span>：<span class="math">T(2n)/T(n) = 2(log₂ n + 1)/log₂ n ≈ 2.1</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 13: PYTHON CODE VAULT ==================== -->
+<section class="module-section" id="codevault" data-mod="codevault" data-keywords="Python Code Vault Skeleton Problem Set Tutorial Reference Solutions">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Code Repository · Tutorials &amp; Problem Sets 完整程式庫</span><h2>13. 課程 Python 程式碼與 Skeleton 完整參考庫</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">代碼總覽</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <div data-tabs>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="cv-search">Tutorial 4 Search Skeleton 解答</button>
+      <button class="tab-btn" data-tab="cv-sort">Tutorial 5 Sort Skeleton 解答</button>
+      <button class="tab-btn" data-tab="cv-ps1">Problem Set 1 (Q4 &amp; Q5)</button>
+      <button class="tab-btn" data-tab="cv-ps2">Problem Set 2 (Q2, Q3 &amp; Q4 BST)</button>
+      <button class="tab-btn" data-tab="cv-dict">Dictionaries 課程範例集</button>
+    </div>
+
+    <div class="tab-panel active" data-panel="cv-search">
+      <div class="code-card">
+        <div class="code-head"><span>Tutorials/Tutorial 4/SearchingSimulationSkeleton.py — 完整填空解答</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+import math
+
+def linear_search(numbers, target):
+    for i in range(len(numbers)):
+        if numbers[i] == target:
+            return i
+    return -1
+
+def binary_search(numbers, target):
+    low, high = 0, len(numbers) - 1
+    while low <= high:
+        mid = low + (high - low) // 2
+        if numbers[mid] < target:
+            low = mid + 1
+        elif numbers[mid] > target:
+            high = mid - 1
+        else:
+            return mid
+    return -1
+
+def jump_search(numbers, target):
+    n = len(numbers)
+    if n == 0:
+        return -1
+    block_size = max(1, int(math.sqrt(n)))
+    prev, current = 0, block_size
+    while numbers[min(current, n) - 1] < target:
+        prev = current
+        current += block_size
+        if prev >= n:
+            return -1
+    for i in range(prev, min(current, n)):
+        if numbers[i] == target:
+            return i
+    return -1</pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="cv-sort">
+      <div class="code-card">
+        <div class="code-head"><span>Tutorials/Tutorial 5/SortingSimulationSkeleton.py — 5 函式填空解答（加上 TimSort 共 6 種）</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+def bubble_sort(array):
+    n = len(array)
+    for i in range(n - 1):
+        for j in range(n - i - 1):
+            if array[j] > array[j + 1]:
+                array[j], array[j + 1] = array[j + 1], array[j]
+
+def insertion_sort(array):
+    for i in range(1, len(array)):
+        key = array[i]
+        j = i - 1
+        while j >= 0 and array[j] > key:
+            array[j + 1] = array[j]
+            j -= 1
+        array[j + 1] = key
+
+def selection_sort(array):
+    n = len(array)
+    for i in range(n - 1):
+        min_idx = i
+        for j in range(i + 1, n):
+            if array[j] < array[min_idx]:
+                min_idx = j
+        array[i], array[min_idx] = array[min_idx], array[i]
+
+def merge(left, right):
+    merged, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] < right[j]:
+            merged.append(left[i]); i += 1
+        else:
+            merged.append(right[j]); j += 1
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged
+
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    return merge(merge_sort(arr[:mid]), merge_sort(arr[mid:]))
+
+def counting_sort(arr):
+    if not arr:
+        return []
+    max_val = max(arr)
+    count = [0] * (max_val + 1)
+    for num in arr:
+        count[num] += 1
+    sorted_arr = []
+    for val, freq in enumerate(count):
+        sorted_arr.extend([val] * freq)
+    return sorted_arr</pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="cv-ps1">
+      <div class="code-card">
+        <div class="code-head"><span>Problem Set 1 Q4 &amp; Q5 — 實驗數據 LinkedList 與 Sales Dictionary 聚合</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+# Q4: LinkedList storing experiment_id (int) & measurement (float)
+class Node:
+    def __init__(self, experiment_id: int, measurement: float):
+        self.experiment_id = experiment_id
+        self.measurement = measurement
+        self.next = None
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+    def insert(self, experiment_id: int, measurement: float):
+        new_node = Node(experiment_id, measurement)
+        if self.head is None:
+            self.head = new_node; return
+        cur = self.head
+        while cur.next: cur = cur.next
+        cur.next = new_node
+    def delete(self, experiment_id: int):
+        if self.head is None: return
+        if self.head.experiment_id == experiment_id:
+            self.head = self.head.next; return
+        cur = self.head
+        while cur.next:
+            if cur.next.experiment_id == experiment_id:
+                cur.next = cur.next.next; return
+            cur = cur.next
+    def display(self):
+        cur = self.head
+        while cur:
+            print(f"ID={cur.experiment_id}: {cur.measurement}", end=" -> ")
+            cur = cur.next
+        print("None")
+
+# Q5: Sales aggregation with dictionary (sales_transactions.csv)
+import csv
+def aggregate_sales(csv_path="sales_transactions.csv"):
+    totals = {}
+    with open(csv_path, "r", newline="") as f:
+        reader = csv.reader(f)
+        next(reader, None)  # skip header product_id,amount
+        for row in reader:
+            if len(row) < 2: continue
+            pid, amt = row[0].strip(), float(row[1])
+            totals[pid] = totals.get(pid, 0.0) + amt
+    return totals</pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="cv-ps2">
+      <div class="code-card">
+        <div class="code-head"><span>Problem Set 2 Q2–Q4 — Binary Search / Top-N Sort / BST (in_order_traversal)</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+# Q4: BST managing (experiment_id, measurement)
+class TreeNode:
+    def __init__(self, experiment_id: int, measurement: float):
+        self.experiment_id = experiment_id
+        self.measurement = measurement
+        self.left = None
+        self.right = None
+
+class BinarySearchTree:
+    def __init__(self):
+        self.root = None
+
+    def insert(self, experiment_id: int, measurement: float):
+        def _ins(node):
+            if node is None: return TreeNode(experiment_id, measurement)
+            if experiment_id < node.experiment_id: node.left = _ins(node.left)
+            elif experiment_id > node.experiment_id: node.right = _ins(node.right)
+            else: node.measurement = measurement  # update duplicate ID
+            return node
+        self.root = _ins(self.root)
+
+    def in_order_traversal(self):
+        res = []
+        def _ino(node):
+            if not node: return
+            _ino(node.left)
+            res.append((node.experiment_id, node.measurement))
+            _ino(node.right)
+        _ino(self.root)
+        return res
+
+    def search(self, experiment_id: int):
+        cur = self.root
+        while cur:
+            if experiment_id == cur.experiment_id: return cur.measurement
+            cur = cur.left if experiment_id < cur.experiment_id else cur.right
+        return None</pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="cv-dict">
+      <div class="code-card">
+        <div class="code-head"><span>8. Dictionaries/Lecture Codes — 常用操作、Key 規則與聚合</span><button class="copy-btn">複製代碼</button></div>
+        <pre class="py">
+capitals = {"USA": "Washington DC", "India": "New Delhi", "China": "Beijing"}
+print(capitals.get("Japan"))        # None (不會拋 KeyError)
+capitals.update({"Germany": "Berlin"})
+capitals["United States"] = capitals.pop("USA")  # 改名 Key (dictionary_delete_v3.py)
+
+# 合法 Key：tuple, str, int (immutable)；list 會報 TypeError: unhashable type
+valid_dict = {(40.7, -74.0): "NYC", 1: "one"}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 14: SELF-TEST QUIZ BANK ==================== -->
+<section class="module-section" id="quiz" data-mod="quiz" data-keywords="Quiz MCQ Practice Final Exam Closed Book Review Questions">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Active Recall · 閉卷模擬自測（預設隱藏答案）</span><h2>14. 考點自測練習題庫 (MCQs &amp; Theory Walkthroughs)</h2></div>
+    <div class="mod-head-right"><span class="badge badge-exam">實戰演練</span><button class="done-btn">標記已掌握</button></div>
+  </div>
+
+  <p>先在紙上閉卷作答，再點擊下方展開逐步詳解對答案。</p>
+
+  <details class="sol">
+    <summary>Q1 [Hash Tables] 為何即使 Collision 在 16.44% 填充率就會出現，實務仍常選 Load Factor 0.5 才 Resize？</summary>
+    <div class="sol-body">依據 Birthday Paradox，填充率僅 16.44% 時碰撞機率即明顯上升，但若在此門檻就擴容會導致 <b>超過 83% 空間浪費 (Space Wastage)</b>；選用 <b>Load Factor = 0.5</b>（與質數表長）可在記憶體使用率與性能間取得平衡，且能保證 <b>Quadratic Probing</b> 必定找到空槽。</div>
+  </details>
+
+  <details class="sol">
+    <summary>Q2 [Search Algorithms] 若考試要求手寫 Binary Search 與 Jump Search，兩者的 Big O 與資料前提分別為何？</summary>
+    <div class="sol-body">兩者皆<b>要求輸入陣列已排序</b>。Binary Search 每次砍半為 <span class="math">O(log n)</span>；Jump Search 設區塊大小 <span class="math">m = ⌊√n⌋</span>，先跳躍檢查區塊尾端再區塊內線性搜尋，時間複雜度為 <span class="math">O(√n)</span>（介於 Linear <span class="math">O(n)</span> 與 Binary <span class="math">O(log n)</span> 之間）。</div>
+  </details>
+
+  <details class="sol">
+    <summary>Q3 [Sorting] 把一組長度 <span class="math">n = 8000</span> 的「已經排好序」陣列丟給 Bubble / Insertion / Selection Sort，誰最快？為什麼？</summary>
+    <div class="sol-body"><b>Insertion Sort 最快（Best Case <span class="math">O(n)</span>）</b>！因為內層 <code class="inl">while j &gt;= 0 and array[j] &gt; key</code> 每次都立即為 False，不會移動任何元素；而課程版的 Bubble Sort（無 swapped 旗標）與 Selection Sort 仍會跑完雙層迴圈，維持 <span class="math">O(n²)</span>。</div>
+  </details>
+
+  <details class="sol">
+    <summary>Q4 [AVL vs 2-3 vs 2-3-4 Trees] 比較三者在「插入成長方向」與「刪除修復核心動作」上的差異？</summary>
+    <div class="sol-body">
+      <ul class="clean" style="margin-bottom:0;">
+        <li><b>成長方向</b>：BST 與 AVL <b>向下生長</b>（AVL 再局部旋轉維持 <span class="math">|BF| ≤ 1</span>）；2-3 與 2-3-4 Tree 則在節點滿時分裂並將中間鍵向上提升，<b>向上生長 (Grow upward)</b>，保證所有葉子永遠同一層。</li>
+        <li><b>刪除修復</b>：AVL 依 BST 刪完後，沿遞迴歸途逐層 <code class="inl">update_height</code> 並以 LL/RR/LR/RL 重平衡（可能旋轉多次）；2-3 與 2-3-4 Tree 刪除造成節點變空時，<b>優先向有富餘鍵的相鄰兄弟 Borrow（Case 3）</b>，無法借才拉下父鍵 <b>Merge（Case 2）</b>，並視需要向上傳遞。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="sol">
+    <summary>Q5 [Graphs] 給定一個極度稀疏的圖（V = 10,000 個頂點，E = 15,000 條邊），應選擇 Adjacency Matrix 還是 Adjacency List？為何？</summary>
+    <div class="sol-body">應選擇 <b>Adjacency List</b>。Adjacency Matrix 須配置 <span class="math">V² = 10⁸</span> 個整數空間（絕大多數為 0，嚴重浪費）；Adjacency List 僅需 <span class="math">O(V + E)</span> 空間即可存下所有點與邊。只有在邊極度稠密且高頻查詢「任意兩點是否相連 (<span class="math">O(1)</span>)」時才選 Adjacency Matrix。</div>
+  </details>
+</section>
+
+<!-- ==================== MODULE 15: RESERVED PLACEHOLDER ==================== -->
+<section class="module-section" id="mock-diag" data-mod="mock-diag" data-keywords="Mock Exam Diagnostic Placeholder">
+  <div class="mod-head">
+    <div><span class="mod-kicker">Reserved Module · 預留擴充槽位</span><h2>15. 模擬練習排雷與錯題診斷區</h2></div>
+    <div class="mod-head-right"><span class="badge badge-soon">尚未實裝</span></div>
+  </div>
+  <div class="placeholder-box">
+    <h3 style="color:var(--navy);margin-bottom:6px;">🚧 此區塊已預留位置（尚未實裝）</h3>
+    <p style="margin:0;color:var(--muted);font-size:14.5px;">依你的指示暫不實作模擬練習診斷與錯題解析模組；後續若有需要加入個人錯題診斷、計時模擬卷或考前弱點特訓卡，可直接掛載於此區塊 (<code class="inl">#mock-diag</code>)。</p>
+  </div>
+</section>
+
+  </div>
+</main>
+</div>
+
+<script>
+'use strict';
+
+/* ==================== 0. UTILITIES, COPY, SEARCH, PROGRESS, TABS ==================== */
+const KW = new Set(['def','if','elif','else','return','is','None','not','and','or','class','while','for','in','pass','True','False','import','from','as','try','except','break','continue','with','global','del','print']);
+function escHtml(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function hlPyLine(line){
+  let code = line, cm = '';
+  // naive comment split outside strings
+  let inS = null;
+  for(let i=0;i<line.length;i++){
+    const ch = line[i];
+    if(inS){ if(ch===inS && line[i-1]!=='\\') inS=null; }
+    else {
+      if(ch==='"'||ch==="'"){ inS=ch; }
+      else if(ch==='#'){ code=line.slice(0,i); cm=line.slice(i); break; }
+    }
+  }
+  let out='', last=0;
+  const re = /("[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g;
+  let m;
+  while((m=re.exec(code))){
+    out += escHtml(code.slice(last, m.index));
+    const t = m[0];
+    if(t[0]==='"'||t[0]==="'") out += `<span class="str">${escHtml(t)}</span>`;
+    else if(/^\d/.test(t)) out += `<span class="num">${t}</span>`;
+    else if(KW.has(t)) out += `<span class="kw">${t}</span>`;
+    else if(code[m.index+t.length]==='(' && t!=='self') out += `<span class="fn">${t}</span>`;
+    else out += escHtml(t);
+    last = m.index + t.length;
+  }
+  out += escHtml(code.slice(last));
+  if(cm) out += `<span class="cm">${escHtml(cm)}</span>`;
+  return out;
+}
+
+function initCodeBlocks(){
+  document.querySelectorAll('pre.py').forEach(pre=>{
+    const hlSet = new Set();
+    (pre.dataset.hl||'').split(',').filter(Boolean).forEach(r=>{
+      const [a,b] = r.split('-').map(Number);
+      for(let k=a;k<=(b||a);k++) hlSet.add(k);
+    });
+    const raw = pre.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+    const lines = raw.split('\n');
+    pre.innerHTML = lines.map((l, idx)=>`<span class="code-line${hlSet.has(idx+1)?' hl':''}">${hlPyLine(l)}</span>`).join('');
+    const head = pre.previousElementSibling;
+    if(head && head.classList.contains('code-head')){
+      const btn = head.querySelector('.copy-btn');
+      if(btn){
+        btn.addEventListener('click', ()=>{
+          navigator.clipboard?.writeText(raw).then(()=>{
+            const old = btn.textContent; btn.textContent = '已複製 ✓';
+            setTimeout(()=>btn.textContent=old, 1400);
+          }).catch(()=>{ btn.textContent='請手動選取'; });
+        });
+      }
+    }
+  });
+}
+
+function initTabs(){
+  document.querySelectorAll('[data-tabs]').forEach(wrap=>{
+    const btns = wrap.querySelectorAll(':scope > .tabs > .tab-btn');
+    const panels = wrap.querySelectorAll(':scope > .tab-panel');
+    btns.forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const target = b.dataset.tab;
+        btns.forEach(x=>x.classList.toggle('active', x===b));
+        panels.forEach(p=>p.classList.toggle('active', p.dataset.panel===target));
+      });
+    });
+  });
+}
+
+function initSidebarAndProgress(){
+  const STORAGE_KEY = 'dasc3120_done_v1';
+  let doneMap = {};
+  try { doneMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e){}
+  const mods = [...document.querySelectorAll('.module-section[data-mod]')];
+  const fillEl = document.getElementById('prog-fill');
+  const txtEl = document.getElementById('prog-txt');
+
+  function refreshProgress(){
+    let cnt = 0;
+    mods.forEach(m=>{
+      const id = m.id;
+      const isDone = !!doneMap[id];
+      if(isDone) cnt++;
+      const btn = m.querySelector('.done-btn');
+      if(btn){ btn.classList.toggle('checked', isDone); btn.textContent = isDone ? '已掌握 ✓' : '標記已掌握'; }
+      const chk = document.querySelector(`.nav-chk[data-for="${id}"]`);
+      if(chk) chk.checked = isDone;
+    });
+    const pct = mods.length ? Math.round((cnt / mods.length) * 100) : 0;
+    if(fillEl) fillEl.style.width = pct + '%';
+    if(txtEl) txtEl.textContent = `${cnt}/${mods.length}`;
+  }
+
+  function toggleMod(id, val){
+    doneMap[id] = val !== undefined ? val : !doneMap[id];
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(doneMap)); } catch(e){}
+    refreshProgress();
+  }
+
+  mods.forEach(m=>{
+    const btn = m.querySelector('.done-btn');
+    if(btn) btn.addEventListener('click', ()=>toggleMod(m.id));
+  });
+  document.querySelectorAll('.nav-chk').forEach(chk=>{
+    chk.addEventListener('click', (e)=>{ e.stopPropagation(); toggleMod(chk.dataset.for, chk.checked); });
+  });
+  refreshProgress();
+
+  // Exam Focus Mode
+  const examBtn = document.getElementById('exam-mode-btn');
+  let examOnly = false;
+  if(examBtn){
+    examBtn.addEventListener('click', ()=>{
+      examOnly = !examOnly;
+      examBtn.classList.toggle('active', examOnly);
+      examBtn.textContent = examOnly ? '只看期末考範圍：ON' : '只看期末考範圍';
+      document.querySelectorAll('.module-section.pre-midterm').forEach(s=>s.classList.toggle('exam-hidden', examOnly));
+      document.querySelectorAll('.nav-item.pre-midterm').forEach(n=>n.classList.toggle('dimmed', examOnly));
+    });
+  }
+
+  // Dark mode
+  const themeBtn = document.getElementById('theme-btn');
+  if(themeBtn){
+    try { if(localStorage.getItem('dasc3120_dark')==='1'){ document.body.classList.add('dark'); themeBtn.textContent='淺色'; } } catch(e){}
+    themeBtn.addEventListener('click', ()=>{
+      const d = document.body.classList.toggle('dark');
+      themeBtn.textContent = d ? '淺色' : '深色';
+      try { localStorage.setItem('dasc3120_dark', d?'1':'0'); } catch(e){}
+    });
+  }
+
+  // Mobile sidebar
+  const sb = document.getElementById('sidebar');
+  const mt = document.getElementById('menu-toggle');
+  if(mt && sb){
+    mt.addEventListener('click', ()=>sb.classList.toggle('open'));
+    sb.querySelectorAll('.nav-item').forEach(a=>a.addEventListener('click', ()=>{
+      if(window.innerWidth <= 960) sb.classList.remove('open');
+    }));
+  }
+
+  // Scroll spy
+  const navLinks = [...document.querySelectorAll('.nav-item[href^="#"]')];
+  window.addEventListener('scroll', ()=>{
+    const y = window.scrollY + 120;
+    let cur = null;
+    for(const m of mods){
+      if(!m.classList.contains('exam-hidden') && m.offsetTop <= y) cur = m.id;
+    }
+    navLinks.forEach(a=>a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+  }, {passive:true});
+
+  // Global search
+  const sInput = document.getElementById('global-search');
+  const sBox = document.getElementById('search-results');
+  const index = [];
+  document.querySelectorAll('.module-section').forEach(sec=>{
+    const h2 = sec.querySelector('h2')?.textContent || sec.id;
+    index.push({id: sec.id, title: h2, sub: sec.dataset.keywords || '', text: (h2 + ' ' + sec.textContent).toLowerCase(), el: sec});
+    sec.querySelectorAll('h3.sub').forEach((h3, i)=>{
+      if(!h3.id) h3.id = sec.id + '-sub-' + i;
+      index.push({id: h3.id, title: `${h2} › ${h3.textContent}`, sub: '章節子題', text: (h2 + ' ' + h3.textContent).toLowerCase(), el: h3});
+    });
+  });
+
+  function doSearch(q){
+    const k = q.trim().toLowerCase();
+    if(!k){ sBox.classList.remove('open'); sBox.innerHTML=''; return; }
+    const hits = index.filter(it=>it.text.includes(k)).slice(0, 12);
+    if(!hits.length){
+      sBox.innerHTML = `<div class="sr-item"><span class="sr-title">找不到「${escHtml(q)}」</span><span class="sr-sub">可試試 AVL、Quadratic、Jump、TimSort、Borrow、DFS</span></div>`;
+    } else {
+      sBox.innerHTML = hits.map((h, i)=>`<div class="sr-item" data-idx="${i}"><span class="sr-title">${escHtml(h.title)}</span><span class="sr-sub">${escHtml(h.sub.slice(0,80))}</span></div>`).join('');
+      sBox.querySelectorAll('.sr-item').forEach((el, i)=>{
+        el.addEventListener('click', ()=>{
+          const hit = hits[i];
+          if(hit.el.closest('.exam-hidden') && examOnly) examBtn.click();
+          hit.el.scrollIntoView({behavior:'smooth', block:'start'});
+          sBox.classList.remove('open');
+        });
+      });
+    }
+    sBox.classList.add('open');
+  }
+  if(sInput){
+    sInput.addEventListener('input', ()=>doSearch(sInput.value));
+    document.addEventListener('keydown', e=>{
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); sInput.focus(); sInput.select(); }
+      if(e.key==='Escape') sBox.classList.remove('open');
+    });
+    document.addEventListener('click', e=>{ if(!e.target.closest('.search-wrap')) sBox.classList.remove('open'); });
+  }
+}
+
+/* ==================== 1. MEMORY & RECURSION CALL STACK STEPPER ==================== */
+function initMemAndRec(){
+  const MEM_STEPS = [
+    {code:'x = 5', vars:{x:'obj_5'}, objs:[{id:'obj_5',val:'5',rc:1}], note:'建立 PyObject(5)，變數標籤 x 指向該物件，Reference Count = 1。'},
+    {code:'y = x', vars:{x:'obj_5', y:'obj_5'}, objs:[{id:'obj_5',val:'5',rc:2}], note:'y 與 x 指向同一個記憶體物件 (5)，RefCount 增為 2（不複製資料）。'},
+    {code:'x = 10', vars:{x:'obj_10', y:'obj_5'}, objs:[{id:'obj_5',val:'5',rc:1},{id:'obj_10',val:'10',rc:1}], note:'x 重新指向新物件 10；原本 5 的 RefCount 降為 1（y 仍引用中）。'},
+    {code:'del x', vars:{y:'obj_5'}, objs:[{id:'obj_5',val:'5',rc:1},{id:'obj_10',val:'10',rc:0,gc:true}], note:'del 只刪除變數名稱標籤！x 移除後，obj_10 的 RefCount 歸 0 → 等待 GC 回收。'},
+    {code:'del y', vars:{}, objs:[{id:'obj_5',val:'5',rc:0,gc:true}], note:'y 移除後 obj_5 的 RefCount 亦歸 0，Python Garbage Collector 週期性釋放記憶體。'}
+  ];
+  let mi = 0;
+  const mStage = document.getElementById('mem-stage'), mNote = document.getElementById('mem-note'), mCnt = document.getElementById('mem-cnt');
+  function renderMem(){
+    if(!mStage) return;
+    const s = MEM_STEPS[mi];
+    const vHtml = Object.keys(s.vars).length ? Object.entries(s.vars).map(([k,v])=>`<div class="cell-box hi"><span class="idx">標籤</span>${k} → ${v}</div>`).join('') : '<span class="muted">（無變數標籤）</span>';
+    const oHtml = s.objs.map(o=>`<div class="cell-box ${o.gc?'bad':'ok'}"><span class="idx">${o.id} | RC=${o.rc}</span>${o.val}${o.gc?' (待回收)':''}</div>`).join('');
+    mStage.innerHTML = `<div style="margin-bottom:8px;"><b>執行語句：</b><code class="inl">${s.code}</code></div><div class="split-pane"><div><b>變數標籤 (Names)</b><div class="cell-row" style="margin-top:6px;">${vHtml}</div></div><div><b>Heap PyObject 物件</b><div class="cell-row" style="margin-top:6px;">${oHtml}</div></div></div>`;
+    mNote.textContent = s.note; mCnt.textContent = `${mi+1}/${MEM_STEPS.length}`;
+  }
+  document.getElementById('mem-prev')?.addEventListener('click', ()=>{ mi = Math.max(0, mi-1); renderMem(); });
+  document.getElementById('mem-next')?.addEventListener('click', ()=>{ mi = Math.min(MEM_STEPS.length-1, mi+1); renderMem(); });
+  document.getElementById('mem-reset')?.addEventListener('click', ()=>{ mi = 0; renderMem(); });
+  renderMem();
+
+  // Recursion Call Stack Stepper
+  const REC_PRESETS = {
+    fun1: {
+      code: ['def fun1(n):', '    if n > 0:', '        print(n)', '        fun1(n - 1)', 'fun1(3)'],
+      steps: [
+        {ln:5, stack:[{f:'main', m:'calling fun1(3)'}], out:[], note:'主程式呼叫 fun1(3)，將幀推入 Call Stack。'},
+        {ln:2, stack:[{f:'main',m:'paused'},{f:'fun1(3)',m:'n=3 > 0 True'}], out:[], note:'進入 fun1(3)，先檢查條件 n > 0 為真。'},
+        {ln:3, stack:[{f:'main',m:'paused'},{f:'fun1(3)',m:'print(3)'}], out:['3'], note:'在遞迴呼叫前先 print(3)（Way Down 階段輸出）。'},
+        {ln:4, stack:[{f:'main',m:'paused'},{f:'fun1(3)',m:'waiting line 4'},{f:'fun1(2)',m:'n=2'}], out:['3'], note:'呼叫 fun1(2)，fun1(3) 暫停等待。'},
+        {ln:3, stack:[{f:'main',m:'paused'},{f:'fun1(3)',m:'wait'},{f:'fun1(2)',m:'print(2)'}], out:['3','2'], note:'fun1(2) 先印出 2，再準備呼叫 fun1(1)。'},
+        {ln:3, stack:[{f:'main',m:'paused'},{f:'fun1(3)',m:'wait'},{f:'fun1(2)',m:'wait'},{f:'fun1(1)',m:'print(1)'}], out:['3','2','1'], note:'fun1(1) 印出 1，再呼叫 fun1(0)。'},
+        {ln:2, stack:[{f:'main',m:'paused'},{f:'fun1(3)',m:'wait'},{f:'fun1(2)',m:'wait'},{f:'fun1(1)',m:'wait'},{f:'fun1(0)',m:'n=0 Base Case!'}], out:['3','2','1'], note:'fun1(0) 觸發 Base Case (n > 0 為 False)，不印任何東西直接返回。'},
+        {ln:4, stack:[{f:'main',m:'resumed'}], out:['3','2','1'], note:'全部幀依序 Pop 返回結束。輸出順序：3 2 1。'}
+      ]
+    },
+    fun2: {
+      code: ['def fun2(n):', '    if n > 0:', '        fun2(n - 1)', '        print(n)', 'fun2(3)'],
+      steps: [
+        {ln:5, stack:[{f:'fun2(3)',m:'n=3'}], out:[], note:'推入 fun2(3)。注意這次遞迴呼叫在 print 之前！'},
+        {ln:3, stack:[{f:'fun2(3)',m:'wait line 3'},{f:'fun2(2)',m:'n=2'}], out:[], note:'fun2(3) 尚未印出任何東西即呼叫 fun2(2)。'},
+        {ln:3, stack:[{f:'fun2(3)',m:'wait'},{f:'fun2(2)',m:'wait'},{f:'fun2(1)',m:'n=1'}], out:[], note:'fun2(2) 暫停於第 3 行，呼叫 fun2(1)。'},
+        {ln:2, stack:[{f:'fun2(3)',m:'wait'},{f:'fun2(2)',m:'wait'},{f:'fun2(1)',m:'wait'},{f:'fun2(0)',m:'Base Case'}], out:[], note:'到達 fun2(0)，什麼都沒印就返回。'},
+        {ln:4, stack:[{f:'fun2(3)',m:'wait'},{f:'fun2(2)',m:'wait'},{f:'fun2(1)',m:'resumed -> print(1)'}], out:['1'], note:'彈回 fun2(1) 執行第 4 行，印出 1（Way Back Up 階段）。'},
+        {ln:4, stack:[{f:'fun2(3)',m:'wait'},{f:'fun2(2)',m:'resumed -> print(2)'}], out:['1','2'], note:'彈回 fun2(2)，印出 2。'},
+        {ln:4, stack:[{f:'fun2(3)',m:'resumed -> print(3)'}], out:['1','2','3'], note:'彈回 fun2(3)，印出 3。輸出順序：1 2 3。'}
+      ]
+    },
+    fact: {
+      code: ['def fact(n):', '    if n <= 1:', '        return 1', '    return n * fact(n - 1)', 'print(fact(4))'],
+      steps: [
+        {ln:5, stack:[{f:'fact(4)',m:'n=4'}], out:[], note:'呼叫 fact(4)。'},
+        {ln:4, stack:[{f:'fact(4)',m:'4 * fact(3)'},{f:'fact(3)',m:'n=3'}], out:[], note:'暫停等待 fact(3)。'},
+        {ln:4, stack:[{f:'fact(4)',m:'4 * ?'},{f:'fact(3)',m:'3 * ?'},{f:'fact(2)',m:'2 * ?'},{f:'fact(1)',m:'Base: return 1'}], out:[], note:'一直推疊到 fact(1) 命中 Base Case，回傳 1。'},
+        {ln:4, stack:[{f:'fact(4)',m:'4 * ?'},{f:'fact(3)',m:'3 * ?'},{f:'fact(2)',m:'2 * 1 = 2'}], out:[], note:'fact(2) 收到 1，計算 2*1=2 並回傳。'},
+        {ln:4, stack:[{f:'fact(4)',m:'4 * ?'},{f:'fact(3)',m:'3 * 2 = 6'}], out:[], note:'fact(3) 收到 2，計算 3*2=6 並回傳。'},
+        {ln:5, stack:[{f:'fact(4)',m:'4 * 6 = 24'}], out:['24'], note:'fact(4) 回傳 24，主程式印出 24。'}
+      ]
+    },
+    exA: {
+      code: ['def m(n):', '    if n > 0:', '        print(n)', '        m(n - 1)', '        print(n)', 'm(3)'],
+      steps: [
+        {ln:3, stack:[{f:'m(3)',m:'print(3)'}], out:['3'], note:'Tutorial 1 Exercise A：去程印 3。'},
+        {ln:3, stack:[{f:'m(3)',m:'wait'},{f:'m(2)',m:'print(2)'}], out:['3','2'], note:'m(2) 去程印 2。'},
+        {ln:3, stack:[{f:'m(3)',m:'wait'},{f:'m(2)',m:'wait'},{f:'m(1)',m:'print(1)'}], out:['3','2','1'], note:'m(1) 去程印 1。'},
+        {ln:2, stack:[{f:'m(3)',m:'wait'},{f:'m(2)',m:'wait'},{f:'m(1)',m:'wait'},{f:'m(0)',m:'Base Case'}], out:['3','2','1'], note:'m(0) 返回。'},
+        {ln:5, stack:[{f:'m(3)',m:'wait'},{f:'m(2)',m:'wait'},{f:'m(1)',m:'back -> print(1)'}], out:['3','2','1','1'], note:'回程 m(1) 再印 1。'},
+        {ln:5, stack:[{f:'m(3)',m:'wait'},{f:'m(2)',m:'back -> print(2)'}], out:['3','2','1','1','2'], note:'回程 m(2) 再印 2。'},
+        {ln:5, stack:[{f:'m(3)',m:'back -> print(3)'}], out:['3','2','1','1','2','3'], note:'回程 m(3) 再印 3。最終輸出：3 2 1 1 2 3。'}
+      ]
+    }
+  };
+  let curP = 'fun1', ri = 0;
+  const rCode = document.getElementById('rec-code'), rStk = document.getElementById('rec-stack'), rOut = document.getElementById('rec-out'), rNote = document.getElementById('rec-note'), rCnt = document.getElementById('rec-cnt');
+  function renderRec(){
+    if(!rCode) return;
+    const p = REC_PRESETS[curP], s = p.steps[ri];
+    rCode.innerHTML = p.code.map((l, idx)=>`<span class="code-line${(idx+1)===s.ln?' hl':''}">${hlPyLine(l)}</span>`).join('');
+    rStk.innerHTML = [...s.stack].reverse().map((fr, idx)=>`<div class="stack-frame${idx===0?' top':''}"><span>${fr.f}</span><span style="opacity:.78">${fr.m}</span></div>`).join('');
+    rOut.textContent = s.out.length ? s.out.join('  ') : '（尚無輸出）';
+    rNote.textContent = s.note;
+    rCnt.textContent = `${ri+1}/${p.steps.length}`;
+  }
+  document.getElementById('rec-preset')?.addEventListener('change', e=>{ curP = e.target.value; ri = 0; renderRec(); });
+  document.getElementById('rec-prev')?.addEventListener('click', ()=>{ ri = Math.max(0, ri-1); renderRec(); });
+  document.getElementById('rec-next')?.addEventListener('click', ()=>{ ri = Math.min(REC_PRESETS[curP].steps.length-1, ri+1); renderRec(); });
+  document.getElementById('rec-reset')?.addEventListener('click', ()=>{ ri = 0; renderRec(); });
+  renderRec();
+}
+
+/* ==================== 2. LINKED LIST ANIMATOR ==================== */
+function initLLViz(){
+  const svg = document.getElementById('ll-svg');
+  if(!svg) return;
+  const note = document.getElementById('ll-note'), cnt = document.getElementById('ll-cnt');
+  let list = [10, 20, 30], mode = 'singly', steps = [], si = 0;
+
+  function snap(arr, hi=-1, ptr='', msg='', newIdx=-1){
+    return {arr:[...arr], hi, ptr, msg, newIdx};
+  }
+  function resetToBase(){
+    steps = [snap(list, -1, '', `目前鏈結串列（${mode==='singly'?'Singly Linked List (無 tail)':'Doubly Linked List (含 head/tail/prev)'}）：[${list.join(', ')}]`)];
+    si = 0; render();
+  }
+  function runOp(op){
+    const val = parseInt(document.getElementById('ll-val').value, 10);
+    const tgt = parseInt(document.getElementById('ll-tgt').value, 10);
+    steps = [];
+    if(op === 'front'){
+      const v = isNaN(val) ? 5 : val;
+      steps.push(snap(list, -1, 'new_node', `建立 Node(${v})，令 new_node.next = head（O(1) 操作，無需遍歷）`));
+      list.unshift(v);
+      steps.push(snap(list, 0, 'head', `更新 head 指向 ${v}${mode==='doubly'?'，原 head.prev = new_node':''}。完成！時間複雜度 O(1)。`, 0));
+    } else if(op === 'end'){
+      const v = isNaN(val) ? 40 : val;
+      if(mode==='singly'){
+        for(let i=0;i<list.length;i++) steps.push(snap(list, i, 'current', `無 tail 指標，從 head 逐個走訪：current = ${list[i]}`));
+        list.push(v);
+        steps.push(snap(list, list.length-1, 'current.next', `到達尾端，current.next = Node(${v})。時間複雜度 O(n)。`, list.length-1));
+      } else {
+        steps.push(snap(list, list.length-1, 'tail', `Doubly Linked List 有 tail 指標，直接定位尾節點！`));
+        list.push(v);
+        steps.push(snap(list, list.length-1, 'tail', `new_node.prev = tail；tail.next = new_node；tail = new_node。完成！O(1)。`, list.length-1));
+      }
+    } else if(op === 'after'){
+      const v = isNaN(val) ? 25 : val;
+      const t = isNaN(tgt) ? 20 : tgt;
+      let idx = -1;
+      for(let i=0;i<list.length;i++){
+        steps.push(snap(list, i, 'current', `搜尋 target=${t}：檢查 current=${list[i]}`));
+        if(list[i]===t){ idx=i; break; }
+      }
+      if(idx===-1){
+        steps.push(snap(list, -1, '', `走訪完整條串列未找到 ${t}（Worst Case O(n)）。`));
+      } else {
+        steps.push(snap(list, idx, 'found', `找到 ${t}！關鍵順序：先接 new_node.next = current.next，再改 current.next = new_node（避免斷鏈）`));
+        list.splice(idx+1, 0, v);
+        steps.push(snap(list, idx+1, 'inserted', `成功將 ${v} 插入於 ${t} 之後！`, idx+1));
+      }
+    } else if(op === 'del'){
+      const v = isNaN(val) ? 20 : val;
+      let idx = -1;
+      for(let i=0;i<list.length;i++){
+        steps.push(snap(list, i, 'scan', `尋找待刪除節點 ${v}：檢查 ${list[i]}`));
+        if(list[i]===v){ idx=i; break; }
+      }
+      if(idx===-1){
+        steps.push(snap(list, -1, '', `找不到 ${v}，無需刪除。`));
+      } else {
+        steps.push(snap(list, idx, 'delete', mode==='singly' ? `將前一節點的 next 繞過 ${v} 指向 current.next` : `修改 current.prev.next 與 current.next.prev 繞過 ${v}`));
+        list.splice(idx, 1);
+        steps.push(snap(list, -1, '', `已刪除 ${v}，節點記憶體由 GC 回收。`));
+      }
+    }
+    si = 0; render();
+  }
+
+  function render(){
+    const s = steps[si] || snap(list);
+    const n = s.arr.length;
+    const w = Math.max(660, 120 + n * 125);
+    svg.setAttribute('viewBox', `0 0 ${w} 150`);
+    let out = `<defs><marker id="arr-ll" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#4a6480"/></marker></defs>`;
+    if(!n){
+      out += `<text x="40" y="80" fill="#888" font-size="16">head → None (Empty List)</text>`;
+    } else {
+      out += `<text x="16" y="40" fill="#0b3a66" font-weight="700" font-size="13">head</text><line x1="32" y1="46" x2="54" y2="62" stroke="#0b3a66" stroke-width="2" marker-end="url(#arr-ll)"/>`;
+      s.arr.forEach((v, i)=>{
+        const x = 58 + i*120, y = 55;
+        const fill = i===s.newIdx ? '#e4f6ec' : i===s.hi ? '#fff6dc' : '#fff';
+        const stroke = i===s.newIdx ? '#227849' : i===s.hi ? '#c99a1e' : '#2f4b6e';
+        out += `<rect x="${x}" y="${y}" width="84" height="40" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+        out += `<text x="${x+42}" y="${y+25}" text-anchor="middle" font-size="15" font-weight="700" fill="#1a2430">${v}</text>`;
+        if(i===s.hi && s.ptr){
+          out += `<text x="${x+42}" y="${y+62}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">${s.ptr}</text>`;
+        }
+        if(i < n-1){
+          out += `<line x1="${x+84}" y1="${y+16}" x2="${x+118}" y2="${y+16}" stroke="#4a6480" stroke-width="2" marker-end="url(#arr-ll)"/>`;
+          if(mode==='doubly') out += `<line x1="${x+118}" y1="${y+27}" x2="${x+86}" y2="${y+27}" stroke="#8a6c22" stroke-width="1.7" marker-end="url(#arr-ll)"/>`;
+        } else {
+          out += `<line x1="${x+84}" y1="${y+20}" x2="${x+108}" y2="${y+20}" stroke="#4a6480" stroke-width="2" marker-end="url(#arr-ll)"/>`;
+          out += `<text x="${x+112}" y="${y+25}" font-size="13" fill="#6b7f95">None</text>`;
+          if(mode==='doubly') out += `<text x="${x+42}" y="40" text-anchor="middle" fill="#227849" font-weight="700" font-size="13">tail</text>`;
+        }
+      });
+    }
+    svg.innerHTML = out;
+    note.textContent = s.msg;
+    cnt.textContent = `${si+1}/${steps.length}`;
+  }
+
+  document.getElementById('ll-mode')?.addEventListener('change', e=>{ mode=e.target.value; resetToBase(); });
+  document.getElementById('ll-front')?.addEventListener('click', ()=>runOp('front'));
+  document.getElementById('ll-end')?.addEventListener('click', ()=>runOp('end'));
+  document.getElementById('ll-after')?.addEventListener('click', ()=>runOp('after'));
+  document.getElementById('ll-del')?.addEventListener('click', ()=>runOp('del'));
+  document.getElementById('ll-reset-list')?.addEventListener('click', ()=>{ list=[10,20,30]; resetToBase(); });
+  document.getElementById('ll-prev')?.addEventListener('click', ()=>{ si=Math.max(0,si-1); render(); });
+  document.getElementById('ll-next')?.addEventListener('click', ()=>{ si=Math.min(steps.length-1,si+1); render(); });
+  resetToBase();
+}
+
+/* ==================== 3. HASH TABLE PROBING SIMULATOR ==================== */
+function initHashViz(){
+  const stage = document.getElementById('hash-stage');
+  if(!stage) return;
+  const note = document.getElementById('hash-note'), cnt = document.getElementById('hash-cnt');
+  let steps = [], si = 0;
+
+  function isPrime(n){
+    if(n<2) return false;
+    for(let i=2;i*i<=n;i++) if(n%i===0) return false;
+    return true;
+  }
+  function largestPrimeBelow(m){
+    for(let p=m-1; p>=2; p--) if(isPrime(p)) return p;
+    return 2;
+  }
+
+  function simulate(){
+    const m = Math.max(3, Math.min(23, parseInt(document.getElementById('hash-size').value,10) || 10));
+    const method = document.getElementById('hash-method').value;
+    const keys = document.getElementById('hash-keys').value.split(/[,\s]+/).map(x=>parseInt(x,10)).filter(x=>!isNaN(x));
+    const pInput = document.getElementById('hash-prime');
+    let P = parseInt(pInput.value, 10);
+    if(!P || P>=m) { P = largestPrimeBelow(m); pInput.value = P; }
+
+    steps = [];
+    const table = Array.from({length:m}, ()=>method==='chaining' ? [] : null);
+    let inserted = 0;
+
+    steps.push({table:JSON.parse(JSON.stringify(table)), hi:-1, bad:-1, log:[], msg:`初始化大小 m=${m} 的 Hash Table（方法：${method}${method==='double'?`, Prime P=${P}`:''}）。`, inserted});
+
+    const log = [];
+    for(const k of keys){
+      const h1 = ((k % m) + m) % m;
+      if(method === 'chaining'){
+        const collided = table[h1].length > 0;
+        table[h1].push(k); inserted++;
+        log.push(`key=${k}: h(${k}) = ${k} mod ${m} = ${h1} → 加入串列 [${table[h1].join(' → ')}]`);
+        steps.push({table:JSON.parse(JSON.stringify(table)), hi:h1, bad:-1, log:[...log], msg:`${collided?'發生碰撞！但 Chaining 直接掛載至桶 '+h1+' 尾端':'成功放入桶 '+h1}（Load Factor α = ${(inserted/m).toFixed(2)}）。`, inserted});
+      } else {
+        const h2 = P - (((k % P) + P) % P);
+        const seen = new Set();
+        let placed = false;
+        for(let i=0; i<m*2; i++){
+          let idx;
+          let formula;
+          if(method==='linear'){ idx = (h1 + i) % m; formula = `(${h1} + ${i}) mod ${m} = ${idx}`; }
+          else if(method==='quadratic'){ idx = (h1 + i*i) % m; formula = `(${h1} + ${i}²) mod ${m} = ${idx}`; }
+          else { idx = (h1 + i*h2) % m; formula = `(${h1} + ${i}×${h2}) mod ${m} = ${idx}`; }
+
+          if(table[idx] === null){
+            table[idx] = k; inserted++; placed = true;
+            log.push(`key=${k} (i=${i}): ${formula} → 空位！插入槽位 ${idx}`);
+            const warnAlpha = (inserted/m >= 0.5) ? ' ⚠ Load Factor 已 ≥ 0.5！' : '';
+            steps.push({table:JSON.parse(JSON.stringify(table)), hi:idx, bad:-1, log:[...log], msg:`key=${k} 於第 ${i+1} 次嘗試（i=${i}）放入 index ${idx}。α = ${(inserted/m).toFixed(2)}${warnAlpha}`, inserted});
+            break;
+          } else {
+            const loopHit = seen.has(idx) && i >= m;
+            seen.add(idx);
+            log.push(`key=${k} (i=${i}): ${formula} → 已被 ${table[idx]} 佔用（碰撞）`);
+            steps.push({table:JSON.parse(JSON.stringify(table)), hi:-1, bad:idx, log:[...log], msg:`key=${k} 在 index ${idx} 碰撞（已被 ${table[idx]} 佔用），繼續探測 i=${i+1}…`, inserted});
+            if(loopHit || i===m*2-1){
+              log.push(`❌ key=${k} 無法找到空槽（陷入週期循環或表已滿）！`);
+              steps.push({table:JSON.parse(JSON.stringify(table)), hi:-1, bad:idx, log:[...log], msg:`❌ 碰撞無法解決！例如 table size 非質數或 Load Factor 過高導致探測陷入循環（見 Tutorial 4 Q1b）。`, inserted});
+              break;
+            }
+          }
+        }
+        if(!placed) continue;
+      }
+    }
+    si = 0; render();
+  }
+
+  function render(){
+    const s = steps[si]; if(!s) return;
+    const m = s.table.length;
+    const cells = s.table.map((v, i)=>{
+      const cls = i===s.hi ? 'ok' : i===s.bad ? 'bad' : '';
+      const disp = Array.isArray(v) ? (v.length ? v.join(' → ') : '—') : (v===null ? '—' : v);
+      return `<div class="cell-box ${cls}" style="min-width:${Array.isArray(v)?80:52}px;"><span class="idx">[${i}]</span>${disp}</div>`;
+    }).join('');
+    const alpha = (s.inserted / m).toFixed(2);
+    const recentLog = s.log.slice(-7).map(l=>`<div>${escHtml(l)}</div>`).join('');
+    stage.innerHTML = `<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;">
+      <span><b>Table Size m:</b> ${m}</span>
+      <span><b>已插入元素數:</b> ${s.inserted}</span>
+      <span><b>Load Factor α:</b> <strong style="color:${alpha>=0.5?'var(--red)':'var(--green)'}">${alpha}</strong></span>
+    </div>
+    <div class="cell-row">${cells}</div>
+    <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--surface-2);font-family:Consolas,monospace;font-size:12.5px;max-height:135px;overflow-y:auto;">${recentLog || '等待開始…'}</div>`;
+    note.textContent = s.msg;
+    cnt.textContent = `${si+1}/${steps.length}`;
+  }
+
+  document.getElementById('hash-run')?.addEventListener('click', simulate);
+  document.getElementById('hash-preset')?.addEventListener('change', e=>{
+    const v = e.target.value;
+    if(v==='ex8'){ document.getElementById('hash-size').value=10; document.getElementById('hash-keys').value='2, 3, 4, 8, 13, 35'; document.getElementById('hash-method').value='linear'; }
+    if(v==='ex9'){ document.getElementById('hash-size').value=10; document.getElementById('hash-keys').value='2, 3, 4, 8, 13, 35'; document.getElementById('hash-method').value='quadratic'; }
+    if(v==='ex10'){ document.getElementById('hash-size').value=10; document.getElementById('hash-keys').value='11, 21, 32, 52'; document.getElementById('hash-method').value='double'; document.getElementById('hash-prime').value=7; }
+    if(v==='tut4a'){ document.getElementById('hash-size').value=11; document.getElementById('hash-keys').value='23, 34, 45, 12, 56'; document.getElementById('hash-method').value='linear'; }
+    if(v==='tut4b'){ document.getElementById('hash-size').value=8; document.getElementById('hash-keys').value='16, 24, 32, 40'; document.getElementById('hash-method').value='quadratic'; document.getElementById('hash-prime').value=7; }
+    simulate();
+  });
+  document.getElementById('hash-size')?.addEventListener('change', ()=>{
+    const m = parseInt(document.getElementById('hash-size').value,10)||10;
+    document.getElementById('hash-prime').value = largestPrimeBelow(m);
+  });
+  document.getElementById('hash-prev')?.addEventListener('click', ()=>{ si=Math.max(0,si-1); render(); });
+  document.getElementById('hash-next')?.addEventListener('click', ()=>{ si=Math.min(steps.length-1,si+1); render(); });
+  document.getElementById('hash-reset')?.addEventListener('click', ()=>{ si=0; render(); });
+  simulate();
+}
+
+/* ==================== 4. SEARCH ALGORITHMS STEPPER ==================== */
+function initSearchViz(){
+  const stage = document.getElementById('srch-stage');
+  if(!stage) return;
+  const note = document.getElementById('srch-note'), cnt = document.getElementById('srch-cnt');
+  let steps = [], si = 0;
+
+  function runSearch(){
+    const raw = document.getElementById('srch-arr').value.split(/[,\s]+/).map(x=>parseInt(x,10)).filter(x=>!isNaN(x));
+    const alg = document.getElementById('srch-alg').value;
+    const arr = alg==='linear' ? raw : [...raw].sort((a,b)=>a-b);
+    const target = parseInt(document.getElementById('srch-tgt').value, 10);
+    steps = []; let comps = 0;
+
+    if(alg === 'linear'){
+      for(let i=0; i<arr.length; i++){
+        comps++;
+        const hit = arr[i]===target;
+        steps.push({arr, lo:0, hi:arr.length-1, cur:i, blk:-1, found:hit?i:-1, comps, msg:`第 ${comps} 次比較：檢查 index ${i}（值 ${arr[i]}）${hit?' == '+target+' 🎯 找到！':' != '+target}`});
+        if(hit) break;
+        if(i===arr.length-1) steps.push({arr, lo:0, hi:arr.length-1, cur:-1, blk:-1, found:-1, comps, msg:`掃描完畢，目標 ${target} 不存在（回傳 -1），總比較次數 = ${comps}。`});
+      }
+    } else if(alg === 'binary'){
+      let lo = 0, hi = arr.length - 1, found = false;
+      while(lo <= hi){
+        const mid = lo + Math.floor((hi - lo)/2);
+        comps++;
+        if(arr[mid] === target){
+          steps.push({arr, lo, hi, cur:mid, blk:-1, found:mid, comps, msg:`區間 [${lo}..${hi}]，mid=${mid}（值 ${arr[mid]}）== ${target} 🎯 找到！總比較次數 = ${comps}。`});
+          found = true; break;
+        } else if(arr[mid] < target){
+          steps.push({arr, lo, hi, cur:mid, blk:-1, found:-1, comps, msg:`區間 [${lo}..${hi}]，mid=${mid}（值 ${arr[mid]}）< ${target} → 捨棄左半，令 low = ${mid+1}`});
+          lo = mid + 1;
+        } else {
+          steps.push({arr, lo, hi, cur:mid, blk:-1, found:-1, comps, msg:`區間 [${lo}..${hi}]，mid=${mid}（值 ${arr[mid]}）> ${target} → 捨棄右半，令 high = ${mid-1}`});
+          hi = mid - 1;
+        }
+      }
+      if(!found) steps.push({arr, lo, hi, cur:-1, blk:-1, found:-1, comps, msg:`low > high 搜尋區間為空，${target} 不存在（回傳 -1），比較次數 = ${comps}。`});
+    } else {
+      const n = arr.length, m = Math.max(1, Math.floor(Math.sqrt(n)));
+      let prev = 0, cur = m, found = false;
+      steps.push({arr, lo:0, hi:n-1, cur:-1, blk:m, prev, end:Math.min(cur,n)-1, found:-1, comps:0, msg:`Jump Search 區塊大小 m = ⌊√${n}⌋ = ${m}。`});
+      while(prev < n && arr[Math.min(cur, n) - 1] < target){
+        const checkIdx = Math.min(cur, n) - 1;
+        comps++;
+        steps.push({arr, lo:prev, hi:checkIdx, cur:checkIdx, blk:m, found:-1, comps, msg:`檢查區塊尾端 index ${checkIdx}（值 ${arr[checkIdx]}）< ${target} → 跳躍至下一區塊！`});
+        prev = cur; cur += m;
+      }
+      if(prev < n){
+        const endIdx = Math.min(cur, n) - 1;
+        comps++;
+        steps.push({arr, lo:prev, hi:endIdx, cur:endIdx, blk:m, found:-1, comps, msg:`區塊尾端 arr[${endIdx}]=${arr[endIdx]} ≥ ${target}，鎖定區塊 [${prev}..${endIdx}] 並進行線性搜尋！`});
+        for(let i=prev; i<=endIdx; i++){
+          comps++;
+          const hit = arr[i]===target;
+          steps.push({arr, lo:prev, hi:endIdx, cur:i, blk:m, found:hit?i:-1, comps, msg:`區塊內線性檢查 index ${i}（值 ${arr[i]}）${hit?' == '+target+' 🎯 找到！':' != '+target}`});
+          if(hit){ found=true; break; }
+        }
+      }
+      if(!found) steps.push({arr, lo:0, hi:n-1, cur:-1, blk:m, found:-1, comps, msg:`區塊掃描結束，${target} 不存在（回傳 -1），總比較次數 = ${comps}。`});
+    }
+    si = 0; render();
+  }
+
+  function render(){
+    const s = steps[si]; if(!s) return;
+    const html = s.arr.map((v, i)=>{
+      let cls = '';
+      if(i===s.found) cls='ok';
+      else if(i===s.cur) cls='hi';
+      else if(i < s.lo || i > s.hi) cls='bad';
+      const blkMark = s.blk>0 && i % s.blk === 0 ? 'border-left:3px solid var(--navy);' : '';
+      return `<div class="cell-box ${cls}" style="${blkMark}"><span class="idx">[${i}]</span>${v}</div>`;
+    }).join('');
+    stage.innerHTML = `<div style="margin-bottom:8px;font-size:13px;"><b>目前比較次數：</b>${s.comps}${s.blk>0?` &nbsp;|&nbsp; <b>區塊大小 m =</b> ${s.blk}`:''}</div><div class="cell-row">${html}</div>`;
+    note.textContent = s.msg;
+    cnt.textContent = `${si+1}/${steps.length}`;
+  }
+
+  document.getElementById('srch-run')?.addEventListener('click', runSearch);
+  document.getElementById('srch-alg')?.addEventListener('change', runSearch);
+  document.getElementById('srch-prev')?.addEventListener('click', ()=>{ si=Math.max(0,si-1); render(); });
+  document.getElementById('srch-next')?.addEventListener('click', ()=>{ si=Math.min(steps.length-1,si+1); render(); });
+  document.getElementById('srch-reset')?.addEventListener('click', ()=>{ si=0; render(); });
+  runSearch();
+}
+
+/* ==================== 5. 7 SORTING ALGORITHMS VISUALIZER (WITH SPACE COMPLEXITY & MERGE TREE) ==================== */
+function initSortViz(){
+  const stage = document.getElementById('sort-stage');
+  if(!stage) return;
+  const note = document.getElementById('sort-note'), cnt = document.getElementById('sort-cnt');
+  let steps = [], si = 0, timer = null;
+
+  function buildMergeSortSteps(inputArr){
+    const n = inputArr.length;
+    const nodes = [];
+    let nextId = 0;
+
+    function makeNode(arr, level){
+      const id = nextId++;
+      const node = { id, level, vals:[...arr], state:'pending', leftId:null, rightId:null };
+      nodes.push(node);
+      if(arr.length > 1){
+        const mid = Math.floor(arr.length / 2);
+        const ln = makeNode(arr.slice(0, mid), level + 1);
+        const rn = makeNode(arr.slice(mid), level + 1);
+        node.leftId = ln.id; node.rightId = rn.id;
+      }
+      return node;
+    }
+    const rootNode = makeNode(inputArr, 0);
+    rootNode.state = 'active';
+    let peakExtra = 0;
+
+    function snapMerge(work, msg){
+      // Count extra memory slots across all non-root active/merging/done nodes + work.merged buffer
+      let activeArrays = 0, extraSlots = 0;
+      for(const nd of nodes){
+        if(nd.state === 'active' || nd.state === 'merging' || nd.state === 'done'){
+          activeArrays++;
+          if(nd.id !== 0 || (nd.state === 'done' && n > 1)) extraSlots += nd.vals.length;
+        }
+      }
+      if(work && work.kind === 'merge') extraSlots += work.merged.length;
+      if(extraSlots > peakExtra) peakExtra = extraSlots;
+      steps.push({
+        mode: 'merge',
+        n,
+        spaceBadge: 'O(n) 額外配置（Out-of-place）',
+        spaceCls: 'on',
+        extraSlots,
+        peakExtra,
+        activeArrays,
+        tree: nodes.map(nd=>({id:nd.id, level:nd.level, vals:[...nd.vals], state:nd.state})),
+        work: work ? JSON.parse(JSON.stringify(work)) : null,
+        msg
+      });
+    }
+
+    snapMerge({kind:'split', arr:[...inputArr], left:null, right:null}, `初始呼叫 merge_sort([${inputArr.join(', ')}])：原陣列共 ${n} 格，準備遞迴切半。`);
+
+    function runNode(node){
+      if(node.vals.length <= 1){
+        node.state = 'done';
+        snapMerge({kind:'base', arr:[...node.vals]}, `Base Case：長度 ≤ 1 的子陣列 [${node.vals.join(', ')}] 已是排序狀態，直接回傳。`);
+        return [...node.vals];
+      }
+      const ln = nodes[node.leftId], rn = nodes[node.rightId];
+      ln.state = 'active'; rn.state = 'active';
+      snapMerge({kind:'split', arr:[...node.vals], left:[...ln.vals], right:[...rn.vals]},
+        `Divide：將 [${node.vals.join(',')}] 複製切出兩個新陣列 left_half=[${ln.vals.join(',')}] 與 right_half=[${rn.vals.join(',')}]。`);
+
+      const sortedL = runNode(ln);
+      const sortedR = runNode(rn);
+
+      node.state = 'merging'; ln.state = 'merging'; rn.state = 'merging';
+      const merged = [];
+      let li = 0, ri = 0;
+      snapMerge({kind:'merge', left:[...sortedL], right:[...sortedR], li, ri, merged:[...merged]},
+        `進入 merge([${sortedL.join(',')}], [${sortedR.join(',')}])：配置空的 merged = []，準備雙指標比較。`);
+
+      while(li < sortedL.length && ri < sortedR.length){
+        const pickLeft = sortedL[li] <= sortedR[ri];
+        const chosen = pickLeft ? sortedL[li] : sortedR[ri];
+        merged.push(chosen);
+        const desc = pickLeft
+          ? `比較 left[${li}]=${sortedL[li]} ≤ right[${ri}]=${sortedR[ri]} → 將 ${chosen} 放入新陣列 merged[]，left_idx += 1`
+          : `比較 left[${li}]=${sortedL[li]} > right[${ri}]=${sortedR[ri]} → 將 ${chosen} 放入新陣列 merged[]，right_idx += 1`;
+        if(pickLeft) li++; else ri++;
+        snapMerge({kind:'merge', left:[...sortedL], right:[...sortedR], li, ri, merged:[...merged]}, desc);
+      }
+      while(li < sortedL.length){
+        merged.push(sortedL[li]); li++;
+        snapMerge({kind:'merge', left:[...sortedL], right:[...sortedR], li, ri, merged:[...merged]},
+          `right 已取完，將 left 剩餘元素 ${merged[merged.length-1]} extend 進 merged[]`);
+      }
+      while(ri < sortedR.length){
+        merged.push(sortedR[ri]); ri++;
+        snapMerge({kind:'merge', left:[...sortedL], right:[...sortedR], li, ri, merged:[...merged]},
+          `left 已取完，將 right 剩餘元素 ${merged[merged.length-1]} extend 進 merged[]`);
+      }
+      node.vals = [...merged];
+      node.state = 'done';
+      ln.state = 'freed'; rn.state = 'freed';
+      snapMerge({kind:'returned', merged:[...merged]},
+        `合併完成！回傳 [${merged.join(', ')}]（原 left 與 right 子陣列隨即釋放，峰值額外空間維持 O(n)）。`);
+      return merged;
+    }
+
+    runNode(rootNode);
+  }
+
+  function recBar(arr, n, opts){
+    steps.push(Object.assign({
+      mode: 'bars',
+      n,
+      arr:[...arr],
+      cmp:[], swp:[], sorted:[], altRuns:[],
+      spaceBadge: 'O(1) In-place',
+      spaceCls: 'o1',
+      extraSlots: 1,
+      peakExtra: 1,
+      regs: [],
+      extra: null,
+      msg: ''
+    }, opts));
+  }
+
+  function buildSort(){
+    clearInterval(timer); timer=null;
+    const raw = document.getElementById('sort-arr').value.split(/[,\s]+/).map(x=>parseInt(x,10)).filter(x=>!isNaN(x)).slice(0,16);
+    const alg = document.getElementById('sort-alg').value;
+    steps = [];
+    const a = [...raw]; const n = a.length;
+
+    if(alg === 'merge'){
+      buildMergeSortSteps(a);
+      si = 0; render(); return;
+    }
+
+    if(alg === 'bubble'){
+      const done = [];
+      recBar(a, n, {regs:[{k:'額外陣列',v:'0 個'},{k:'temp',v:'—'}], msg:`Bubble Sort 初始：[${a.join(', ')}]（全程就地交換，僅需 1 個 temp 變數）`});
+      for(let i=0;i<n-1;i++){
+        for(let j=0;j<n-i-1;j++){
+          recBar(a, n, {cmp:[j,j+1], sorted:done, regs:[{k:'i',v:i},{k:'j',v:j},{k:'temp',v:'—'}], msg:`比較 a[${j}]=${a[j]} 與 a[${j+1}]=${a[j+1]}`});
+          if(a[j] > a[j+1]){
+            const tmp = a[j];
+            [a[j],a[j+1]] = [a[j+1],a[j]];
+            recBar(a, n, {swp:[j,j+1], sorted:done, regs:[{k:'i',v:i},{k:'j',v:j},{k:'temp (active)',v:tmp, active:true}], msg:`因 ${a[j+1]} > ${a[j]}，借用 1 格 temp=${tmp} 就地交換，空間恆為 O(1)`});
+          }
+        }
+        done.push(n-1-i);
+      }
+      done.push(0);
+      recBar(a, n, {sorted:Array.from({length:n},(_,i)=>i), regs:[{k:'額外陣列',v:'0 個'},{k:'Space',v:'O(1)'}], msg:`Bubble Sort 完成！全程未配置新陣列。`});
+    } else if(alg === 'insertion'){
+      recBar(a, n, {regs:[{k:'額外陣列',v:'0 個'},{k:'key',v:'—'}], msg:`Insertion Sort 初始：[${a.join(', ')}]（僅用 1 個 key 暫存目前抽出的元素）`});
+      for(let i=1;i<n;i++){
+        const key = a[i]; let j = i - 1;
+        const sr = Array.from({length:i},(_,k)=>k);
+        recBar(a, n, {cmp:[i], sorted:sr, regs:[{k:'i',v:i},{k:'j',v:j},{k:'key (抽出)',v:key, active:true}], msg:`抽出 key = a[${i}] = ${key} 存於暫存變數，準備插入左側已排序區`});
+        while(j>=0 && a[j]>key){
+          a[j+1] = a[j];
+          recBar(a, n, {cmp:[j], swp:[j+1], sorted:sr, regs:[{k:'i',v:i},{k:'j',v:j},{k:'key',v:key, active:true}], msg:`a[${j}]=${a[j]} > key(${key})，就地右移一格（不需新陣列）`});
+          j--;
+        }
+        a[j+1] = key;
+        recBar(a, n, {swp:[j+1], sorted:Array.from({length:i+1},(_,k)=>k), regs:[{k:'i',v:i},{k:'j+1',v:j+1},{k:'key → 插入',v:key}], msg:`將 key=${key} 放回 index ${j+1}`});
+      }
+      recBar(a, n, {sorted:Array.from({length:n},(_,i)=>i), regs:[{k:'額外陣列',v:'0 個'},{k:'Space',v:'O(1)'}], msg:`Insertion Sort 完成！空間複雜度 O(1)。`});
+    } else if(alg === 'selection'){
+      const done = [];
+      recBar(a, n, {regs:[{k:'額外陣列',v:'0 個'},{k:'min_index',v:'—'}], msg:`Selection Sort 初始：[${a.join(', ')}]（僅需 min_index 與交換 temp 變數）`});
+      for(let i=0;i<n-1;i++){
+        let minIdx = i;
+        for(let j=i+1;j<n;j++){
+          recBar(a, n, {cmp:[minIdx, j], sorted:done, regs:[{k:'i',v:i},{k:'min_index',v:`${minIdx} (${a[minIdx]})`, active:true},{k:'j',v:j}], msg:`尋找最小值：目前最小 a[${minIdx}]=${a[minIdx]}，比較 a[${j}]=${a[j]}`});
+          if(a[j] < a[minIdx]) minIdx = j;
+        }
+        if(minIdx !== i){
+          const tmp = a[i];
+          [a[i], a[minIdx]] = [a[minIdx], a[i]];
+          recBar(a, n, {swp:[i, minIdx], sorted:done, regs:[{k:'i',v:i},{k:'min_index',v:minIdx},{k:'temp',v:tmp, active:true}], msg:`用 1 格 temp 就地交換 a[${i}] 與最小元素 a[${minIdx}]`});
+        }
+        done.push(i);
+      }
+      done.push(n-1);
+      recBar(a, n, {sorted:Array.from({length:n},(_,i)=>i), regs:[{k:'額外陣列',v:'0 個'},{k:'Space',v:'O(1)'}], msg:`Selection Sort 完成！空間複雜度 O(1)。`});
+    } else if(alg === 'tim'){
+      const RUN = Math.min(4, Math.max(2, Math.floor(n/2)));
+      let peak = 1;
+      recBar(a, n, {spaceBadge:'O(n) Merge Buffer', spaceCls:'on', extraSlots:1, peakExtra:1, regs:[{k:'MinRun 大小',v:RUN}], msg:`TimSort 階段 1：將陣列分為長度 ${RUN} 的 Runs，各 Run 內用 Insertion Sort（只需 O(1) 空間）`});
+      for(let start=0; start<n; start+=RUN){
+        const end = Math.min(start+RUN, n);
+        const runIdx = Array.from({length:end-start},(_,k)=>start+k);
+        for(let i=start+1;i<end;i++){
+          const key = a[i]; let j=i-1;
+          while(j>=start && a[j]>key){ a[j+1]=a[j]; j--; }
+          a[j+1]=key;
+        }
+        recBar(a, n, {spaceBadge:'O(n) Merge Buffer', spaceCls:'on', extraSlots:1, peakExtra:peak, altRuns:runIdx, regs:[{k:'Run 區間',v:`[${start}..${end-1}]`},{k:'就地 Insertion',v:'O(1) aux'}], msg:`Run [${start}..${end-1}] 以 Insertion Sort 就地排好：[${a.slice(start,end).join(', ')}]`});
+      }
+      for(let size=RUN; size<n; size*=2){
+        for(let left=0; left<n; left+=2*size){
+          const mid = Math.min(left+size, n), right = Math.min(left+2*size, n);
+          if(mid < right){
+            const L = a.slice(left, mid), R = a.slice(mid, right);
+            const buf = L.concat(R).sort((x,y)=>x-y);
+            const need = buf.length;
+            peak = Math.max(peak, need);
+            recBar(a, n, {spaceBadge:'O(n) Merge Buffer', spaceCls:'on', extraSlots:need, peakExtra:peak, cmp:Array.from({length:right-left},(_,k)=>left+k),
+              extra:{type:'timbuf', left:L, right:R, buf:[]}, regs:[{k:'Buffer 佔用',v:`${need} 格`}],
+              msg:`階段 2 Merge Runs：需要額外配置暫存 Merge Buffer（${need} 格），這就是 TimSort 空間為 O(n) 的原因！`});
+            for(let k=0;k<buf.length;k++) a[left+k]=buf[k];
+            recBar(a, n, {spaceBadge:'O(n) Merge Buffer', spaceCls:'on', extraSlots:need, peakExtra:peak, swp:Array.from({length:right-left},(_,k)=>left+k),
+              extra:{type:'timbuf', left:L, right:R, buf:[...buf]}, regs:[{k:'已寫回',v:`[${left}..${right-1}]`}],
+              msg:`將合併緩衝區 [${buf.join(', ')}] 寫回原陣列 [${left}..${right-1}]`});
+          }
+        }
+      }
+      recBar(a, n, {spaceBadge:'O(n) Merge Buffer', spaceCls:'on', extraSlots:0, peakExtra:peak, sorted:Array.from({length:n},(_,i)=>i), regs:[{k:'峰值 Merge Buffer',v:`${peak} 格 (O(n))`}], msg:`TimSort 完成！善用小段 Insertion O(1) 與 Merge Buffer O(n)。`});
+    } else if(alg === 'counting'){
+      const clean = a.map(x=>Math.max(0, Math.min(30, x)));
+      const mx = Math.max(...clean, 0);
+      const count = Array(mx+1).fill(0);
+      const out = [];
+      let peak = count.length;
+      recBar(clean, n, {spaceBadge:`O(n + m) · m=${mx+1}`, spaceCls:'on', extraSlots:count.length, peakExtra:peak,
+        extra:{type:'count', arr:[...count], out:[]}, regs:[{k:'countArray 長度',v:count.length},{k:'max',v:mx}],
+        msg:`Out-of-place 配置大小 m = max+1 = ${count.length} 的 countArray（若最大值很大但元素少會浪費空間！）`});
+      for(let i=0;i<clean.length;i++){
+        count[clean[i]]++;
+        recBar(clean, n, {spaceBadge:`O(n + m) · m=${mx+1}`, spaceCls:'on', extraSlots:count.length, peakExtra:peak, cmp:[i],
+          extra:{type:'count', arr:[...count], hl:clean[i], out:[]}, regs:[{k:'讀取元素',v:clean[i]},{k:`count[${clean[i]}]`,v:count[clean[i]], active:true}],
+          msg:`掃描輸入陣列 [${i}]=${clean[i]} → count[${clean[i]}] 計數 +1`});
+      }
+      for(let i=0;i<count.length;i++){
+        for(let c=0;c<count[i];c++){
+          out.push(i);
+          peak = Math.max(peak, count.length + out.length);
+        }
+      }
+      recBar(out, n, {spaceBadge:`O(n + m) · m=${mx+1}`, spaceCls:'on', extraSlots:count.length + out.length, peakExtra:peak, sorted:Array.from({length:out.length},(_,i)=>i),
+        extra:{type:'count', arr:[...count], out:[...out]}, regs:[{k:'countArray',v:`${count.length} 格`},{k:'sorted_arr',v:`${out.length} 格`}],
+        msg:`依計數陣列建立新輸出陣列 sorted_arr（共配置 count(${count.length}) + output(${out.length}) 格），O(n + m) 完成！`});
+    } else if(alg === 'radix'){
+      const clean = a.map(x=>Math.max(0, x));
+      const mx = Math.max(...clean, 0);
+      let exp = 1, pass = 1, cur = [...clean];
+      const peak = n + 10;
+      recBar(cur, n, {spaceBadge:'O(n + k) · k=10 桶', spaceCls:'on', extraSlots:peak, peakExtra:peak,
+        regs:[{k:'十進位桶數 k',v:10},{k:'元素引用',v:n}],
+        msg:`Radix Sort 只需要 10 個固定桶 (0–9) 加上 ${n} 個元素暫存位置，大幅省於 Counting Sort！`});
+      while(Math.floor(mx/exp) > 0){
+        const bins = Array.from({length:10}, ()=>[]);
+        for(const num of cur) bins[Math.floor(num/exp)%10].push(num);
+        recBar(cur, n, {spaceBadge:'O(n + k) · k=10 桶', spaceCls:'on', extraSlots:peak, peakExtra:peak,
+          extra:{type:'bins', bins:bins.map(b=>[...b]), pass, exp}, regs:[{k:'Pass',v:pass},{k:'位數',v:`×${exp}`}],
+          msg:`Pass ${pass}（依 ${exp} 位數分入 0–9 十個桶）`});
+        cur = bins.flat();
+        recBar(cur, n, {spaceBadge:'O(n + k) · k=10 桶', spaceCls:'on', extraSlots:peak, peakExtra:peak, swp:Array.from({length:cur.length},(_,i)=>i),
+          extra:{type:'bins', bins:bins.map(b=>[...b]), pass, exp}, regs:[{k:'Pass',v:pass},{k:'收回順序',v:'0 → 9'}],
+          msg:`Pass ${pass} 依序從 0..9 桶收回：[${cur.join(', ')}]`});
+        exp *= 10; pass++;
+      }
+      recBar(cur, n, {spaceBadge:'O(n + k) · k=10 桶', spaceCls:'on', extraSlots:peak, peakExtra:peak, sorted:Array.from({length:cur.length},(_,i)=>i),
+        regs:[{k:'總輪數 d',v:pass-1},{k:'Space',v:'O(n + k)'}], msg:`Radix Sort 完成！時間 O(dn)，空間 O(n + k)。`});
+    }
+    si = 0; render();
+  }
+
+  function renderSpaceHud(s){
+    const denom = Math.max(s.n * 2, s.peakExtra || 1, 1);
+    const pct = s.spaceCls === 'o1' ? 6 : Math.min(100, Math.round((s.extraSlots / denom) * 100));
+    return `<div class="space-hud">
+      <span class="space-badge ${s.spaceCls}">空間複雜度：${escHtml(s.spaceBadge)}</span>
+      <span>原陣列 n = <b>${s.n}</b></span>
+      <span>當前額外佔用：<b>${s.extraSlots}</b> 格${s.activeArrays!==undefined?`（同時存在 <b>${s.activeArrays}</b> 個陣列）`:''}</span>
+      <span>峰值：<b>${s.peakExtra}</b> 格</span>
+      <div class="mem-meter" title="額外記憶體使用比例"><span>Mem</span><div class="mem-bar"><div class="mem-bar-fill" style="width:${pct}%;background:${s.spaceCls==='o1'?'var(--green)':'var(--gold)'};"></div></div></div>
+    </div>`;
+  }
+
+  function renderMergeStage(s){
+    // Group tree nodes by level
+    const byLvl = [];
+    for(const nd of s.tree){
+      if(!byLvl[nd.level]) byLvl[nd.level] = [];
+      byLvl[nd.level].push(nd);
+    }
+    const lvlHtml = byLvl.map((row, lv)=>{
+      const nodesHtml = row.map(nd=>{
+        const tag = nd.state==='active'?'棧上等待':nd.state==='merging'?'合併中':nd.state==='done'?'已排好回傳':nd.state==='freed'?'已釋放 (GC)':'未配置';
+        const cells = nd.vals.map(v=>`<span class="ms-c">${v}</span>`).join('');
+        return `<div class="ms-node state-${nd.state}"><span class="ms-tag">L${lv} · ${tag}</span><div class="ms-cells">${cells}</div></div>`;
+      }).join('');
+      return `<div class="ms-level">${nodesHtml}</div>`;
+    }).join('');
+
+    let workHtml = '';
+    const w = s.work;
+    if(w){
+      const mkRow = (arr, hiIdx=-1, cls='') => arr.length
+        ? `<div class="cell-row">${arr.map((v,i)=>`<div class="cell-box ${i===hiIdx?'hi':cls}" style="min-width:34px;padding:2px 5px;"><span class="idx">[${i}]</span>${v}</div>`).join('')}</div>`
+        : '<span class="muted" style="font-size:12.5px;">（空 []）</span>';
+      if(w.kind === 'split'){
+        workHtml = `<div class="ms-work">
+          <div><div class="ms-pane-title">當前子陣列 arr</div>${mkRow(w.arr)}</div>
+          <div><div class="ms-pane-title">左半新切片 left_half = arr[:mid]</div>${w.left?mkRow(w.left):'<span class="muted" style="font-size:12.5px;">準備切分…</span>'}</div>
+          <div><div class="ms-pane-title">右半新切片 right_half = arr[mid:]</div>${w.right?mkRow(w.right):'<span class="muted" style="font-size:12.5px;">準備切分…</span>'}</div>
+        </div>`;
+      } else if(w.kind === 'merge'){
+        workHtml = `<div class="ms-work">
+          <div><div class="ms-pane-title">left (left_idx = ${w.li}${w.li>=w.left.length?' · 畢':''})</div>${mkRow(w.left, w.li)}</div>
+          <div><div class="ms-pane-title">right (right_idx = ${w.ri}${w.ri>=w.right.length?' · 畢':''})</div>${mkRow(w.right, w.ri)}</div>
+          <div><div class="ms-pane-title">新配置 merged = [] (${w.merged.length} 格)</div>${mkRow(w.merged, -1, 'ok')}</div>
+        </div>`;
+      } else if(w.kind === 'base' || w.kind === 'returned'){
+        const arr = w.merged || w.arr;
+        workHtml = `<div class="ms-work"><div><div class="ms-pane-title">${w.kind==='base'?'Base Case 回傳':'merge() 回傳已排序子陣列'}</div>${mkRow(arr, -1, 'ok')}</div></div>`;
+      }
+    }
+    stage.innerHTML = renderSpaceHud(s) + `<div class="ms-wrap"><div class="ms-tree">${lvlHtml}</div>${workHtml}</div>`;
+  }
+
+  function render(){
+    const s = steps[si]; if(!s) return;
+    if(s.mode === 'merge'){
+      renderMergeStage(s);
+    } else {
+      const mx = Math.max(...s.arr.map(x=>Math.abs(x)), 1);
+      const bars = s.arr.map((v, i)=>{
+        const h = Math.max(24, Math.round((Math.abs(v)/mx)*132));
+        const cls = s.swp.includes(i) ? 'swp' : s.cmp.includes(i) ? 'cmp' : s.sorted.includes(i) ? 'sorted' : (s.altRuns && s.altRuns.includes(i)) ? 'run-alt' : '';
+        return `<div class="s-bar ${cls}" style="height:${h}px;">${v}</div>`;
+      }).join('');
+      const regsHtml = (s.regs && s.regs.length)
+        ? `<div class="aux-box"><b>輔助記憶體狀態：</b>${s.regs.map(r=>`<span class="reg-chip${r.active?' active':''}">${escHtml(r.k)} = ${escHtml(String(r.v))}</span>`).join('')}</div>`
+        : '';
+      let extraHtml = '';
+      if(s.extra){
+        if(s.extra.type==='count'){
+          extraHtml = `<div style="margin-top:10px;"><b>1) countArray (長度 ${s.extra.arr.length})：</b><div class="cell-row" style="margin-top:4px;">${s.extra.arr.map((c,i)=>`<div class="cell-box ${i===s.extra.hl?'hi':''}" style="min-width:30px;padding:2px 4px;"><span class="idx">${i}</span>${c}</div>`).join('')}</div></div>`
+            + (s.extra.out && s.extra.out.length ? `<div style="margin-top:8px;"><b>2) 新建輸出陣列 sorted_arr (長度 ${s.extra.out.length})：</b><div class="cell-row" style="margin-top:4px;">${s.extra.out.map((v,i)=>`<div class="cell-box ok" style="min-width:30px;padding:2px 4px;"><span class="idx">${i}</span>${v}</div>`).join('')}</div></div>` : '');
+        } else if(s.extra.type==='bins'){
+          extraHtml = `<div style="margin-top:10px;"><b>十進位桶 bins[0..9] (×${s.extra.exp})：</b><div class="cell-row" style="margin-top:4px;">${s.extra.bins.map((b,i)=>`<div class="cell-box ${b.length?'hi':''}" style="min-width:58px;"><span class="idx">Bin ${i}</span>${b.length?b.join(','):'∅'}</div>`).join('')}</div></div>`;
+        } else if(s.extra.type==='timbuf'){
+          extraHtml = `<div class="ms-work" style="margin-top:10px;">
+            <div><div class="ms-pane-title">Left Run</div><div class="cell-row">${s.extra.left.map(v=>`<div class="cell-box" style="min-width:30px;">${v}</div>`).join('')}</div></div>
+            <div><div class="ms-pane-title">Right Run</div><div class="cell-row">${s.extra.right.map(v=>`<div class="cell-box" style="min-width:30px;">${v}</div>`).join('')}</div></div>
+            <div><div class="ms-pane-title">暫存 Merge Buffer</div><div class="cell-row">${s.extra.buf.length?s.extra.buf.map(v=>`<div class="cell-box ok" style="min-width:30px;">${v}</div>`).join(''):'<span class="muted">合併中…</span>'}</div></div>
+          </div>`;
+        }
+      }
+      stage.innerHTML = renderSpaceHud(s) + `<div class="sort-bars">${bars}</div>` + regsHtml + extraHtml;
+    }
+    note.textContent = s.msg;
+    cnt.textContent = `${si+1}/${steps.length}`;
+  }
+
+  document.getElementById('sort-run')?.addEventListener('click', buildSort);
+  document.getElementById('sort-alg')?.addEventListener('change', ()=>{
+    const alg = document.getElementById('sort-alg').value;
+    if(alg==='merge') document.getElementById('sort-arr').value = '3, 7, 8, 5, 4, 2, 6, 1';
+    else if(alg==='counting') document.getElementById('sort-arr').value = '4, 2, 2, 8, 3, 3, 1';
+    else if(alg==='radix') document.getElementById('sort-arr').value = '237, 146, 259, 348, 152, 163, 235, 48, 36, 62';
+    else if(alg==='bubble' || alg==='insertion' || alg==='selection') document.getElementById('sort-arr').value = '9, 1, 8, 2, 7, 3, 6, 4, 5';
+    buildSort();
+  });
+  document.getElementById('sort-reset')?.addEventListener('click', ()=>{ clearInterval(timer); timer=null; si=0; render(); });
+  document.getElementById('sort-prev')?.addEventListener('click', ()=>{ clearInterval(timer); timer=null; si=Math.max(0,si-1); render(); });
+  document.getElementById('sort-next')?.addEventListener('click', ()=>{ clearInterval(timer); timer=null; si=Math.min(steps.length-1,si+1); render(); });
+  document.getElementById('sort-play')?.addEventListener('click', ()=>{
+    if(timer){ clearInterval(timer); timer=null; return; }
+    if(si>=steps.length-1) si=0;
+    timer = setInterval(()=>{ if(si<steps.length-1){ si++; render(); } else { clearInterval(timer); timer=null; } }, 550);
+  });
+  buildSort();
+}
+
+/* ==================== 6. FOUR-IN-ONE SVG TREE WORKBENCH (BST / AVL / 2-3 / 2-3-4) ==================== */
+function initTreeViz(){
+  const svg = document.getElementById('tree-svg');
+  if(!svg) return;
+  const note = document.getElementById('tree-note'), cnt = document.getElementById('tree-cnt'), infoBox = document.getElementById('tree-info');
+  let tType = 'avl', steps = [], si = 0;
+
+  /* --- Binary (BST & AVL) Engine --- */
+  const H = n => n ? n.h : -1;
+  const updH = n => { if(n) n.h = 1 + Math.max(H(n.left), H(n.right)); };
+  const BF = n => n ? H(n.left) - H(n.right) : 0;
+  const cloneB = n => n ? {val:n.val, h:n.h, left:cloneB(n.left), right:cloneB(n.right)} : null;
+  function bstHeightRec(n){ if(!n) return -1; n.h = 1 + Math.max(bstHeightRec(n.left), bstHeightRec(n.right)); return n.h; }
+
+  function rotR(a){ const b=a.left; a.left=b.right; b.right=a; updH(a); updH(b); return b; }
+  function rotL(a){ const b=a.right; a.right=b.left; b.left=a; updH(a); updH(b); return b; }
+
+  function bstIns(root, v){
+    if(!root) return {val:v, h:0, left:null, right:null};
+    if(v < root.val) root.left = bstIns(root.left, v);
+    else root.right = bstIns(root.right, v);
+    updH(root); return root;
+  }
+  function bstDel(root, v, succMode='succ'){
+    if(!root) return null;
+    if(v < root.val) root.left = bstDel(root.left, v, succMode);
+    else if(v > root.val) root.right = bstDel(root.right, v, succMode);
+    else {
+      if(!root.left && !root.right) return null;
+      if(!root.left) return root.right;
+      if(!root.right) return root.left;
+      if(succMode==='succ'){
+        let s = root.right; while(s.left) s = s.left;
+        root.val = s.val;
+        root.right = bstDel(root.right, s.val, succMode);
+      } else {
+        let p = root.left; while(p.right) p = p.right;
+        root.val = p.val;
+        root.left = bstDel(root.left, p.val, succMode);
+      }
+    }
+    updH(root); return root;
+  }
+
+  // AVL step-recording wrapper (records pre-rotation imbalance, intermediate step for LR/RL, and post-rotation)
+  function avlRebalance(node, rootHolder, snapFn){
+    const bf = BF(node);
+    if(bf > 1){
+      if(BF(node.left) >= 0){
+        snapFn([node.val], `發現節點 ${node.val} 失衡 (BF=+2，左子 ${node.left.val} BF=${BF(node.left)}) → <b>LL Case</b>，對 ${node.val} 做 Single Right Rotation`);
+        return rotR(node);
+      } else {
+        snapFn([node.val, node.left.val], `發現節點 ${node.val} 失衡 (BF=+2，左子 ${node.left.val} BF=-1) → <b>LR Case</b>，步驟1：先對左子 ${node.left.val} 左旋`);
+        node.left = rotL(node.left);
+        snapFn([node.val], `LR 步驟2：左子轉為 LL 形狀後，再對 ${node.val} 做 Right Rotation`);
+        return rotR(node);
+      }
+    }
+    if(bf < -1){
+      if(BF(node.right) <= 0){
+        snapFn([node.val], `發現節點 ${node.val} 失衡 (BF=-2，右子 ${node.right.val} BF=${BF(node.right)}) → <b>RR Case</b>，對 ${node.val} 做 Single Left Rotation`);
+        return rotL(node);
+      } else {
+        snapFn([node.val, node.right.val], `發現節點 ${node.val} 失衡 (BF=-2，右子 ${node.right.val} BF=+1) → <b>RL Case</b>，步驟1：先對右子 ${node.right.val} 右旋`);
+        node.right = rotR(node.right);
+        snapFn([node.val], `RL 步驟2：右子轉為 RR 形狀後，再對 ${node.val} 做 Left Rotation`);
+        return rotL(node);
+      }
+    }
+    return node;
+  }
+
+  /* --- Multi-way (2-3 & 2-3-4) Engine --- */
+  // Node: { keys:[...], children:[...] }
+  const cloneM = n => n ? {keys:[...n.keys], children:n.children.map(cloneM)} : null;
+  function mInsert(root, k, maxKeys, bias, logFn){
+    if(!root) { const r = {keys:[k], children:[]}; logFn(r, [k], `插入 ${k} 至空樹作為根節點`); return r; }
+    function insRec(node){
+      if(node.children.length === 0){
+        node.keys.push(k); node.keys.sort((a,b)=>a-b);
+      } else {
+        let i = 0; while(i < node.keys.length && k >= node.keys[i]) i++;
+        const res = insRec(node.children[i]);
+        if(res.promoted !== null){
+          node.keys.splice(i, 0, res.promoted);
+          node.children.splice(i, 1, res.left, res.right);
+        }
+      }
+      if(node.keys.length > maxKeys){
+        // 2-3 tree: 3 keys -> midIdx=1; 2-3-4 tree: 4 keys -> right-bias promotes idx 1 (more on right), left-bias promotes idx 2 (more on left)
+        const midIdx = maxKeys === 2 ? 1 : (bias === 'right' ? 1 : 2);
+        const prom = node.keys[midIdx];
+        const leftN = {keys:node.keys.slice(0, midIdx), children:node.children.length ? node.children.slice(0, midIdx+1) : []};
+        const rightN = {keys:node.keys.slice(midIdx+1), children:node.children.length ? node.children.slice(midIdx+1) : []};
+        return {promoted: prom, left: leftN, right: rightN, overflowKeys:[...node.keys]};
+      }
+      return {promoted: null, node};
+    }
+    const r = insRec(root);
+    if(r.promoted !== null){
+      const newRoot = {keys:[r.promoted], children:[r.left, r.right]};
+      logFn(newRoot, [r.promoted], `節點 [${r.overflowKeys.join('|')}] 已滿！發生 Split（${maxKeys===3?(bias==='right'?'Right-bias':'Left-bias'):'2-3 Split'}），將 ${r.promoted} 向上提升。`);
+      return newRoot;
+    }
+    logFn(root, [k], `插入 ${k} 完成`);
+    return root;
+  }
+
+  function mDelete(root, k, maxKeys, logFn){
+    if(!root) return null;
+    function findMax(n){ while(n.children.length) n = n.children[n.children.length-1]; return n.keys[n.keys.length-1]; }
+    function delRec(node, target){
+      const idx = node.keys.indexOf(target);
+      if(node.children.length === 0){
+        if(idx === -1) return false;
+        node.keys.splice(idx, 1);
+        return true;
+      }
+      let ci, nextTarget = target;
+      if(idx !== -1){
+        // Internal node deletion: Instructor Notes rule -> choose largest from left subtree!
+        const pred = findMax(node.children[idx]);
+        node.keys[idx] = pred;
+        ci = idx;
+        nextTarget = pred;
+      } else {
+        ci = 0; while(ci < node.keys.length && target > node.keys[ci]) ci++;
+      }
+      const deleted = delRec(node.children[ci], nextTarget);
+      if(!deleted) return false;
+
+      if(node.children[ci].keys.length === 0){
+        // Fix vacant child ci: Case 3 Borrow (Higher Priority) -> Case 2 Merge
+        const leftSib = ci > 0 ? node.children[ci-1] : null;
+        const rightSib = ci < node.children.length-1 ? node.children[ci+1] : null;
+        if(rightSib && rightSib.keys.length > 1){
+          const parentKey = node.keys[ci];
+          const borrowKey = rightSib.keys.shift();
+          node.keys[ci] = borrowKey;
+          node.children[ci].keys.push(parentKey);
+          if(rightSib.children.length) node.children[ci].children.push(rightSib.children.shift());
+          logFn(root, [borrowKey], `Case 3 Borrow（優先於 Merge）：右兄弟有富餘鍵，將父鍵 ${parentKey} 下移、右兄弟最小鍵 ${borrowKey} 上提（並轉移對應子樹）。`);
+        } else if(leftSib && leftSib.keys.length > 1){
+          const parentKey = node.keys[ci-1];
+          const borrowKey = leftSib.keys.pop();
+          node.keys[ci-1] = borrowKey;
+          node.children[ci].keys.unshift(parentKey);
+          if(leftSib.children.length) node.children[ci].children.unshift(leftSib.children.pop());
+          logFn(root, [borrowKey], `Case 3 Borrow（優先於 Merge）：左兄弟有富餘鍵，將父鍵 ${parentKey} 下移、左兄弟最大鍵 ${borrowKey} 上提。`);
+        } else if(leftSib){
+          const parentKey = node.keys.splice(ci-1, 1)[0];
+          const vacant = node.children.splice(ci, 1)[0];
+          leftSib.keys.push(parentKey);
+          if(vacant.children.length) leftSib.children.push(...vacant.children);
+          logFn(root, [parentKey], `Case 2 Merge：兄弟皆僅 1 鍵無法 Borrow，拉下父鍵 ${parentKey} 與左兄弟合併${node.keys.length===0?'（父節點變空，繼續向上修復！）':''}`);
+        } else if(rightSib){
+          const parentKey = node.keys.splice(ci, 1)[0];
+          const vacant = node.children.splice(ci, 1)[0];
+          rightSib.keys.unshift(parentKey);
+          if(vacant.children.length) rightSib.children.unshift(...vacant.children);
+          logFn(root, [parentKey], `Case 2 Merge：兄弟皆僅 1 鍵無法 Borrow，拉下父鍵 ${parentKey} 與右兄弟合併${node.keys.length===0?'（父節點變空，繼續向上修復！）':''}`);
+        }
+      }
+      return true;
+    }
+    const ok = delRec(root, k);
+    if(!ok){ logFn(root, [], `鍵 ${k} 不存在於樹中`); return root; }
+    if(root.keys.length === 0){
+      root = root.children[0] || null;
+      logFn(root, [], `根節點變空且已合併，樹高降 1。`);
+    } else {
+      logFn(root, [], `刪除完成。`);
+    }
+    return root;
+  }
+
+  /* --- Layout & Rendering --- */
+  function drawBinary(root, hiVals=[]){
+    if(!root) return `<svg class="viz" viewBox="0 0 600 180"><text x="300" y="95" text-anchor="middle" fill="#888" font-size="16">(Empty Tree · height = -1)</text></svg>`;
+    const coords = new Map();
+    let xCounter = 0;
+    function inorderPos(n, depth){
+      if(!n) return;
+      inorderPos(n.left, depth+1);
+      coords.set(n, {x: ++xCounter, y: depth});
+      inorderPos(n.right, depth+1);
+    }
+    inorderPos(root, 0);
+    const maxD = Math.max(...[...coords.values()].map(c=>c.y), 0);
+    const stepX = Math.max(46, Math.min(82, 680 / (xCounter + 1)));
+    const W = Math.max(680, (xCounter + 1.5) * stepX), Hsvg = Math.max(220, (maxD + 1.6) * 76);
+    svg.setAttribute('viewBox', `0 0 ${W} ${Hsvg}`);
+    const px = n => coords.get(n).x * stepX, py = n => 42 + coords.get(n).y * 74;
+    let edges = '', nodes = '';
+    function walk(n){
+      if(!n) return;
+      const x1 = px(n), y1 = py(n);
+      if(n.left){ edges += `<line x1="${x1}" y1="${y1}" x2="${px(n.left)}" y2="${py(n.left)}" stroke="#6c849d" stroke-width="2"/>`; walk(n.left); }
+      if(n.right){ edges += `<line x1="${x1}" y1="${y1}" x2="${px(n.right)}" y2="${py(n.right)}" stroke="#6c849d" stroke-width="2"/>`; walk(n.right); }
+      const bf = BF(n), unbal = tType==='avl' && Math.abs(bf) > 1, hi = hiVals.includes(n.val);
+      const fill = unbal ? '#fdeaea' : hi ? '#fff6dc' : '#fff';
+      const stroke = unbal ? '#c0392b' : hi ? '#c99a1e' : '#0b3a66';
+      nodes += `<circle cx="${x1}" cy="${y1}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="${unbal||hi?3:2}"/>`;
+      nodes += `<text x="${x1}" y="${y1+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1a2430">${n.val}</text>`;
+      if(tType==='avl'){
+        nodes += `<text x="${x1}" y="${y1+32}" text-anchor="middle" font-size="10.5" fill="${unbal?'#c0392b':'#5a6a7b'}">h=${n.h} BF=${bf>=0?'+'+bf:bf}</text>`;
+      }
+    }
+    walk(root);
+    return edges + nodes;
+  }
+
+  function drawMultiway(root, hiKeys=[]){
+    if(!root){ svg.setAttribute('viewBox','0 0 680 180'); return `<text x="340" y="95" text-anchor="middle" fill="#888" font-size="16">(Empty Multi-way Tree)</text>`; }
+    const widths = new Map();
+    function calcW(n){
+      const own = Math.max(44, n.keys.length * 36 + 12);
+      if(!n.children.length){ widths.set(n, own); return own; }
+      const sumC = n.children.reduce((s,c)=>s + calcW(c), 0) + (n.children.length - 1)*18;
+      const w = Math.max(own, sumC); widths.set(n, w); return w;
+    }
+    const totalW = calcW(root);
+    const pos = new Map();
+    let maxD = 0;
+    function assign(n, leftX, depth){
+      maxD = Math.max(maxD, depth);
+      const w = widths.get(n);
+      pos.set(n, {x: leftX + w/2, y: 40 + depth*82});
+      if(n.children.length){
+        const sumC = n.children.reduce((s,c)=>s + widths.get(c), 0) + (n.children.length - 1)*18;
+        let cx = leftX + (w - sumC)/2;
+        for(const c of n.children){ assign(c, cx, depth+1); cx += widths.get(c) + 18; }
+      }
+    }
+    assign(root, 20, 0);
+    const W = Math.max(680, totalW + 40), Hsvg = Math.max(220, (maxD + 1.4)*84);
+    svg.setAttribute('viewBox', `0 0 ${W} ${Hsvg}`);
+    let edges = '', nodes = '';
+    function walk(n){
+      const {x, y} = pos.get(n);
+      const bw = Math.max(42, n.keys.length * 34 + 10);
+      n.children.forEach((c, idx)=>{
+        const cp = pos.get(c);
+        const anchorX = x - bw/2 + (bw / Math.max(1, n.children.length-1)) * idx;
+        edges += `<line x1="${n.children.length===1?x:anchorX}" y1="${y+18}" x2="${cp.x}" y2="${cp.y-18}" stroke="#6c849d" stroke-width="2"/>`;
+        walk(c);
+      });
+      const hi = n.keys.some(k=>hiKeys.includes(k));
+      nodes += `<rect x="${x-bw/2}" y="${y-18}" width="${bw}" height="36" rx="7" fill="${hi?'#fff6dc':'#fff'}" stroke="${hi?'#c99a1e':'#0b3a66'}" stroke-width="${hi?2.8:2}"/>`;
+      n.keys.forEach((k, idx)=>{
+        const kx = x - bw/2 + (bw / n.keys.length)*(idx + 0.5);
+        if(idx>0){
+          const lx = x - bw/2 + (bw / n.keys.length)*idx;
+          nodes += `<line x1="${lx}" y1="${y-18}" x2="${lx}" y2="${y+18}" stroke="#b8c4d0" stroke-width="1"/>`;
+        }
+        nodes += `<text x="${kx}" y="${y+5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a2430">${k}</text>`;
+      });
+    }
+    walk(root);
+    return edges + nodes;
+  }
+
+  let curTree = null;
+  function buildSequence(inserts, deletes=[]){
+    steps = []; curTree = null;
+    const bias = document.getElementById('tree-bias').value;
+    const succMode = document.getElementById('tree-succ').value;
+
+    if(tType === 'bst' || tType === 'avl'){
+      steps.push({kind:'bin', tree:null, hi:[], msg:`開始建立 ${tType.toUpperCase()}（height(空樹) = -1）`});
+      for(const v of inserts){
+        if(tType==='bst'){
+          curTree = bstIns(curTree, v);
+          steps.push({kind:'bin', tree:cloneB(curTree), hi:[v], msg:`BST 插入 ${v}（當前整棵樹 height = ${H(curTree)}）`});
+        } else {
+          function avlInsRec(node){
+            if(!node) return {val:v, h:0, left:null, right:null};
+            if(v < node.val) node.left = avlInsRec(node.left);
+            else node.right = avlInsRec(node.right);
+            updH(node);
+            return avlRebalance(node, curTree, (hi, m)=>{
+              // Snapshot current curTree with the imbalance visible
+              steps.push({kind:'bin', tree:cloneB(curTree), hi, msg:m});
+            });
+          }
+          // Make sure root reference stays visible in snapshots
+          if(!curTree){ curTree = {val:v, h:0, left:null, right:null}; }
+          else {
+            const insWrap = (n)=>{
+              if(!n) return {val:v, h:0, left:null, right:null};
+              if(v < n.val) n.left = insWrap(n.left);
+              else n.right = insWrap(n.right);
+              updH(n);
+              if(Math.abs(BF(n))>1){
+                steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val], msg:`插入 ${v} 後，沿歸途發現 ${n.val} 失衡 (BF=${BF(n)})`});
+                return avlRebalance(n, curTree, (hi,m)=>{}); // simplify: pre-state recorded above, post-state recorded below
+              }
+              return n;
+            };
+            // Better: cleanly record both pre-rotation & intermediate for top/subtrees
+            function insExact(n, attach){
+              if(!n){ const nn={val:v,h:0,left:null,right:null}; attach(nn); return nn; }
+              if(v < n.val) n.left = insExact(n.left, x=>n.left=x);
+              else n.right = insExact(n.right, x=>n.right=x);
+              updH(n);
+              const bf = BF(n);
+              if(bf>1){
+                if(BF(n.left)>=0){
+                  steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val], msg:`插入 ${v}：節點 ${n.val} BF=+2、左子 BF=${BF(n.left)} → <b>LL Case</b>，對 ${n.val} 右旋`});
+                  const r = rotR(n); attach(r); return r;
+                } else {
+                  steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val, n.left.val], msg:`插入 ${v}：節點 ${n.val} BF=+2、左子 ${n.left.val} BF=-1 → <b>LR Case</b>（步驟1：左旋 ${n.left.val}）`});
+                  n.left = rotL(n.left);
+                  steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val], msg:`<b>LR Case</b>（步驟2：對 ${n.val} 右旋）`});
+                  const r = rotR(n); attach(r); return r;
+                }
+              }
+              if(bf<-1){
+                if(BF(n.right)<=0){
+                  steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val], msg:`插入 ${v}：節點 ${n.val} BF=-2、右子 BF=${BF(n.right)} → <b>RR Case</b>，對 ${n.val} 左旋`});
+                  const r = rotL(n); attach(r); return r;
+                } else {
+                  steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val, n.right.val], msg:`插入 ${v}：節點 ${n.val} BF=-2、右子 ${n.right.val} BF=+1 → <b>RL Case</b>（步驟1：右旋 ${n.right.val}）`});
+                  n.right = rotR(n.right);
+                  steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val], msg:`<b>RL Case</b>（步驟2：對 ${n.val} 左旋）`});
+                  const r = rotL(n); attach(r); return r;
+                }
+              }
+              return n;
+            }
+            curTree = insExact(curTree, r=>{ curTree=r; });
+          }
+          steps.push({kind:'bin', tree:cloneB(curTree), hi:[v], msg:`AVL 插入 ${v} 完成（height = ${H(curTree)}）`});
+        }
+      }
+      for(const d of deletes){
+        if(tType==='bst'){
+          curTree = bstDel(curTree, d, succMode);
+          steps.push({kind:'bin', tree:cloneB(curTree), hi:[], msg:`BST 刪除 ${d} 完成（雙子替換策略：${succMode==='succ'?'右子樹最小 Successor':'左子樹最大 Predecessor'}）`});
+        } else {
+          function findMin(n){ while(n.left) n=n.left; return n; }
+          function delExact(n, val, attach){
+            if(!n) return null;
+            if(val < n.val) n.left = delExact(n.left, val, x=>n.left=x);
+            else if(val > n.val) n.right = delExact(n.right, val, x=>n.right=x);
+            else {
+              if(!n.left && !n.right){ attach(null); return null; }
+              if(!n.left){ attach(n.right); return n.right; }
+              if(!n.right){ attach(n.left); return n.left; }
+              const s = findMin(n.right);
+              n.val = s.val;
+              n.right = delExact(n.right, s.val, x=>n.right=x);
+            }
+            updH(n);
+            const bf = BF(n);
+            if(bf>1){
+              if(BF(n.left)>=0){
+                steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val], msg:`刪除後節點 ${n.val} BF=+2、左子 BF=${BF(n.left)} → <b>LL Case</b>，右旋 ${n.val}`});
+                const r = rotR(n); attach(r); return r;
+              } else {
+                steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val, n.left.val], msg:`刪除後節點 ${n.val} BF=+2、左子 BF=-1 → <b>LR Case</b>，先左旋 ${n.left.val}`});
+                n.left = rotL(n.left);
+                const r = rotR(n); attach(r); return r;
+              }
+            }
+            if(bf<-1){
+              if(BF(n.right)<=0){
+                steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val], msg:`刪除後節點 ${n.val} BF=-2、右子 BF=${BF(n.right)} → <b>RR Case</b>，左旋 ${n.val}`});
+                const r = rotL(n); attach(r); return r;
+              } else {
+                steps.push({kind:'bin', tree:cloneB(curTree), hi:[n.val, n.right.val], msg:`刪除後節點 ${n.val} BF=-2、右子 BF=+1 → <b>RL Case</b>，先右旋 ${n.right.val}`});
+                n.right = rotR(n.right);
+                const r = rotL(n); attach(r); return r;
+              }
+            }
+            return n;
+          }
+          curTree = delExact(curTree, d, r=>{ curTree=r; });
+          steps.push({kind:'bin', tree:cloneB(curTree), hi:[], msg:`AVL 刪除 ${d} 並沿路徑重平衡完成（height = ${H(curTree)}）`});
+        }
+      }
+    } else {
+      const maxKeys = tType==='t23' ? 2 : 3;
+      steps.push({kind:'multi', tree:null, hi:[], msg:`開始建立 ${tType==='t23'?'2-3 Tree (Degree 3)':'2-3-4 Tree (Degree 4, '+(bias==='right'?'Right-bias':'Left-bias')+')'}`});
+      for(const v of inserts){
+        curTree = mInsert(curTree, v, maxKeys, bias, (tr, hi, m)=>steps.push({kind:'multi', tree:cloneM(tr), hi, msg:m}));
+      }
+      for(const d of deletes){
+        steps.push({kind:'multi', tree:cloneM(curTree), hi:[d], msg:`準備刪除鍵 ${d}…`});
+        curTree = mDelete(curTree, d, maxKeys, (tr, hi, m)=>steps.push({kind:'multi', tree:cloneM(tr), hi, msg:m}));
+      }
+    }
+    si = steps.length - 1; render();
+  }
+
+  function inorderArr(n, out=[]){
+    if(!n) return out;
+    if(n.children){
+      for(let i=0;i<n.keys.length;i++){
+        if(n.children[i]) inorderArr(n.children[i], out);
+        out.push(n.keys[i]);
+      }
+      if(n.children[n.keys.length]) inorderArr(n.children[n.keys.length], out);
+    } else {
+      inorderArr(n.left, out); out.push(n.val); inorderArr(n.right, out);
+    }
+    return out;
+  }
+
+  function render(){
+    const s = steps[si]; if(!s) return;
+    svg.innerHTML = s.kind==='bin' ? drawBinary(s.tree, s.hi) : drawMultiway(s.tree, s.hi);
+    note.innerHTML = s.msg;
+    cnt.textContent = `${si+1}/${steps.length}`;
+    if(infoBox){
+      const ino = inorderArr(s.tree, []);
+      infoBox.textContent = `In-order 中序（由小到大）：[${ino.join(', ')}]`;
+    }
+  }
+
+  function runFromInputs(){
+    const ins = document.getElementById('tree-ins').value.split(/[,\s]+/).map(x=>parseInt(x,10)).filter(x=>!isNaN(x));
+    const del = document.getElementById('tree-del').value.split(/[,\s]+/).map(x=>parseInt(x,10)).filter(x=>!isNaN(x));
+    buildSequence(ins, del);
+  }
+
+  document.querySelectorAll('.tree-tab').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('.tree-tab').forEach(x=>x.classList.toggle('active', x===b));
+      tType = b.dataset.type;
+      document.getElementById('tree-bias-wrap').style.display = tType==='t234' ? 'inline-flex' : 'none';
+      document.getElementById('tree-succ-wrap').style.display = tType==='bst' ? 'inline-flex' : 'none';
+      if(tType==='bst'){ document.getElementById('tree-ins').value='5, 3, 7, 2, 4, 6, 8'; document.getElementById('tree-del').value='7'; }
+      if(tType==='avl'){ document.getElementById('tree-ins').value='60, 30, 70, 10, 40, 80, 20, 50'; document.getElementById('tree-del').value='80'; }
+      if(tType==='t23'){ document.getElementById('tree-ins').value='20, 30, 40, 50, 60, 10, 15, 70, 80, 90'; document.getElementById('tree-del').value='90, 80'; }
+      if(tType==='t234'){ document.getElementById('tree-ins').value='10, 20, 30, 40, 50, 60, 70, 80, 90, 100'; document.getElementById('tree-del').value='100'; }
+      runFromInputs();
+    });
+  });
+  document.getElementById('tree-preset')?.addEventListener('change', e=>{
+    const v = e.target.value;
+    if(v==='bst_ex13'){ tType='bst'; document.getElementById('tree-ins').value='5, 3, 7, 2, 4, 1, 6, 8, 9, 10'; document.getElementById('tree-del').value='2, 5'; }
+    if(v==='bst_skew'){ tType='bst'; document.getElementById('tree-ins').value='1, 2, 3, 4, 5, 6, 7'; document.getElementById('tree-del').value=''; }
+    if(v==='avl_q3a'){ tType='avl'; document.getElementById('tree-ins').value='40, 20, 60, 10, 30, 50, 70, 5, 7, 3'; document.getElementById('tree-del').value=''; }
+    if(v==='avl_t2'){ tType='avl'; document.getElementById('tree-ins').value='60, 30, 70, 10, 40, 80, 20, 50'; document.getElementById('tree-del').value='80'; }
+    if(v==='t23_notes'){ tType='t23'; document.getElementById('tree-ins').value='20, 30, 40, 50, 60, 10, 15, 70, 80, 90'; document.getElementById('tree-del').value='90, 80'; }
+    if(v==='t23_full_del'){ tType='t23'; document.getElementById('tree-ins').value='20, 30, 40, 50, 60, 10, 15, 70, 80, 90'; document.getElementById('tree-del').value='60, 20, 50, 40'; }
+    if(v==='t234_notes'){ tType='t234'; document.getElementById('tree-ins').value='10, 20, 30, 40, 50, 60, 70, 80, 90, 100'; document.getElementById('tree-del').value='100, 70, 30, 80'; }
+    document.querySelectorAll('.tree-tab').forEach(x=>x.classList.toggle('active', x.dataset.type===tType));
+    document.getElementById('tree-bias-wrap').style.display = tType==='t234' ? 'inline-flex' : 'none';
+    document.getElementById('tree-succ-wrap').style.display = tType==='bst' ? 'inline-flex' : 'none';
+    runFromInputs();
+  });
+
+  document.getElementById('tree-run')?.addEventListener('click', runFromInputs);
+  document.getElementById('tree-bias')?.addEventListener('change', runFromInputs);
+  document.getElementById('tree-succ')?.addEventListener('change', runFromInputs);
+  document.getElementById('tree-prev')?.addEventListener('click', ()=>{ si=Math.max(0,si-1); render(); });
+  document.getElementById('tree-next')?.addEventListener('click', ()=>{ si=Math.min(steps.length-1,si+1); render(); });
+  document.getElementById('tree-start')?.addEventListener('click', ()=>{ si=0; render(); });
+  runFromInputs();
+}
+
+/* ==================== 7. GRAPH MATRIX/LIST & DFS/BFS TRACER ==================== */
+function initGraphViz(){
+  const svg = document.getElementById('grp-svg');
+  if(!svg) return;
+  const matBox = document.getElementById('grp-mat'), listBox = document.getElementById('grp-list'), traceBox = document.getElementById('grp-trace'), note = document.getElementById('grp-note'), cnt = document.getElementById('grp-cnt');
+  const labels = ['A','B','C','D','E'];
+  const coords = [[110,60],[270,60],[270,190],[410,190],[110,190]];
+  // Exact edges from DASC3120 Graphs.pdf p.18 & Graphs Part 2.pdf p.20
+  let mat = [
+    [0,1,0,0,0],
+    [0,0,1,0,1],
+    [0,0,0,1,1],
+    [0,0,0,0,0],
+    [1,0,1,0,0]
+  ];
+  let steps = [], si = 0, alg = 'dfs';
+
+  function runTraversal(){
+    const start = parseInt(document.getElementById('grp-start').value, 10) || 0;
+    alg = document.getElementById('grp-alg').value;
+    steps = [];
+    const visited = [false,false,false,false,false];
+    const container = [start];
+    const out = [];
+    const cname = alg==='dfs' ? 'Stack' : 'Queue';
+    steps.push({visited:[...visited], cont:[...container], cur:-1, out:[...out], msg:`初始化：visited 全為 False，將起點 ${labels[start]}(${start}) 放入 ${cname}。`});
+
+    while(container.length){
+      const v = alg==='dfs' ? container.pop() : container.shift();
+      steps.push({visited:[...visited], cont:[...container], cur:v, out:[...out], msg:`從 ${cname} ${alg==='dfs'?'pop()':'popleft()'} 取出 vertex = ${v} (${labels[v]})。`});
+      if(!visited[v]){
+        out.push(labels[v]);
+        visited[v] = true;
+        steps.push({visited:[...visited], cont:[...container], cur:v, out:[...out], msg:`${labels[v]} 尚未拜訪 → 印出 <b>${labels[v]}</b>，標記 visited[${v}] = True。`});
+        const pushed = [];
+        for(let i=0;i<5;i++){
+          if(mat[v][i]===1 && !visited[i]){ container.push(i); pushed.push(`${labels[i]}(${i})`); }
+        }
+        if(pushed.length){
+          steps.push({visited:[...visited], cont:[...container], cur:v, out:[...out], msg:`掃描 ${labels[v]} 的鄰居，將未拜訪者 [${pushed.join(', ')}] 放入 ${cname}。`});
+        }
+      } else {
+        steps.push({visited:[...visited], cont:[...container], cur:v, out:[...out], msg:`${labels[v]} 已標記為 visited=True，直接跳過（不重複印出）。`});
+      }
+    }
+    steps.push({visited:[...visited], cont:[], cur:-1, out:[...out], msg:`${cname} 為空，${alg.toUpperCase()} 遍歷結束！輸出序列：<b>${out.join(' → ')}</b>`});
+    si = 0; render();
+  }
+
+  function renderTables(){
+    let mh = `<table><tr><th></th>${labels.map(l=>`<th>${l}</th>`).join('')}</tr>`;
+    for(let i=0;i<5;i++){
+      mh += `<tr><th>${labels[i]}</th>`;
+      for(let j=0;j<5;j++){
+        mh += `<td style="text-align:center;cursor:pointer;font-weight:700;${mat[i][j]?'background:var(--blue-soft);color:var(--navy);':''}" data-r="${i}" data-c="${j}">${mat[i][j]}</td>`;
+      }
+      mh += `</tr>`;
+    }
+    mh += `</table>`;
+    matBox.innerHTML = mh;
+    matBox.querySelectorAll('td[data-r]').forEach(td=>{
+      td.addEventListener('click', ()=>{
+        const r = +td.dataset.r, c = +td.dataset.c;
+        if(r!==c){ mat[r][c] = mat[r][c]?0:1; renderTables(); runTraversal(); }
+      });
+    });
+
+    listBox.innerHTML = labels.map((l,i)=>{
+      const nb = []; for(let j=0;j<5;j++) if(mat[i][j]) nb.push(labels[j]);
+      return `<div style="padding:4px 8px;border-bottom:1px dashed var(--line);font-family:Consolas,monospace;font-size:13px;"><b>[${i}] ${l}</b> → ${nb.length?nb.join(' → '):'None'}</div>`;
+    }).join('');
+  }
+
+  function render(){
+    const s = steps[si]; if(!s) return;
+    let out = `<defs><marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#476382"/></marker></defs>`;
+    for(let i=0;i<5;i++){
+      for(let j=0;j<5;j++){
+        if(!mat[i][j]) continue;
+        const [x1,y1] = coords[i], [x2,y2] = coords[j];
+        const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx,dy) || 1;
+        const ux = dx/len, uy = dy/len;
+        const bi = mat[j][i]===1;
+        const off = bi ? 9 : 0;
+        const nx = -uy*off, ny = ux*off;
+        const sx = x1 + ux*24 + nx, sy = y1 + uy*24 + ny;
+        const ex = x2 - ux*26 + nx, ey = y2 - uy*26 + ny;
+        if(bi){
+          const mx = (sx+ex)/2 + nx*1.6, my = (sy+ey)/2 + ny*1.6;
+          out += `<path d="M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}" fill="none" stroke="#476382" stroke-width="2" marker-end="url(#arr-g)"/>`;
+        } else {
+          out += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#476382" stroke-width="2" marker-end="url(#arr-g)"/>`;
+        }
+      }
+    }
+    labels.forEach((l,i)=>{
+      const [x,y] = coords[i];
+      const isCur = s.cur===i, vis = s.visited[i];
+      const fill = isCur ? '#fff6dc' : vis ? '#e4f6ec' : '#fff';
+      const stroke = isCur ? '#c99a1e' : vis ? '#227849' : '#0b3a66';
+      out += `<circle cx="${x}" cy="${y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="${isCur?3.2:2}"/>`;
+      out += `<text x="${x}" y="${y+5}" text-anchor="middle" font-size="16" font-weight="700" fill="#1a2430">${l}</text>`;
+      out += `<text x="${x}" y="${y-26}" text-anchor="middle" font-size="11" fill="#5a6a7b">${i}</text>`;
+    });
+    svg.innerHTML = out;
+
+    const vCells = s.visited.map((v,i)=>`<div class="cell-box ${v?'ok':''}" style="min-width:48px;"><span class="idx">${labels[i]}(${i})</span>${v?'True':'False'}</div>`).join('');
+    traceBox.innerHTML = `
+      <div style="margin-bottom:6px;font-size:13px;"><b>visited[]：</b></div><div class="cell-row" style="margin-bottom:8px;">${vCells}</div>
+      <div style="font-size:13px;font-family:Consolas,monospace;"><b>${alg==='dfs'?'stack':'queue'}：</b>[${s.cont.map(x=>`${labels[x]}(${x})`).join(', ')}] &nbsp;|&nbsp; <b>Output：</b><span style="color:var(--green);font-weight:700;">${s.out.join(' → ') || '（空）'}</span></div>`;
+    note.innerHTML = s.msg;
+    cnt.textContent = `${si+1}/${steps.length}`;
+  }
+
+  document.getElementById('grp-alg')?.addEventListener('change', runTraversal);
+  document.getElementById('grp-start')?.addEventListener('change', runTraversal);
+  document.getElementById('grp-reset-graph')?.addEventListener('click', ()=>{
+    mat = [[0,1,0,0,0],[0,0,1,0,1],[0,0,0,1,1],[0,0,0,0,0],[1,0,1,0,0]];
+    renderTables(); runTraversal();
+  });
+  document.getElementById('grp-prev')?.addEventListener('click', ()=>{ si=Math.max(0,si-1); render(); });
+  document.getElementById('grp-next')?.addEventListener('click', ()=>{ si=Math.min(steps.length-1,si+1); render(); });
+  document.getElementById('grp-reset')?.addEventListener('click', ()=>{ si=0; render(); });
+  renderTables(); runTraversal();
+}
+
+/* ==================== 8. BOOTSTRAP ==================== */
+document.addEventListener('DOMContentLoaded', ()=>{
+  initCodeBlocks();
+  initTabs();
+  initSidebarAndProgress();
+  initMemAndRec();
+  initLLViz();
+  initHashViz();
+  initSearchViz();
+  initSortViz();
+  initTreeViz();
+  initGraphViz();
+});
+</script>
+
+</body>
+</html>
